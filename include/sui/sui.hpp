@@ -11,6 +11,7 @@
 #include <hgn/descriptor.hpp>
 #include <hgn/descriptor_pool.hpp>
 #include <hgn/enums.hpp>
+#include <hgn/image.hpp>
 #include <hgn/rendering.hpp>
 #include <kgm/enums.hpp>
 #include <kgm/kgm.hpp>
@@ -101,6 +102,29 @@ class engine final {
     [[nodiscard]] auto create_descriptor_pool(const std::span<const hgn::descriptor_type> types
     ) noexcept -> std::expected<hgn::descriptor_pool, hgn::result> {
         return rs_.hard().device().create_descriptor_pool(types);
+    }
+
+    [[nodiscard]] auto create_depth_image(
+        const std::uint32_t width, const std::uint32_t height
+    ) noexcept -> std::expected<hgn::image, hgn::result> {
+        return rs_.hard()
+            .allocator()
+            .get_image_creator()
+            .extent(width, height)
+            .format(rs_.display().depth_img().format())
+            .usage(hgn::image_usage_flag_bits::depth_stencil_attachment)
+            .create();
+    }
+
+    [[nodiscard]] auto create_depth_view(hgn::image& img
+    ) noexcept -> std::expected<hgn::image_view, hgn::result> {
+        return rs_.hard()
+            .device()
+            .get_image_view_creator()
+            .image(img)
+            .aspect_mask(hgn::image_aspect_flag_bits::depth)
+            .format(rs_.display().depth_img_view().format())
+            .create();
     }
 
     [[nodiscard]] auto create_descriptor_set_layout(
