@@ -1,12 +1,17 @@
 #pragma once
 
 #include <cstddef>
+#include <expected>
+#include <ranges>
 #include <utility>
 #include <vector>
 
+#include <hgn/allocator.hpp>
 #include <hgn/buffer.hpp>
 #include <hgn/descriptor.hpp>
 #include <hgn/descriptor_pool.hpp>
+#include <hgn/device.hpp>
+#include <hgn/enums.hpp>
 #include <hgn/image.hpp>
 #include <hgn/rendering.hpp>
 
@@ -27,11 +32,20 @@ class mono_resource final {
         return resources_[static_cast<std::size_t>(e)];
     }
 
+    [[nodiscard]] auto empty() const noexcept -> bool { return resources_.empty(); }
+
+    [[nodiscard]] auto size() const noexcept -> std::size_t { return resources_.size(); }
+
   private:
     std::vector<R> resources_;
 };
 
 class resource_manager final {
+    struct depth final {
+        hgn::image      img;
+        hgn::image_view view;
+    };
+
   public:
     [[nodiscard]] auto push_buffer(hgn::buffer b) noexcept -> buffer { return buffers_.push(b); }
 
@@ -39,16 +53,43 @@ class resource_manager final {
         return buffers_.get(e);
     }
 
-    [[nodiscard]] auto push_depth_image(hgn::image img) noexcept -> image {
-        return depth_images_.push(img);
+    [[nodiscard]] auto push_depth(hgn::image img, hgn::image_view view) noexcept -> depth_buffer {
+        auto d = depth{.img = std::move(img), .view = std::move(view)};
+        return depth_buffers_.push(d);
     }
 
-    [[nodiscard]] auto get_depth_image(const image e) noexcept -> hgn::image& {
-        return depth_images_.get(e);
+    [[nodiscard]] auto get_depth(const depth_buffer e) noexcept -> depth& {
+        return depth_buffers_.get(e);
     }
 
-    [[nodiscard]] auto push_depth_view(hgn::image_view view) noexcept -> image_view {
-        return depth_views_.push(view);
+    [[nodiscard]] auto recreate_depth(
+        hgn::allocator&     allocator,
+        hgn::device&        dev,
+        const std::uint32_t width,
+        const std::uint32_t height
+    ) noexcept -> std::expected<void, hgn::result> {
+        if (depth_buffers_.empty()) return {};
+
+        for (const auto i : std::views::indices(depth_buffers_.size() - 1)) {
+            auto& olds    = depth_buffers_.get(static_cast<depth_buffer>(i));
+            auto  new_img = allocator.get_image_creator()
+                               .extent(width, height)
+                               .format(olds.img.format())
+                               .usage(olds.img.usage())
+                               .create();
+            if (not new_img) return std::unexpected{new_img.error()};
+            olds.img = std::move(*new_img);
+
+            auto new_view = dev.get_image_view_creator()
+                                .image(olds.img)
+                                .aspect_mask(olds.view.aspect_mask())
+                                .format(olds.view.format())
+                                .create();
+            if (not new_view) return std::unexpected{new_view.error()};
+            olds.view = std::move(*new_view);
+        }
+
+        return {};
     }
 
     [[nodiscard]] auto push_shader(hgn::shader_module module) noexcept -> shader {
@@ -111,8 +152,7 @@ class resource_manager final {
 
   private:
     mono_resource<hgn::buffer, buffer>                       buffers_;
-    mono_resource<hgn::image, image>                         depth_images_;
-    mono_resource<hgn::image_view, image_view>               depth_views_;
+    mono_resource<depth, depth_buffer>                       depth_buffers_;
     mono_resource<hgn::shader_module, shader>                shaders_;
     mono_resource<hgn::descriptor_set_layout, shader_layout> shader_layouts_;
     mono_resource<hgn::pipeline_layout, pipeline_layout>     pipe_layouts_;
