@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <expected>
+#include <ranges>
 #include <span>
 #include <string_view>
 #include <utility>
@@ -19,6 +20,7 @@
 
 #include "sui/context.hpp"
 #include "sui/info.hpp"
+#include "sui/resource.hpp"
 
 namespace sui {
 class engine final {
@@ -57,14 +59,23 @@ class engine final {
 
     [[nodiscard]] auto create_buffer(
         const std::uint64_t size, const hgn::buffer_usage_flag_bits usage
-    ) noexcept -> std::expected<hgn::buffer, hgn::result> {
-        return rs_.hard().allocator().get_buffer_creator().size(size).usage(usage).create();
+    ) noexcept -> std::expected<buffer, hgn::result> {
+        return rs_.hard()
+            .allocator()
+            .get_buffer_creator()
+            .size(size)
+            .usage(usage)
+            .create()
+            .transform([&](hgn::buffer b) noexcept -> buffer {
+                return resource_.push_buffer(std::move(b));
+            });
     }
 
-    [[nodiscard]] auto create_pipeline_layout(pipeline_layout_create_info& info
-    ) noexcept -> std::expected<hgn::pipeline_layout, hgn::result> {
+    [[nodiscard]] auto create_pipeline_layout(const pipeline_layout_create_info& info
+    ) noexcept -> std::expected<pipeline_layout, hgn::result> {
         auto creator = rs_.hard().device().get_pipeline_layout_creator();
-        for (auto& layout : info.layouts) creator.add_layout(layout);
+        for (const auto& layout : info.layouts)
+            creator.add_layout(resource_.get_shader_layout(layout));
         for (const auto& push_constant : info.push_constants)
             creator.get_push_constant_adder()
                 .offset(push_constant.offset)
@@ -72,11 +83,15 @@ class engine final {
                 .stage_flags(push_constant.stage_flags)
                 .push();
 
-        return creator.create();
+        return creator.create().transform(
+            [&](hgn::pipeline_layout layout) noexcept -> pipeline_layout {
+                return resource_.push_pipeline_layout(std::move(layout));
+            }
+        );
     }
 
     [[nodiscard]] auto create_graphics_pipeline(graphics_pipeline_create_info& info
-    ) noexcept -> std::expected<hgn::graphics_pipeline, hgn::result> {
+    ) noexcept -> std::expected<graphics_pipeline, hgn::result> {
         auto creator = rs_.hard().device().get_graphics_pipeline_creator();
         creator.vertex_binding(info.vertex_struct_size);
         for (const auto& attribute : info.vertex_attributes) {
@@ -89,47 +104,77 @@ class engine final {
 
         return creator.color_attachment(rs_.display().swapchain().image_format())
             .depth_attachment(rs_.display().depth_img_view().format())
-            .layout(*info.layout)
-            .shaders(*info.vertex_shader, *info.fragment_shader)
-            .create();
+            .layout(resource_.get_pipeline_layout(info.layout))
+            .shaders(
+                resource_.get_shader(info.vertex_shader), resource_.get_shader(info.fragment_shader)
+            )
+            .create()
+            .transform([&](hgn::graphics_pipeline pipe) noexcept -> graphics_pipeline {
+                return resource_.push_pipeline(std::move(pipe));
+            });
     }
 
     [[nodiscard]] auto create_shader(const std::span<const char> code
-    ) noexcept -> std::expected<hgn::shader_module, hgn::result> {
-        return rs_.hard().device().create_shader(code);
+    ) noexcept -> std::expected<shader, hgn::result> {
+        return rs_.hard().device().create_shader(code).transform(
+            [&](hgn::shader_module module) noexcept -> shader {
+                return resource_.push_shader(std::move(module));
+            }
+        );
     }
 
     [[nodiscard]] auto create_descriptor_pool(const std::span<const hgn::descriptor_type> types
-    ) noexcept -> std::expected<hgn::descriptor_pool, hgn::result> {
-        return rs_.hard().device().create_descriptor_pool(types);
+    ) noexcept -> std::expected<descriptor_pool, hgn::result> {
+        return rs_.hard().device().create_descriptor_pool(types).transform(
+            [&](hgn::descriptor_pool pool) noexcept -> descriptor_pool {
+                return resource_.push_descriptor_pool(std::move(pool));
+            }
+        );
     }
 
     [[nodiscard]] auto create_depth_image(
         const std::uint32_t width, const std::uint32_t height
-    ) noexcept -> std::expected<hgn::image, hgn::result> {
+    ) noexcept -> std::expected<image, hgn::result> {
         return rs_.hard()
             .allocator()
             .get_image_creator()
             .extent(width, height)
             .format(rs_.display().depth_img().format())
-            .usage(hgn::image_usage_flag_bits::depth_stencil_attachment)
-            .create();
+            .usage(
+                hgn::image_usage_flag_bits::depth_stencil_attachment |
+                hgn::image_usage_flag_bits::sampled
+            )
+            .create()
+            .transform([&](hgn::image img) noexcept -> image {
+                return resource_.push_depth_image(std::move(img));
+            });
     }
 
-    [[nodiscard]] auto create_depth_view(hgn::image& img
-    ) noexcept -> std::expected<hgn::image_view, hgn::result> {
+    [[nodiscard]] auto create_depth_view(image img
+    ) noexcept -> std::expected<image_view, hgn::result> {
         return rs_.hard()
             .device()
             .get_image_view_creator()
-            .image(img)
+            .image(resource_.get_depth_image(img))
             .aspect_mask(hgn::image_aspect_flag_bits::depth)
             .format(rs_.display().depth_img_view().format())
-            .create();
+            .create()
+            .transform([&](hgn::image_view view) noexcept -> image_view {
+                return resource_.push_depth_view(std::move(view));
+            });
+    }
+
+    [[nodiscard]] auto create_sampler() noexcept -> std::expected<sampler, hgn::result> {
+        return rs_.hard().device().create_sampler().transform(
+            [&](hgn::sampler sample) noexcept -> sampler {
+                return resource_.push_sampler(std::move(sample));
+            }
+        );
     }
 
     [[nodiscard]] auto create_descriptor_set_layout(
         const std::span<const descriptor_set_layout_binding> bindings
-    ) noexcept -> std::expected<hgn::descriptor_set_layout, hgn::result> {
+    ) noexcept -> std::expected<shader_layout, hgn::result> {
         auto creator = rs_.hard().device().get_descriptor_set_layout_creator();
         for (const auto& binding : bindings) {
             creator.get_binding_pusher()
@@ -138,7 +183,33 @@ class engine final {
                 .shader_stage(binding.shader_stage)
                 .push();
         }
-        return creator.create();
+        return creator.create().transform(
+            [&](hgn::descriptor_set_layout layout) noexcept -> shader_layout {
+                return resource_.push_shader_layout(std::move(layout));
+            }
+        );
+    }
+
+    [[nodiscard]] auto get_descriptor_set(
+        const descriptor_pool pool, const shader_layout layout
+    ) noexcept -> std::expected<descriptor_set, hgn::result> {
+        auto& real_pool = resource_.get_descriptor_pool(pool);
+        return real_pool.get_descriptor_set(resource_.get_shader_layout(layout))
+            .transform([&](hgn::descriptor_set set) noexcept -> descriptor_set {
+                return resource_.push_descriptor_set(set);
+            });
+    }
+
+    void update_descriptor_set(const descriptor_set_update_info& info) noexcept {
+        auto writer = resource_.get_descriptor_set(info.set).get_writer();
+        for (const auto& write : info.writes) {
+            writer.get_pusher()
+                .binding(write.binding)
+                .buffer(resource_.get_buffer(write.buffer))
+                .type(write.type)
+                .push();
+        }
+        writer.write();
     }
 
     [[nodiscard]] auto begin(
@@ -147,31 +218,43 @@ class engine final {
         return rs_.begin(win_.width(), win_.height(), r, g, b, a);
     }
 
-    void bind_vertex_buffer(hgn::buffer& buffer) noexcept {
-        rs_.command().buffer().bind_vertex_buffer(buffer);
+    void bind_vertex_buffer(buffer buffer) noexcept {
+        rs_.command().buffer().bind_vertex_buffer(resource_.get_buffer(buffer));
     }
 
-    void bind_index_buffer(hgn::buffer& buffer) noexcept {
-        rs_.command().buffer().bind_index_buffer(buffer);
+    void bind_index_buffer(buffer buffer) noexcept {
+        rs_.command().buffer().bind_index_buffer(resource_.get_buffer(buffer));
     }
 
-    void bind_pipeline(hgn::graphics_pipeline& pipeline) noexcept {
-        rs_.command().buffer().bind_pipeline(pipeline);
+    void bind_pipeline(graphics_pipeline pipeline) noexcept {
+        rs_.command().buffer().bind_pipeline(resource_.get_pipeline(pipeline));
     }
 
-    void bind_descriptor_set(hgn::pipeline_layout& layout, hgn::descriptor_set& set) noexcept {
-        rs_.command().buffer().bind_descriptor_set(layout, set);
+    void bind_descriptor_set(pipeline_layout layout, descriptor_set set) noexcept {
+        rs_.command().buffer().bind_descriptor_set(
+            resource_.get_pipeline_layout(layout), resource_.get_descriptor_set(set)
+        );
     }
 
     template <typename T>
+    void cpy(buffer b, const T& t) noexcept {
+        resource_.get_buffer(b).cpy(t);
+    }
+
+    template <std::ranges::contiguous_range R>
+    void cpy(buffer b, const R& range) noexcept {
+        resource_.get_buffer(b).cpy(range);
+    }
+
+    void reset(buffer b) noexcept { resource_.get_buffer(b).reset(); }
+
+    template <typename T>
     void push_constants(
-        hgn::pipeline_layout&             layout,
-        const hgn::shader_stage_flag_bits flag,
-        std::uint32_t                     offset,
-        std::uint32_t                     size,
-        const T&                          constant
+        pipeline_layout layout, const hgn::shader_stage_flag_bits flag, const T& constant
     ) noexcept {
-        rs_.command().buffer().push_constants(layout, flag, offset, size, constant);
+        rs_.command().buffer().push_constants(
+            resource_.get_pipeline_layout(layout), flag, 0, sizeof(constant), constant
+        );
     }
 
     void draw(
@@ -199,5 +282,6 @@ class engine final {
 
     kgm::window      win_;
     rendering_system rs_;
+    resource_manager resource_;
 };
 }  // namespace sui

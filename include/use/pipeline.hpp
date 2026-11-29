@@ -2,7 +2,6 @@
 
 #include <cassert>
 #include <expected>
-#include <utility>
 
 #include <akr/akr.hpp>
 #include <hgn/device.hpp>
@@ -50,10 +49,5 @@
     };
     auto pipe = *engine.create_graphics_pipeline(pipe_info);
 
-    return pipeline{
-        .shader = std::move(shader),
-        .pool   = std::move(pool),
-        .layout = std::move(layout),
-        .pipe   = std::move(pipe)
-    };
+    return pipeline{.shader = shader, .pool = pool, .layout = layout, .pipe = pipe};
 }

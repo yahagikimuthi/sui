@@ -3,7 +3,6 @@
 #include <array>
 #include <expected>
 #include <optional>
-#include <utility>
 #include <vector>
 
 #include <akr/akr.hpp>
@@ -18,17 +17,9 @@
 
 [[nodiscard]] inline auto create_shader_module(
     const std::filesystem::path& path, sui::engine& engine
-) noexcept -> hgn::shader_module {
-    return *sui::detail::read_file(path)
-                .transform([&](std::vector<char> code) noexcept -> auto {
-                    return engine.create_shader(code);
-                })
-                .and_then(
-                    [](std::expected<hgn::shader_module, hgn::result> e
-                    ) noexcept -> std::optional<hgn::shader_module> {
-                        return not e ? std::nullopt : std::optional{std::move(*e)};
-                    }
-                );
+) noexcept -> sui::shader {
+    auto code = *sui::detail::read_file(path);
+    return *engine.create_shader(code);
 }
 
 [[nodiscard]] inline auto create_standard_shader(sui::engine& engine) noexcept -> shader {
@@ -42,7 +33,5 @@
             .shader_stage = hgn::shader_stage_flag_bits::vertex
         }});
 
-    return shader{
-        .vertex = std::move(vert), .fragment = std::move(frag), .layout = std::move(layout)
-    };
+    return shader{.vertex = vert, .fragment = frag, .layout = layout};
 }

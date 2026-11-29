@@ -11,32 +11,33 @@
 #include <hgn/rendering.hpp>
 
 #include "sui/detail/others.hpp"
+#include "sui/info.hpp"
 #include "sui/vertex.hpp"
 
 struct buffers final {
-    hgn::buffer         vertex;
-    hgn::buffer         index;
-    hgn::buffer         uniform;
-    hgn::descriptor_set set;
+    sui::buffer         vertex;
+    sui::buffer         index;
+    sui::buffer         uniform;
+    sui::descriptor_set set;
 };
 
 struct shader final {
-    hgn::shader_module         vertex;
-    hgn::shader_module         fragment;
-    hgn::descriptor_set_layout layout;
+    sui::shader        vertex;
+    sui::shader        fragment;
+    sui::shader_layout layout;
 };
 
 struct pipeline final {
     struct shader          shader;
-    hgn::descriptor_pool   pool;
-    hgn::pipeline_layout   layout;
-    hgn::graphics_pipeline pipe;
+    sui::descriptor_pool   pool;
+    sui::pipeline_layout   layout;
+    sui::graphics_pipeline pipe;
 };
 
 struct shadow final {
-    hgn::image      depth_img;
-    hgn::image_view depth_view;
-    hgn::sampler    sampler;
+    sui::image      depth_img;
+    sui::image_view depth_view;
+    sui::sampler    sampler;
 };
 
 struct push_constants final {

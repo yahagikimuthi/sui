@@ -10,6 +10,7 @@
 #include <hgn/enums.hpp>
 
 #include "hgn/descriptor.hpp"
+#include "sui/info.hpp"
 #include "sui/sui.hpp"
 #include "use/structs.hpp"
 
@@ -20,19 +21,13 @@
 
     auto uniform = *engine.create_buffer(10000, hgn::buffer_usage_flag_bits::uniform);
 
-    auto set = *pipe.pool.get_descriptor_set(pipe.shader.layout);
-    set.get_writer()
-        .get_pusher()
-        .binding(0)
-        .buffer(uniform)
-        .type(hgn::descriptor_type::uniform_buffer)
-        .push()
-        .write();
+    auto set  = *engine.get_descriptor_set(pipe.pool, pipe.shader.layout);
+    auto info = sui::descriptor_set_update_info{};
+    info.set  = set;
+    info.writes.emplace_back(sui::descriptor_set_write_info{
+        .binding = 0, .buffer = uniform, .type = hgn::descriptor_type::uniform_buffer
+    });
+    engine.update_descriptor_set(info);
 
-    return buffers{
-        .vertex  = std::move(vertex),
-        .index   = std::move(index),
-        .uniform = std::move(uniform),
-        .set     = set
-    };
+    return buffers{.vertex = vertex, .index = index, .uniform = uniform, .set = set};
 }
