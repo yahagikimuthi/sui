@@ -1,9 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <expected>
 #include <functional>
+#include <string_view>
 #include <vector>
 
+#include <akr/akr.hpp>
 #include <hgn/descriptor.hpp>
 #include <hgn/enums.hpp>
 #include <hgn/rendering.hpp>
@@ -39,4 +42,12 @@ struct descriptor_set_layout_binding final {
     hgn::descriptor_type        type;
     hgn::shader_stage_flag_bits shader_stage;
 };
+
+enum class error : std::uint8_t { unknown, window_resized, others };
+
+[[nodiscard]] constexpr auto make_error(const error e, std::string_view msg = {}) noexcept
+    -> std::unexpected<error> {
+    if (not msg.empty()) akr::notify(msg);
+    return std::unexpected{e};
+}
 }  // namespace sui
