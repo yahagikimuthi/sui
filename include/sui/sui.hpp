@@ -119,7 +119,7 @@ class engine final {
 
     [[nodiscard]] auto begin(
         const std::uint8_t r, const std::uint8_t g, const std::uint8_t b, const std::uint8_t a
-    ) noexcept -> bool {
+    ) noexcept -> std::expected<void, error> {
         return rs_.begin(win_.width(), win_.height(), r, g, b, a);
     }
 
@@ -161,7 +161,9 @@ class engine final {
         );
     }
 
-    [[nodiscard]] auto end() noexcept -> bool { return rs_.end(win_.width(), win_.height()); }
+    [[nodiscard]] auto end() noexcept -> std::expected<void, error> {
+        return rs_.end(win_.width(), win_.height());
+    }
 
     [[nodiscard]] auto free() noexcept -> std::expected<void, hgn::result> {
         return rs_.hard().device().wait_idle();

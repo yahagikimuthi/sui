@@ -16,6 +16,7 @@
 #include "sui/display.hpp"
 #include "sui/frame.hpp"
 #include "sui/hardware.hpp"
+#include "sui/info.hpp"
 
 namespace sui {
 using namespace std::string_literals;
@@ -46,15 +47,6 @@ class rendering_system final {
         };
     }
 
-    [[nodiscard]] auto is_resize_occur() noexcept -> bool {
-        auto extent = hard_.physical().current_extent(hard_.surface());
-        if (not extent) return false;
-        if (extent->width == display_.swapchain().width() and
-            extent->height == display_.swapchain().height())
-            return false;
-        return true;
-    }
-
     [[nodiscard]] auto begin(
         const std::uint32_t width,
         const std::uint32_t height,
@@ -62,20 +54,24 @@ class rendering_system final {
         const std::uint8_t  g = 0,
         const std::uint8_t  b = 0,
         const std::uint8_t  a = 255
-    ) noexcept -> bool {
-        if (width == 0 or height == 0) return true;
-        if (not frame_.wait()) return akr::fail("Failed to wait fence.");
+    ) noexcept -> std::expected<void, error> {
+        if (width == 0 or height == 0) return {};
+        if (not frame_.wait()) {
+            return make_error(error::others, "Failed to wait frame");
+        }
 
         if (is_resized_) {
-            if (not hard_.device().wait_idle()) return akr::fail("Failed to wait device.");
+            if (not hard_.device().wait_idle())
+                return make_error(error::others, "Failed to wait device.");
 
             if (not frame_.recreate_sync(hard_.device()))
-                return akr::fail("Failed to recreate sync objects.");
+                return make_error(error::others, "Failed to recreate sync objects.");
 
             auto display = display_.recreate(hard_, frame_, width, height);
             if (not display)
-                return akr::fail(
-                    "Failed to recreate display class because"s + display.error().what()
+                return make_error(
+                    error::others,
+                    "Failed to recreate display object because"s + display.error().what()
                 );
             display_ = std::move(*display);
         }
@@ -85,15 +81,16 @@ class rendering_system final {
         if (not index) {
             if (index.error() != hgn::result::error_out_of_date_khr and
                 index.error() != hgn::result::suboptimal_khr)
-                return akr::fail("Failed to acquire next image.");
+                return make_error(error::others, "Failed to acquire next image.");
 
             is_resized_ = true;
-            return begin(width, height, r, g, b, a);
+            return make_error(error::window_resized);
         }
 
         image_index_ = *index;
 
-        if (not cmd_.buffer().begin()) return akr::fail("Failed to begin command buffer.");
+        if (not cmd_.buffer().begin())
+            return make_error(error::others, "Failed to begin command buffer.");
 
         display_.begin_barrier(cmd_.buffer(), image_index_);
 
@@ -115,7 +112,7 @@ class rendering_system final {
             static_cast<float>(display_.swapchain().height())
         );
         cmd_.buffer().set_scissor(display_.swapchain().width(), display_.swapchain().height());
-        return true;
+        return {};
     }
 
     void render(const std::uint32_t index_count, const std::uint32_t instance_count) noexcept {
@@ -124,26 +121,27 @@ class rendering_system final {
 
     [[nodiscard]] auto end(
         [[maybe_unused]] const std::uint32_t width, [[maybe_unused]] const std::uint32_t height
-    ) noexcept -> bool {
+    ) noexcept -> std::expected<void, error> {
         cmd_.buffer().end_rendering();
 
         display_.end_barrier(cmd_.buffer(), image_index_);
 
-        if (not cmd_.buffer().end()) return akr::fail("Failed to end command buffer.");
+        if (not cmd_.buffer().end())
+            return make_error(error::others, "Failed to end command buffer.");
 
-        if (not frame_.reset()) return akr::fail("Failed to reset fence.");
+        if (not frame_.reset()) return make_error(error::others, "Failed to reset fence.");
 
-        if (not frame_.submit(cmd_.buffer())) return akr::fail("Failed to submit.");
+        if (not frame_.submit(cmd_.buffer())) return make_error(error::others, "Failed to submit.");
 
         const auto res = frame_.present(image_index_, display_.swapchain());
-        if (res) return true;
+        if (res) return {};
 
         const auto code = res.error();
         if (code != hgn::result::error_out_of_date_khr and code != hgn::result::suboptimal_khr)
-            return akr::fail("Failed to present.");
+            return make_error(error::others, "Failed to present.");
 
         is_resized_ = true;
-        return true;
+        return make_error(error::window_resized);
     }
 
     [[nodiscard]] auto hard() noexcept -> hardware& { return hard_; }
