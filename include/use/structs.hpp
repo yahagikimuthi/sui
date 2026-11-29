@@ -35,9 +35,8 @@ struct pipeline final {
 };
 
 struct shadow final {
-    sui::image      depth_img;
-    sui::image_view depth_view;
-    sui::sampler    sampler;
+    sui::depth_buffer depth_img;
+    sui::sampler      sampler;
 };
 
 struct push_constants final {
