@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <string_view>
@@ -12,8 +13,6 @@
 
 namespace sui {
 enum class buffer : std::size_t {};
-enum class image : std::size_t {};
-enum class image_view : std::size_t {};
 enum class shader : std::size_t {};
 enum class shader_layout : std::size_t {};
 enum class graphics_pipeline : std::size_t {};
@@ -21,6 +20,7 @@ enum class pipeline_layout : std::size_t {};
 enum class descriptor_pool : std::size_t {};
 enum class descriptor_set : std::size_t {};
 enum class sampler : std::size_t {};
+enum class depth_buffer : std::size_t {};
 
 struct vertex_attribute_info final {
     std::uint32_t location;
