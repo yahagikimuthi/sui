@@ -46,6 +46,15 @@ class rendering_system final {
         };
     }
 
+    [[nodiscard]] auto is_resize_occur() noexcept -> bool {
+        auto extent = hard_.physical().current_extent(hard_.surface());
+        if (not extent) return false;
+        if (extent->width == display_.swapchain().width() and
+            extent->height == display_.swapchain().height())
+            return false;
+        return true;
+    }
+
     [[nodiscard]] auto begin(
         const std::uint32_t width,
         const std::uint32_t height,
@@ -55,8 +64,21 @@ class rendering_system final {
         const std::uint8_t  a = 255
     ) noexcept -> bool {
         if (width == 0 or height == 0) return true;
-
         if (not frame_.wait()) return akr::fail("Failed to wait fence.");
+
+        if (is_resized_) {
+            if (not hard_.device().wait_idle()) return akr::fail("Failed to wait device.");
+
+            if (not frame_.recreate_sync(hard_.device()))
+                return akr::fail("Failed to recreate sync objects.");
+
+            auto display = display_.recreate(hard_, frame_, width, height);
+            if (not display)
+                return akr::fail(
+                    "Failed to recreate display class because"s + display.error().what()
+                );
+            display_ = std::move(*display);
+        }
 
         const auto index =
             display_.swapchain().acquire_next_image(frame_.image_available_semaphore());
@@ -65,19 +87,7 @@ class rendering_system final {
                 index.error() != hgn::result::suboptimal_khr)
                 return akr::fail("Failed to acquire next image.");
 
-            if (not hard_.device().wait_idle()) return akr::fail("Failed to wait device.");
-
-            if (not frame_.recreate_sync(hard_.device()))
-                return akr::fail("therefore, failed to recreate sync objects");
-
-            auto display = display_.recreate(hard_, frame_, width, height);
-            if (not display)
-                return akr::fail(
-                    "Failed to recreate display class because"s + display.error().what()
-                );
-
-            display_ = std::move(*display);
-
+            is_resized_ = true;
             return begin(width, height, r, g, b, a);
         }
 
@@ -112,7 +122,9 @@ class rendering_system final {
         cmd_.buffer().draw_indexed(index_count, instance_count);
     }
 
-    [[nodiscard]] auto end(const std::uint32_t width, const std::uint32_t height) noexcept -> bool {
+    [[nodiscard]] auto end(
+        [[maybe_unused]] const std::uint32_t width, [[maybe_unused]] const std::uint32_t height
+    ) noexcept -> bool {
         cmd_.buffer().end_rendering();
 
         display_.end_barrier(cmd_.buffer(), image_index_);
@@ -130,16 +142,7 @@ class rendering_system final {
         if (code != hgn::result::error_out_of_date_khr and code != hgn::result::suboptimal_khr)
             return akr::fail("Failed to present.");
 
-        if (not hard_.device().wait_idle()) return akr::fail("Failed to wait device");
-
-        if (not frame_.recreate_sync(hard_.device()))
-            return akr::fail("therefore, failed to recreate sync objects.");
-
-        auto display = display_.recreate(hard_, frame_, width, height);
-        if (not display)
-            return akr::fail("Failed to recreate display because"s + display.error().what());
-
-        display_ = std::move(*display);
+        is_resized_ = true;
         return true;
     }
 
@@ -156,10 +159,27 @@ class rendering_system final {
           frame_{std::move(frame)},
           cmd_{std::move(cmd)} {}
 
+    [[nodiscard]] auto process_resize(
+        const std::uint32_t width, const std::uint32_t height
+    ) noexcept -> bool {
+        if (not hard_.device().wait_idle()) return akr::fail("Failed to wait device.");
+
+        if (not frame_.recreate_sync(hard_.device()))
+            return akr::fail("Failed to recreate sync objects.");
+
+        auto display = display_.recreate(hard_, frame_, width, height);
+        if (not display)
+            return akr::fail("Failed to recreate display class because"s + display.error().what());
+        display_ = std::move(*display);
+
+        return true;
+    }
+
     hardware      hard_;
     class display display_;
     frame         frame_;
     class command cmd_;
     std::uint32_t image_index_{};
+    bool          is_resized_{false};
 };
 }  // namespace sui
