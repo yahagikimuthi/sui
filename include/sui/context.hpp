@@ -149,24 +149,6 @@ class rendering_system final {
 
     [[nodiscard]] auto command() noexcept -> command& { return cmd_; }
 
-    [[nodiscard]] auto device() noexcept -> hgn::device& { return hard_.device(); }
-
-    [[nodiscard]] auto allocator() noexcept -> hgn::allocator& { return hard_.allocator(); }
-
-    [[nodiscard]] auto swapchain_format() noexcept -> hgn::format {
-        return display_.swapchain().image_format();
-    }
-
-    [[nodiscard]] auto depth_fmt() noexcept -> hgn::format { return display_.depth_fmt(); }
-
-    [[nodiscard]] auto command_buffer() noexcept -> hgn::command_buffer& { return cmd_.buffer(); }
-
-    [[nodiscard]] auto command_pool() noexcept -> hgn::command_pool& { return cmd_.pool(); }
-
-    [[nodiscard]] auto graphics_queue() noexcept -> hgn::queue& {
-        return frame_.graphics_queue().queue();
-    }
-
   private:
     rendering_system(hardware hard, class display display, frame frame, class command cmd) noexcept
         : hard_{std::move(hard)},

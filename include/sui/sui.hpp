@@ -95,7 +95,7 @@ class engine final {
 
     [[nodiscard]] auto create_shader(const std::span<const char> code
     ) noexcept -> std::expected<hgn::shader_module, hgn::result> {
-        return rs_.device().create_shader(code);
+        return rs_.hard().device().create_shader(code);
     }
 
     [[nodiscard]] auto create_descriptor_pool(const std::span<const hgn::descriptor_type> types
