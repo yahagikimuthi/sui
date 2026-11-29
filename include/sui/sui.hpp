@@ -132,36 +132,30 @@ class engine final {
         );
     }
 
-    [[nodiscard]] auto create_depth_image(
-        const std::uint32_t width, const std::uint32_t height
-    ) noexcept -> std::expected<image, hgn::result> {
-        return rs_.hard()
-            .allocator()
-            .get_image_creator()
-            .extent(width, height)
-            .format(rs_.display().depth_img().format())
-            .usage(
-                hgn::image_usage_flag_bits::depth_stencil_attachment |
-                hgn::image_usage_flag_bits::sampled
-            )
-            .create()
-            .transform([&](hgn::image img) noexcept -> image {
-                return resource_.push_depth_image(std::move(img));
-            });
-    }
+    [[nodiscard]] auto create_depth_buffer() noexcept -> std::expected<depth_buffer, hgn::result> {
+        auto img =
+            rs_.hard()
+                .allocator()
+                .get_image_creator()
+                .extent(rs_.display().swapchain().width(), rs_.display().swapchain().height())
+                .format(rs_.display().depth_img().format())
+                .usage(
+                    hgn::image_usage_flag_bits::depth_stencil_attachment |
+                    hgn::image_usage_flag_bits::sampled
+                )
+                .create();
+        if (not img) return std::unexpected{img.error()};
 
-    [[nodiscard]] auto create_depth_view(image img
-    ) noexcept -> std::expected<image_view, hgn::result> {
-        return rs_.hard()
-            .device()
-            .get_image_view_creator()
-            .image(resource_.get_depth_image(img))
-            .aspect_mask(hgn::image_aspect_flag_bits::depth)
-            .format(rs_.display().depth_img_view().format())
-            .create()
-            .transform([&](hgn::image_view view) noexcept -> image_view {
-                return resource_.push_depth_view(std::move(view));
-            });
+        auto view = rs_.hard()
+                        .device()
+                        .get_image_view_creator()
+                        .image(*img)
+                        .aspect_mask(hgn::image_aspect_flag_bits::depth)
+                        .format(rs_.display().depth_img_view().format())
+                        .create();
+        if (not view) return std::unexpected{view.error()};
+
+        return resource_.push_depth(std::move(*img), std::move(*view));
     }
 
     [[nodiscard]] auto create_sampler() noexcept -> std::expected<sampler, hgn::result> {
@@ -214,8 +208,20 @@ class engine final {
 
     [[nodiscard]] auto begin(
         const std::uint8_t r, const std::uint8_t g, const std::uint8_t b, const std::uint8_t a
-    ) noexcept -> std::expected<void, error> {
-        return rs_.begin(win_.width(), win_.height(), r, g, b, a);
+    ) noexcept -> bool {
+        const auto result = rs_.begin(win_.width(), win_.height(), r, g, b, a);
+        if (result) return true;
+        if (result.error() != error::window_resized) return false;
+        if (not rs_.hard().device().wait_idle()) return false;
+        if (not resource_.recreate_depth(
+                rs_.hard().allocator(),
+                rs_.hard().device(),
+                rs_.display().swapchain().width(),
+                rs_.display().swapchain().height()
+            ))
+            return false;
+
+        return rs_.begin(win_.width(), win_.height(), r, g, b, a).has_value();
     }
 
     void bind_vertex_buffer(buffer buffer) noexcept {
@@ -268,8 +274,19 @@ class engine final {
         );
     }
 
-    [[nodiscard]] auto end() noexcept -> std::expected<void, error> {
-        return rs_.end(win_.width(), win_.height());
+    [[nodiscard]] auto end() noexcept -> bool {
+        const auto result = rs_.end(win_.width(), win_.height());
+        if (result) return true;
+        if (result.error() != error::window_resized) return true;
+        if (not resource_.recreate_depth(
+                rs_.hard().allocator(),
+                rs_.hard().device(),
+                rs_.display().swapchain().width(),
+                rs_.display().swapchain().height()
+            ))
+            return false;
+
+        return true;
     }
 
     [[nodiscard]] auto free() noexcept -> std::expected<void, hgn::result> {
