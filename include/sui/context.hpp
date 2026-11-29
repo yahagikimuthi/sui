@@ -60,7 +60,13 @@ class rendering_system final {
             return make_error(error::others, "Failed to wait frame");
         }
 
-        if (is_resized_) {
+        const auto index =
+            display_.swapchain().acquire_next_image(frame_.image_available_semaphore());
+        if (not index) {
+            if (index.error() != hgn::result::error_out_of_date_khr and
+                index.error() != hgn::result::suboptimal_khr)
+                return make_error(error::others, "Failed to acquire next image.");
+
             if (not hard_.device().wait_idle())
                 return make_error(error::others, "Failed to wait device.");
 
@@ -74,16 +80,6 @@ class rendering_system final {
                     "Failed to recreate display object because"s + display.error().what()
                 );
             display_ = std::move(*display);
-        }
-
-        const auto index =
-            display_.swapchain().acquire_next_image(frame_.image_available_semaphore());
-        if (not index) {
-            if (index.error() != hgn::result::error_out_of_date_khr and
-                index.error() != hgn::result::suboptimal_khr)
-                return make_error(error::others, "Failed to acquire next image.");
-
-            is_resized_ = true;
             return make_error(error::window_resized);
         }
 
@@ -119,9 +115,8 @@ class rendering_system final {
         cmd_.buffer().draw_indexed(index_count, instance_count);
     }
 
-    [[nodiscard]] auto end(
-        [[maybe_unused]] const std::uint32_t width, [[maybe_unused]] const std::uint32_t height
-    ) noexcept -> std::expected<void, error> {
+    [[nodiscard]] auto end(const std::uint32_t width, const std::uint32_t height) noexcept
+        -> std::expected<void, error> {
         cmd_.buffer().end_rendering();
 
         display_.end_barrier(cmd_.buffer(), image_index_);
@@ -140,7 +135,18 @@ class rendering_system final {
         if (code != hgn::result::error_out_of_date_khr and code != hgn::result::suboptimal_khr)
             return make_error(error::others, "Failed to present.");
 
-        is_resized_ = true;
+        if (not hard_.device().wait_idle())
+            return make_error(error::others, "Failed to wait device.");
+
+        if (not frame_.recreate_sync(hard_.device()))
+            return make_error(error::others, "Failed to recreate sync objects.");
+
+        auto display = display_.recreate(hard_, frame_, width, height);
+        if (not display)
+            return make_error(
+                error::others, "Failed to recreate display object because"s + display.error().what()
+            );
+        display_ = std::move(*display);
         return make_error(error::window_resized);
     }
 
@@ -178,6 +184,5 @@ class rendering_system final {
     frame         frame_;
     class command cmd_;
     std::uint32_t image_index_{};
-    bool          is_resized_{false};
 };
 }  // namespace sui
