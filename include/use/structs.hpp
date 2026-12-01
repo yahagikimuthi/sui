@@ -35,8 +35,13 @@ struct pipeline final {
 };
 
 struct shadow final {
-    sui::depth_buffer depth_img;
-    sui::sampler      sampler;
+    sui::shader            shader;
+    sui::shader_layout     shader_layout;
+    sui::pipeline_layout   pipeline_layout;
+    sui::descriptor_pool   pool;
+    sui::graphics_pipeline pipe;
+    sui::depth_buffer      depth;
+    sui::sampler           sampler;
 };
 
 struct push_constants final {
