@@ -9,7 +9,6 @@
 #include <hgn/device.hpp>
 #include <hgn/enums.hpp>
 
-#include "hgn/descriptor.hpp"
 #include "sui/info.hpp"
 #include "sui/sui.hpp"
 #include "use/structs.hpp"
