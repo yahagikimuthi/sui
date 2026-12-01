@@ -166,8 +166,7 @@ class engine final {
         );
     }
 
-    [[nodiscard]] auto create_descriptor_set_layout(
-        const std::span<const descriptor_set_layout_binding> bindings
+    [[nodiscard]] auto create_shader_layout(const std::span<const shader_layout_binding> bindings
     ) noexcept -> std::expected<shader_layout, hgn::result> {
         auto creator = rs_.hard().device().get_descriptor_set_layout_creator();
         for (const auto& binding : bindings) {

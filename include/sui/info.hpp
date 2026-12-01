@@ -47,7 +47,7 @@ struct pipeline_layout_create_info final {
     std::vector<push_constant_info> push_constants;
 };
 
-struct descriptor_set_layout_binding final {
+struct shader_layout_binding final {
     std::uint32_t               binding;
     hgn::descriptor_type        type;
     hgn::shader_stage_flag_bits shader_stage;
