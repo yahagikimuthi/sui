@@ -39,6 +39,7 @@ struct shadow final {
     sui::shader_layout     shader_layout;
     sui::pipeline_layout   pipeline_layout;
     sui::descriptor_pool   pool;
+    sui::descriptor_set    set;
     sui::graphics_pipeline pipe;
     sui::depth_buffer      depth;
     sui::sampler           sampler;
