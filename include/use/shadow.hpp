@@ -14,7 +14,7 @@
     auto sampler = *engine.create_sampler();
 
     auto shader =
-        *engine.create_shader(*sui::detail::read_file("../include/sui/shader/shadow.spv"));
+        *engine.create_shader(*sui::detail::read_file("../include/sui/detail/shader/shadow.spv"));
 
     auto shader_layout = *engine.create_shader_layout({sui::shader_layout_binding{
         .binding      = 0,
