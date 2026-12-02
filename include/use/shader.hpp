@@ -26,12 +26,11 @@
     auto vert = create_shader_module("../include/sui/detail/shader/vert.spv", engine);
     auto frag = create_shader_module("../include/sui/detail/shader/frag.spv", engine);
 
-    auto layout =
-        *engine.create_descriptor_set_layout(std::array{sui::descriptor_set_layout_binding{
-            .binding      = 0,
-            .type         = hgn::descriptor_type::uniform_buffer,
-            .shader_stage = hgn::shader_stage_flag_bits::vertex
-        }});
+    auto layout = *engine.create_shader_layout(std::array{sui::shader_layout_binding{
+        .binding      = 0,
+        .type         = hgn::descriptor_type::uniform_buffer,
+        .shader_stage = hgn::shader_stage_flag_bits::vertex
+    }});
 
     return shader{.vertex = vert, .fragment = frag, .layout = layout};
 }

@@ -43,10 +43,17 @@
                  .offset   = offsetof(vertex, color),
                  .format   = hgn::format::r8g8b8a8_unorm
              }},
-        .layout          = layout,
-        .vertex_shader   = shader.vertex,
-        .fragment_shader = shader.fragment
+        .layout = layout,
+        .shaders{
+            sui::pipeline_shader_binding{
+                .shader = shader.vertex, .flag = hgn::shader_stage_flag_bits::vertex
+            },
+            sui::pipeline_shader_binding{
+                .shader = shader.fragment, .flag = hgn::shader_stage_flag_bits::fragment
+            }
+        }
     };
+
     auto pipe = *engine.create_graphics_pipeline(pipe_info);
 
     return pipeline{.shader = shader, .pool = pool, .layout = layout, .pipe = pipe};
