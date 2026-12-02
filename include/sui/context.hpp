@@ -91,7 +91,7 @@ class rendering_system final {
         display_.begin_barrier(cmd_.buffer(), image_index_);
 
         cmd_.buffer()
-            .get_begin_rendering_executor()
+            .get_begin_renderer()
             .color_image_view(display_.get_view(image_index_))
             .depth_image_view(display_.depth_img_view())
             .clear_color(
