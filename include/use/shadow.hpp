@@ -32,7 +32,7 @@
     }};
     pipe_info.vertex_struct_size = sizeof(sui::vec3);
     pipe_info.layout             = pipe_layout;
-    pipe_info.vertex_shader      = shader;
+    pipe_info.shaders.emplace_back(shader, hgn::shader_stage_flag_bits::vertex);
 
     auto pipe = *engine.create_graphics_pipeline(pipe_info);
 

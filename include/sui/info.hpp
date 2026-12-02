@@ -28,12 +28,16 @@ struct vertex_attribute_info final {
     hgn::format   format;
 };
 
+struct pipeline_shader_binding final {
+    enum shader                 shader;
+    hgn::shader_stage_flag_bits flag;
+};
+
 struct graphics_pipeline_create_info final {
-    std::uint32_t                      vertex_struct_size;
-    std::vector<vertex_attribute_info> vertex_attributes;
-    pipeline_layout                    layout;
-    shader                             vertex_shader;
-    shader                             fragment_shader;
+    std::uint32_t                        vertex_struct_size;
+    std::vector<vertex_attribute_info>   vertex_attributes;
+    pipeline_layout                      layout;
+    std::vector<pipeline_shader_binding> shaders;
 };
 
 struct push_constant_info final {

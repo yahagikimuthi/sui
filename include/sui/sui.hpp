@@ -90,7 +90,7 @@ class engine final {
         );
     }
 
-    [[nodiscard]] auto create_graphics_pipeline(graphics_pipeline_create_info& info
+    [[nodiscard]] auto create_graphics_pipeline(const graphics_pipeline_create_info& info
     ) noexcept -> std::expected<graphics_pipeline, hgn::result> {
         auto creator = rs_.hard().device().get_graphics_pipeline_creator();
         creator.vertex_binding(info.vertex_struct_size);
@@ -102,16 +102,19 @@ class engine final {
                 .push();
         }
 
-        return creator.color_attachment(rs_.display().swapchain().image_format())
+        creator.color_attachment(rs_.display().swapchain().image_format())
             .depth_attachment(rs_.display().depth_img_view().format())
-            .layout(resource_.get_pipeline_layout(info.layout))
-            .shaders(
-                resource_.get_shader(info.vertex_shader), resource_.get_shader(info.fragment_shader)
-            )
-            .create()
-            .transform([&](hgn::graphics_pipeline pipe) noexcept -> graphics_pipeline {
+            .layout(resource_.get_pipeline_layout(info.layout));
+
+        for (const auto& shader : info.shaders) {
+            creator.shader(resource_.get_shader(shader.shader), shader.flag);
+        }
+
+        return creator.create().transform(
+            [&](hgn::graphics_pipeline pipe) noexcept -> graphics_pipeline {
                 return resource_.push_pipeline(std::move(pipe));
-            });
+            }
+        );
     }
 
     [[nodiscard]] auto create_shader(const std::span<const char> code
