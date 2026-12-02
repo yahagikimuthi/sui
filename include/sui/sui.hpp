@@ -226,6 +226,21 @@ class engine final {
         return rs_.begin(win_.width(), win_.height(), r, g, b, a).has_value();
     }
 
+    void barrier_depth_buffer(const depth_image_barrier_info& info) noexcept {
+        auto       aspect = hgn::image_aspect_flag_bits::depth;
+        const auto fmt    = resource_.get_depth(info.buffer).view.format();
+        if (fmt == hgn::format::d32_sfloat_s8_uint or fmt == hgn::format::d24_unorm_s8_uint)
+            aspect |= hgn::image_aspect_flag_bits::stencil;
+
+        rs_.command()
+            .buffer()
+            .get_image_memory_barrier_executor()
+            .aspect_mask(aspect)
+            .image(resource_.get_depth(info.buffer).img)
+            .layout(info.old_layout, info.new_layout)
+            .barrier();
+    }
+
     void bind_vertex_buffer(buffer buffer) noexcept {
         rs_.command().buffer().bind_vertex_buffer(resource_.get_buffer(buffer));
     }

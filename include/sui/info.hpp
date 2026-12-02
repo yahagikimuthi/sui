@@ -68,6 +68,12 @@ struct descriptor_set_update_info final {
     std::vector<descriptor_set_write_info> writes;
 };
 
+struct depth_image_barrier_info final {
+    depth_buffer      buffer;
+    hgn::image_layout old_layout;
+    hgn::image_layout new_layout;
+};
+
 enum class error : std::uint8_t { unknown, window_resized, others };
 
 [[nodiscard]] constexpr auto make_error(const error e, std::string_view msg = {}) noexcept
