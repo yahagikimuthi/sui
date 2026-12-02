@@ -46,8 +46,8 @@ float calcShadowPCF(vec4 posLightSpace, vec3 normal, vec3 lightDir) {
 }
 
 vec4 calcLightedColor(vec4 baseColor, vec3 normalWS) {
-    vec3 lightColor = vec3(0.7, 0.75, 0.85);
-    vec3 lightDir   = normalize(vec3(0.5, 1.0, 0.3));
+    const vec3 lightColor = vec3(0.7, 0.75, 0.85);
+    vec3       lightDir   = normalize(ubo.lightDir);
 
     float diff    = max(dot(normalWS, lightDir), 0.0);
     vec3  diffuse = diff * lightColor;
@@ -63,7 +63,7 @@ vec4 calcLinedColor(vec4 baseColor, vec3 posWS) {
     float line     = min(grid.x, grid.y);
     float mask     = 1.0 - min(line, 1.0);
 
-    vec4 lineColor = vec4(0.75, 0.78, 0.85, 1.0);
+    const vec4 lineColor = vec4(0.75, 0.78, 0.85, 1.0);
     return mix(baseColor, lineColor, mask);
 }
 
