@@ -7,7 +7,7 @@ layout(location = 3) in vec4 v_posLightSpace;
 
 layout(location = 0) out vec4 outColor;
 
-layout(set = 0, binding = 0, std140) uniform SceneUBO {
+layout(set = 0, binding = 0) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
     mat4 lightSpaceMatrix;
