@@ -67,20 +67,23 @@ class pipeline final {
         auto frag = rs.hard().device().create_shader(*frag_code);
         if (not frag) return akr::throw_runtime("Failed to create vertex shader.");
 
-        auto shader_layout = rs.hard()
-                                 .device()
-                                 .get_descriptor_set_layout_creator()
-                                 .get_binding_pusher()
-                                 .binding(0)
-                                 .shader_stage(hgn::shader_stage_flag_bits::vertex)
-                                 .type(hgn::descriptor_type::uniform_buffer)
-                                 .push()
-                                 .get_binding_pusher()
-                                 .binding(1)
-                                 .shader_stage(hgn::shader_stage_flag_bits::fragment)
-                                 .type(hgn::descriptor_type::combined_image_sampler)
-                                 .push()
-                                 .create();
+        auto shader_layout =
+            rs.hard()
+                .device()
+                .get_descriptor_set_layout_creator()
+                .get_binding_pusher()
+                .binding(0)
+                .shader_stage(
+                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::fragment
+                )
+                .type(hgn::descriptor_type::uniform_buffer)
+                .push()
+                .get_binding_pusher()
+                .binding(1)
+                .shader_stage(hgn::shader_stage_flag_bits::fragment)
+                .type(hgn::descriptor_type::combined_image_sampler)
+                .push()
+                .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create shader layout.");
 
         auto pool = rs.hard().device().create_descriptor_pool(
