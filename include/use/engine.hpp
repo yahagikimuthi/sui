@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <expected>
 #include <utility>
 
@@ -13,6 +14,7 @@
 #include "sui/frame.hpp"
 #include "use/buffer.hpp"
 #include "use/camera.hpp"
+#include "use/mesh.hpp"
 #include "use/pipeline.hpp"
 #include "use/shadow.hpp"
 
@@ -178,6 +180,8 @@ class engine2 {
     buffers               buffers_;
     shadow                shadow_;
     pipeline              pipe_;
+    mesh                  floor_{create_floor()};
+    std::array<mesh, 6>   box_{create_box()};
     bool                  resize_{false};
 };
 }  // namespace use
