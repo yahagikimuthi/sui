@@ -31,7 +31,7 @@ class engine2 {
         auto s = shadow::create(*rs);
         if (not s) return s.error().rethrow_runtime("Failed to create shadow.");
 
-        auto p = pipeline::create(*rs, b->uniform());
+        auto p = pipeline::create(*rs, b->uniform(), s->depth_view(), s->sampler());
         if (not p) return p.error().rethrow_runtime("Failed to create pipeline.");
 
         return engine2{
