@@ -105,8 +105,12 @@ class rendering_system final {
 
     [[nodiscard]] auto command() noexcept -> command& { return cmd_; }
 
+    [[nodiscard]] auto frame() noexcept -> frame& { return frame_; }
+
   private:
-    rendering_system(hardware hard, class display display, frame frame, class command cmd) noexcept
+    rendering_system(
+        hardware hard, class display display, class frame frame, class command cmd
+    ) noexcept
         : hard_{std::move(hard)},
           display_{std::move(display)},
           frame_{std::move(frame)},
@@ -182,7 +186,7 @@ class rendering_system final {
 
     hardware      hard_;
     class display display_;
-    frame         frame_;
+    class frame   frame_;
     class command cmd_;
     std::uint32_t image_index_{};
 };
