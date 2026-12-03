@@ -30,6 +30,7 @@ struct shader final {
 struct pipeline final {
     struct shader          shader;
     sui::descriptor_pool   pool;
+    sui::depth_buffer      depth;
     sui::pipeline_layout   layout;
     sui::graphics_pipeline pipe;
 };
