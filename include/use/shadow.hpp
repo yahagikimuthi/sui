@@ -134,6 +134,8 @@ class shadow final {
 
     [[nodiscard]] auto depth_view() noexcept -> hgn::image_view& { return depth_view_; }
 
+    [[nodiscard]] auto sampler() noexcept -> hgn::sampler& { return sampler_; }
+
     void bind(hgn::command_buffer& cmd) noexcept { cmd.bind_pipeline(pipe_); }
 
   private:
