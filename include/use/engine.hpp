@@ -7,14 +7,16 @@
 #include <kgm/kgm.hpp>
 #include <kgm/window.hpp>
 
+#include "kgm/clock.hpp"
 #include "sui/context.hpp"
+#include "sui/frame.hpp"
 #include "use/buffer.hpp"
 #include "use/camera.hpp"
 #include "use/pipeline.hpp"
 #include "use/shadow.hpp"
 
 namespace use {
-class engine2 final {
+class engine2 {
   public:
     [[nodiscard]] static auto create() noexcept -> std::expected<engine2, akr::error> {
         auto win = kgm::window_creator{}.extent(800, 600).title("No Title").create();
@@ -23,7 +25,25 @@ class engine2 final {
         auto rs = sui::rendering_system::create(*win);
         if (not rs) return rs.error().rethrow_runtime("Failed to create rendering system.");
 
-        return engine2{std::move(*win), std::move(*rs)};
+        auto b = buffers::create(*rs);
+        if (not b) return b.error().rethrow_runtime("Failed to create buffers.");
+
+        auto s = shadow::create(*rs);
+        if (not s) return s.error().rethrow_runtime("Failed to create shadow.");
+
+        auto p = pipeline::create(*rs, b->uniform());
+        if (not p) return p.error().rethrow_runtime("Failed to create pipeline.");
+
+        return engine2{
+            std::move(*win), std::move(*rs), std::move(*b), std::move(*s), std::move(*p)
+        };
+    }
+
+    void run() noexcept {
+        while (win_.is_open()) {
+            win_.poll_events();
+            clock_.tick();
+        }
     }
 
   private:
@@ -36,11 +56,63 @@ class engine2 final {
           shadow_{std::move(shadow)},
           pipe_{std::move(pipe)} {}
 
+    void main_loop() noexcept { input_.update(win_, clock_.delta_time()); }
+
+    void render_shadow() noexcept {
+        if (win_.width() == 0 or win_.height() == 0) return;
+        if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
+
+        if (resize_) {
+            if (not rs_.hard().device().wait_idle()) akr::terminate("Failed to wait device.");
+
+            if (not rs_.frame().recreate_sync(rs_.hard().device()))
+                akr::terminate("Failed to recreate sync.");
+
+            if (not rs_.display().recreate(rs_.hard(), rs_.frame(), win_.width(), win_.height()))
+                akr::terminate("Failed to recreate swapchain.");
+
+            if (not shadow_.recreate(rs_))
+                akr::terminate("Failed to recreate shadows depth buffer.");
+
+            if (not pipe_.recreate(rs_))
+                akr::terminate("Failed to recreate pipelines depth buffer.");
+
+            resize_ = false;
+        }
+
+        const auto width  = rs_.display().swapchain().width();
+        const auto height = rs_.display().swapchain().height();
+        auto&      cmd    = rs_.command().buffer();
+        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
+
+        cmd.get_begin_renderer()
+            .depth_image_view(shadow_.depth_view())
+            .extent(width, height)
+            .begin();
+
+        cmd.set_viewport(static_cast<float>(width), static_cast<float>(height));
+
+        cmd.bind_vertex_buffer(buffers_.vertex());
+        shadow_.bind(cmd);
+
+        // do rendering
+
+        cmd.end_rendering();
+        shadow_.end_barrier(cmd);
+        if (not cmd.end()) akr::terminate("Failed to end command buffer.");
+
+        if (not rs_.frame().reset()) akr::terminate("Failed to reset frame.");
+
+        if (not rs_.frame().submit(cmd)) akr::terminate("Failed to submit.");
+    }
+
     kgm::window           win_;
-    input                 camera_;
+    input                 input_;
+    sui::clock            clock_;
     sui::rendering_system rs_;
     buffers               buffers_;
     shadow                shadow_;
     pipeline              pipe_;
+    bool                  resize_{false};
 };
 }  // namespace use
