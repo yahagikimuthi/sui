@@ -52,7 +52,7 @@ class display final {
 
     [[nodiscard]] auto recreate(
         hardware& hard, frame& frame, const std::uint32_t width, const std::uint32_t height
-    ) noexcept -> std::expected<display, akr::error> {
+    ) noexcept -> bool {
         auto swapchain =
             hard.device()
                 .get_swapchain_creator(hard.surface())
@@ -62,10 +62,10 @@ class display final {
                 .queue_families(frame.graphics_queue().family(), frame.present_queue().family())
                 .old_swapchain(swapchain_)
                 .create();
-        if (not swapchain) return akr::throw_runtime("Failed to recreate swapchain.");
+        if (not swapchain) return akr::fail("Failed to recreate swapchain.");
 
         auto images = swapchain->get_images();
-        if (not images) return akr::throw_runtime("Failed to get images from swapchain.");
+        if (not images) return akr::fail("Failed to get images from swapchain.");
 
         auto views = std::vector<hgn::image_view>{};
         views.reserve(images->size());
@@ -76,11 +76,14 @@ class display final {
                             .aspect_mask(hgn::image_aspect_flag_bits::color)
                             .format(swapchain->image_format())
                             .create();
-            if (not view) return akr::throw_runtime("Failed to recreate image view.");
+            if (not view) return akr::fail("Failed to recreate image view.");
             views.emplace_back(std::move(*view));
         }
 
-        return display{std::move(*swapchain), std::move(*images), std::move(views)};
+        swapchain_ = std::move(*swapchain);
+        images_    = std::move(*images);
+        views_     = std::move(views);
+        return true;
     }
 
     [[nodiscard]] auto swapchain() noexcept -> hgn::swapchain_khr& { return swapchain_; }
