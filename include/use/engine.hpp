@@ -31,7 +31,7 @@ class engine2 {
         auto buffer = buffers::create(*rs);
         if (not buffer) return buffer.error().rethrow_runtime("Failed to create buffers.");
 
-        auto shadow_obj = shadow::create(*rs);
+        auto shadow_obj = shadow::create(*rs, buffer->uniform());
         if (not shadow_obj) return shadow_obj.error().rethrow_runtime("Failed to create shadow.");
 
         auto pipe = pipeline::create(
@@ -52,6 +52,8 @@ class engine2 {
         while (win_.is_open()) {
             win_.poll_events();
             clock_.tick();
+            input_.update(win_, clock_.delta_time());
+            render_shadow();
         }
     }
 
@@ -104,7 +106,16 @@ class engine2 {
         cmd.bind_vertex_buffer(buffers_.vertex());
         shadow_.bind(cmd);
 
-        // do rendering
+        auto vertex_offset = 0u;
+        auto first_index   = 0u;
+        buffers_.vertex().reset();
+        buffers_.uniform().reset();
+
+        buffers_.vertex().cpy(floor_.vertices);
+        buffers_.index().cpy(floor_.indices);
+        cmd.draw_indexed(6, 1, first_index, vertex_offset);
+        vertex_offset += 1;
+        first_index += 6;
 
         cmd.end_rendering();
         shadow_.end_barrier(cmd);
