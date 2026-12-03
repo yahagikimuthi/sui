@@ -140,6 +140,29 @@ class pipeline final {
         };
     }
 
+    [[nodiscard]] auto recreate(sui::rendering_system& rs) noexcept -> bool {
+        auto depth_img =
+            rs.hard()
+                .allocator()
+                .get_image_creator()
+                .extent(rs.display().swapchain().width(), rs.display().swapchain().height())
+                .format(depth_img_.format())
+                .usage(hgn::image_usage_flag_bits::depth_stencil_attachment)
+                .create();
+        if (not depth_img) return akr::fail("Failed to create depth image.");
+
+        auto depth_view = rs.hard()
+                              .device()
+                              .get_image_view_creator()
+                              .image(*depth_img)
+                              .aspect_mask(hgn::image_aspect_flag_bits::depth)
+                              .format(depth_view_.format())
+                              .create();
+        if (not depth_view) return akr::fail("Failed to create depth image view");
+
+        return true;
+    }
+
   private:
     pipeline(
         hgn::image                 depth_img,
