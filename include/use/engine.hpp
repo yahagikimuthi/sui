@@ -26,17 +26,23 @@ class engine2 {
         auto rs = sui::rendering_system::create(*win);
         if (not rs) return rs.error().rethrow_runtime("Failed to create rendering system.");
 
-        auto b = buffers::create(*rs);
-        if (not b) return b.error().rethrow_runtime("Failed to create buffers.");
+        auto buffer = buffers::create(*rs);
+        if (not buffer) return buffer.error().rethrow_runtime("Failed to create buffers.");
 
-        auto s = shadow::create(*rs);
-        if (not s) return s.error().rethrow_runtime("Failed to create shadow.");
+        auto shadow_obj = shadow::create(*rs);
+        if (not shadow_obj) return shadow_obj.error().rethrow_runtime("Failed to create shadow.");
 
-        auto p = pipeline::create(*rs, b->uniform(), s->depth_view(), s->sampler());
-        if (not p) return p.error().rethrow_runtime("Failed to create pipeline.");
+        auto pipe = pipeline::create(
+            *rs, buffer->uniform(), shadow_obj->depth_view(), shadow_obj->sampler()
+        );
+        if (not pipe) return pipe.error().rethrow_runtime("Failed to create pipeline.");
 
         return engine2{
-            std::move(*win), std::move(*rs), std::move(*b), std::move(*s), std::move(*p)
+            std::move(*win),
+            std::move(*rs),
+            std::move(*buffer),
+            std::move(*shadow_obj),
+            std::move(*pipe)
         };
     }
 
