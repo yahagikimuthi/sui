@@ -10,6 +10,7 @@
 #include <sui/sui.hpp>
 
 #include "hgn/buffer.hpp"
+#include "hgn/command.hpp"
 #include "hgn/descriptor.hpp"
 #include "hgn/descriptor_pool.hpp"
 #include "hgn/image.hpp"
@@ -180,6 +181,52 @@ class pipeline final {
 
         return true;
     }
+
+    void begin_barrier(sui::rendering_system& rs) noexcept {
+        rs.command()
+            .buffer()
+            .get_image_memory_barrier_executor()
+            .image(rs.display().get_image(rs.display().current_image_index()))
+            .aspect_mask(hgn::image_aspect_flag_bits::color)
+            .layout(hgn::image_layout::undefined, hgn::image_layout::color_attachment_optimal)
+            .barrier();
+
+        rs.command()
+            .buffer()
+            .get_image_memory_barrier_executor()
+            .image(depth_img_)
+            .aspect_mask(hgn::image_aspect_flag_bits::depth)
+            .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
+            .barrier();
+    }
+
+    void end_barrier(sui::rendering_system& rs) noexcept {
+        rs.command()
+            .buffer()
+            .get_image_memory_barrier_executor()
+            .image(rs.display().get_image(rs.display().current_image_index()))
+            .aspect_mask(hgn::image_aspect_flag_bits::color)
+            .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
+            .barrier();
+
+        rs.command()
+            .buffer()
+            .get_image_memory_barrier_executor()
+            .image(depth_img_)
+            .aspect_mask(hgn::image_aspect_flag_bits::depth)
+            .layout(
+                hgn::image_layout::depth_attachment_optimal,
+                hgn::image_layout::shader_read_only_optimal
+            )
+            .barrier();
+    }
+
+    void bind(hgn::command_buffer& cmd) noexcept {
+        cmd.bind_pipeline(pipe_);
+        cmd.bind_descriptor_set(layout_, set_);
+    }
+
+    [[nodiscard]] auto depth_view() noexcept -> hgn::image_view& { return depth_view_; }
 
   private:
     pipeline(
