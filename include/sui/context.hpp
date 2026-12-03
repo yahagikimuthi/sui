@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <utility>
 
 #include <akr/akr.hpp>
@@ -12,6 +13,7 @@
 #include <hgn/hgn.hpp>
 #include <kgm/window.hpp>
 
+#include "hgn/image.hpp"
 #include "sui/command.hpp"
 #include "sui/display.hpp"
 #include "sui/frame.hpp"
@@ -55,60 +57,19 @@ class rendering_system final {
         const std::uint8_t  b = 0,
         const std::uint8_t  a = 255
     ) noexcept -> std::expected<void, error> {
-        if (width == 0 or height == 0) return {};
-        if (not frame_.wait()) {
-            return make_error(error::others, "Failed to wait frame");
-        }
+        return begin(width, height, std::nullopt, r, g, b, a);
+    }
 
-        const auto index =
-            display_.swapchain().acquire_next_image(frame_.image_available_semaphore());
-        if (not index) {
-            if (index.error() != hgn::result::error_out_of_date_khr and
-                index.error() != hgn::result::suboptimal_khr)
-                return make_error(error::others, "Failed to acquire next image.");
-
-            if (not hard_.device().wait_idle())
-                return make_error(error::others, "Failed to wait device.");
-
-            if (not frame_.recreate_sync(hard_.device()))
-                return make_error(error::others, "Failed to recreate sync objects.");
-
-            auto display = display_.recreate(hard_, frame_, width, height);
-            if (not display)
-                return make_error(
-                    error::others,
-                    "Failed to recreate display object because"s + display.error().what()
-                );
-            display_ = std::move(*display);
-            return make_error(error::window_resized);
-        }
-
-        image_index_ = *index;
-
-        if (not cmd_.buffer().begin())
-            return make_error(error::others, "Failed to begin command buffer.");
-
-        display_.begin_barrier(cmd_.buffer(), image_index_);
-
-        cmd_.buffer()
-            .get_begin_renderer()
-            .color_image_view(display_.get_view(image_index_))
-            .depth_image_view(display_.depth_img_view())
-            .clear_color(
-                static_cast<float>(r) / 255.f,
-                static_cast<float>(g) / 255.f,
-                static_cast<float>(b) / 255.f,
-                static_cast<float>(a) / 255.f
-            )
-            .extent(display_.swapchain().width(), display_.swapchain().height())
-            .begin();
-
-        cmd_.buffer().set_viewport(
-            static_cast<float>(display_.swapchain().width()),
-            static_cast<float>(display_.swapchain().height())
-        );
-        cmd_.buffer().set_scissor(display_.swapchain().width(), display_.swapchain().height());
-        return {};
+    [[nodiscard]] auto begin(
+        const std::uint32_t width,
+        const std::uint32_t height,
+        hgn::image_view&    depth_view,
+        const std::uint8_t  r = 0,
+        const std::uint8_t  g = 0,
+        const std::uint8_t  b = 0,
+        const std::uint8_t  a = 255
+    ) noexcept -> std::expected<void, error> {
+        return begin(width, height, std::optional<hgn::image_view&>(depth_view), r, g, b, a);
     }
 
     void render(const std::uint32_t index_count, const std::uint32_t instance_count) noexcept {
@@ -135,19 +96,7 @@ class rendering_system final {
         if (code != hgn::result::error_out_of_date_khr and code != hgn::result::suboptimal_khr)
             return make_error(error::others, "Failed to present.");
 
-        if (not hard_.device().wait_idle())
-            return make_error(error::others, "Failed to wait device.");
-
-        if (not frame_.recreate_sync(hard_.device()))
-            return make_error(error::others, "Failed to recreate sync objects.");
-
-        auto display = display_.recreate(hard_, frame_, width, height);
-        if (not display)
-            return make_error(
-                error::others, "Failed to recreate display object because"s + display.error().what()
-            );
-        display_ = std::move(*display);
-        return make_error(error::window_resized);
+        return recreate(width, height);
     }
 
     [[nodiscard]] auto hard() noexcept -> hardware& { return hard_; }
@@ -163,20 +112,72 @@ class rendering_system final {
           frame_{std::move(frame)},
           cmd_{std::move(cmd)} {}
 
-    [[nodiscard]] auto process_resize(
-        const std::uint32_t width, const std::uint32_t height
-    ) noexcept -> bool {
-        if (not hard_.device().wait_idle()) return akr::fail("Failed to wait device.");
+    [[nodiscard]] auto begin(
+        const std::uint32_t             width,
+        const std::uint32_t             height,
+        std::optional<hgn::image_view&> depth_view,
+        const std::uint8_t              r = 0,
+        const std::uint8_t              g = 0,
+        const std::uint8_t              b = 0,
+        const std::uint8_t              a = 255
+    ) noexcept -> std::expected<void, error> {
+        if (width == 0 or height == 0) return {};
+        if (not frame_.wait()) {
+            return make_error(error::others, "Failed to wait frame");
+        }
+
+        const auto index =
+            display_.swapchain().acquire_next_image(frame_.image_available_semaphore());
+        if (not index) {
+            if (index.error() != hgn::result::error_out_of_date_khr and
+                index.error() != hgn::result::suboptimal_khr)
+                return make_error(error::others, "Failed to acquire next image.");
+
+            return recreate(width, height);
+        }
+
+        image_index_ = *index;
+
+        if (not cmd_.buffer().begin())
+            return make_error(error::others, "Failed to begin command buffer.");
+
+        display_.begin_barrier(cmd_.buffer(), image_index_);
+
+        auto renderer = cmd_.buffer()
+                            .get_begin_renderer()
+                            .color_image_view(display_.get_view(image_index_))
+                            .clear_color(
+                                static_cast<float>(r) / 255.f,
+                                static_cast<float>(g) / 255.f,
+                                static_cast<float>(b) / 255.f,
+                                static_cast<float>(a) / 255.f
+                            )
+                            .extent(display_.swapchain().width(), display_.swapchain().height());
+        if (depth_view) renderer.depth_image_view(*depth_view);
+
+        cmd_.buffer().set_viewport(
+            static_cast<float>(display_.swapchain().width()),
+            static_cast<float>(display_.swapchain().height())
+        );
+        cmd_.buffer().set_scissor(display_.swapchain().width(), display_.swapchain().height());
+        return {};
+    }
+
+    [[nodiscard]] auto recreate(const std::uint32_t width, const std::uint32_t height) noexcept
+        -> std::unexpected<error> {
+        if (not hard_.device().wait_idle())
+            return make_error(error::others, "Failed to wait device.");
 
         if (not frame_.recreate_sync(hard_.device()))
-            return akr::fail("Failed to recreate sync objects.");
+            return make_error(error::others, "Failed to recreate sync objects.");
 
         auto display = display_.recreate(hard_, frame_, width, height);
         if (not display)
-            return akr::fail("Failed to recreate display class because"s + display.error().what());
+            return make_error(
+                error::others, "Failed to recreate display object because"s + display.error().what()
+            );
         display_ = std::move(*display);
-
-        return true;
+        return make_error(error::window_resized);
     }
 
     hardware      hard_;

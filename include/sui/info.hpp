@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -38,6 +39,8 @@ struct graphics_pipeline_create_info final {
     std::vector<vertex_attribute_info>   vertex_attributes;
     pipeline_layout                      layout;
     std::vector<pipeline_shader_binding> shaders;
+    std::optional<depth_buffer>          depth;
+    bool                                 use_display;
 };
 
 struct push_constant_info final {

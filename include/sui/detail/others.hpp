@@ -60,3 +60,7 @@ struct uniform_buffer_object final {
     alignas(16) glm::mat4 proj{1.f};
 };
 }  // namespace sui::detail
+
+namespace sui {
+using detail::uniform_buffer_object;
+}  // namespace sui

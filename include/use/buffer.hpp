@@ -9,24 +9,47 @@
 #include <hgn/device.hpp>
 #include <hgn/enums.hpp>
 
-#include "sui/info.hpp"
-#include "sui/sui.hpp"
-#include "use/structs.hpp"
+#include "hgn/buffer.hpp"
+#include "sui/context.hpp"
+#include "sui/detail/others.hpp"
 
-[[nodiscard]] inline auto create_buffers(sui::engine& engine, pipeline& pipe) noexcept -> buffers {
-    auto vertex = *engine.create_buffer(10000, hgn::buffer_usage_flag_bits::vertex);
+namespace use {
+class buffers final {
+  public:
+    [[nodiscard]] static auto create(sui::rendering_system& rs
+    ) noexcept -> std::expected<buffers, akr::error> {
+        auto vertex = rs.hard()
+                          .allocator()
+                          .get_buffer_creator()
+                          .size(10000)
+                          .usage(hgn::buffer_usage_flag_bits::vertex)
+                          .create();
+        if (not vertex) return akr::throw_runtime("Failed to create vertex buffer.");
 
-    auto index = *engine.create_buffer(10000, hgn::buffer_usage_flag_bits::index);
+        auto index = rs.hard()
+                         .allocator()
+                         .get_buffer_creator()
+                         .size(10000)
+                         .usage(hgn::buffer_usage_flag_bits::index)
+                         .create();
+        if (not index) return akr::throw_runtime("Failed to create index buffer.");
 
-    auto uniform = *engine.create_buffer(10000, hgn::buffer_usage_flag_bits::uniform);
+        auto uniform = rs.hard()
+                           .allocator()
+                           .get_buffer_creator()
+                           .size(sizeof(sui::uniform_buffer_object))
+                           .usage(hgn::buffer_usage_flag_bits::uniform)
+                           .create();
+        if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
+        return buffers{std::move(*vertex), std::move(*index), std::move(*uniform)};
+    }
 
-    auto set  = *engine.get_descriptor_set(pipe.pool, pipe.shader.layout);
-    auto info = sui::descriptor_set_update_info{};
-    info.set  = set;
-    info.writes.emplace_back(sui::descriptor_set_write_info{
-        .binding = 0, .buffer = uniform, .type = hgn::descriptor_type::uniform_buffer
-    });
-    engine.update_descriptor_set(info);
+  private:
+    buffers(hgn::buffer vertex, hgn::buffer index, hgn::buffer uniform) noexcept
+        : vertex_{std::move(vertex)}, index_{std::move(index)}, uniform_{std::move(uniform)} {}
 
-    return buffers{.vertex = vertex, .index = index, .uniform = uniform, .set = set};
-}
+    hgn::buffer vertex_;
+    hgn::buffer index_;
+    hgn::buffer uniform_;
+};
+}  // namespace use

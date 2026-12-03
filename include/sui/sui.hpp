@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <cassert>
 #include <cstdint>
 #include <expected>
 #include <ranges>
@@ -102,9 +104,10 @@ class engine final {
                 .push();
         }
 
-        creator.color_attachment(rs_.display().swapchain().image_format())
-            .depth_attachment(rs_.display().depth_img_view().format())
-            .layout(resource_.get_pipeline_layout(info.layout));
+        if (info.use_display) creator.color_attachment(rs_.display().swapchain().image_format());
+        if (info.depth) creator.depth_attachment(resource_.get_depth(*info.depth).view.format());
+
+        creator.layout(resource_.get_pipeline_layout(info.layout));
 
         for (const auto& shader : info.shaders) {
             creator.shader(resource_.get_shader(shader.shader), shader.flag);
@@ -136,12 +139,24 @@ class engine final {
     }
 
     [[nodiscard]] auto create_depth_buffer() noexcept -> std::expected<depth_buffer, hgn::result> {
+        auto aligned_formats =
+            std::array{
+                hgn::format::d32_sfloat,
+                hgn::format::d24_unorm_s8_uint,
+                hgn::format::d32_sfloat_s8_uint
+            } |
+            std::views::filter([&](hgn::format fmt) noexcept -> bool {
+                return rs_.hard().physical().is_supporting_depth_format(fmt);
+            });
+        assert(not aligned_formats.empty());
+        const auto fmt = aligned_formats.front();
+
         auto img =
             rs_.hard()
                 .allocator()
                 .get_image_creator()
                 .extent(rs_.display().swapchain().width(), rs_.display().swapchain().height())
-                .format(rs_.display().depth_img().format())
+                .format(fmt)
                 .usage(
                     hgn::image_usage_flag_bits::depth_stencil_attachment |
                     hgn::image_usage_flag_bits::sampled
@@ -154,7 +169,7 @@ class engine final {
                         .get_image_view_creator()
                         .image(*img)
                         .aspect_mask(hgn::image_aspect_flag_bits::depth)
-                        .format(rs_.display().depth_img_view().format())
+                        .format(fmt)
                         .create();
         if (not view) return std::unexpected{view.error()};
 
