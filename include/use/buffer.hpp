@@ -44,6 +44,8 @@ class buffers final {
         return buffers{std::move(*vertex), std::move(*index), std::move(*uniform)};
     }
 
+    [[nodiscard]] auto uniform() noexcept -> hgn::buffer& { return uniform_; }
+
   private:
     buffers(hgn::buffer vertex, hgn::buffer index, hgn::buffer uniform) noexcept
         : vertex_{std::move(vertex)}, index_{std::move(index)}, uniform_{std::move(uniform)} {}
