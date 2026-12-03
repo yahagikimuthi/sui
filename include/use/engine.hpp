@@ -7,6 +7,7 @@
 #include <kgm/kgm.hpp>
 #include <kgm/window.hpp>
 
+#include "hgn/enums.hpp"
 #include "kgm/clock.hpp"
 #include "sui/context.hpp"
 #include "sui/frame.hpp"
@@ -104,6 +105,64 @@ class engine2 {
         if (not rs_.frame().reset()) akr::terminate("Failed to reset frame.");
 
         if (not rs_.frame().submit(cmd)) akr::terminate("Failed to submit.");
+    }
+
+    void render() noexcept {
+        if (win_.width() == 0 or win_.height() == 0) return;
+        if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
+
+        const auto width  = rs_.display().swapchain().width();
+        const auto height = rs_.display().swapchain().height();
+        auto&      cmd    = rs_.command().buffer();
+        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
+
+        const auto image_index =
+            rs_.display().next_image_index(rs_.frame().image_available_semaphore());
+        if (not image_index) {
+            if (window_resized(image_index.error())) {
+                resize_ = true;
+                return;
+            }
+            akr::terminate("Failed to acquire next image index.");
+        }
+
+        pipe_.begin_barrier(rs_);
+
+        cmd.get_begin_renderer()
+            .color_image_view(rs_.display().get_view(*image_index))
+            .extent(width, height)
+            .clear_color(0.541f, 0.761f, 0.867f, 1.f)
+            .depth_image_view(pipe_.depth_view())
+            .begin();
+
+        cmd.set_viewport(static_cast<float>(width), static_cast<float>(height));
+        cmd.set_scissor(width, height);
+
+        cmd.bind_vertex_buffer(buffers_.vertex());
+        cmd.bind_index_buffer(buffers_.index());
+        pipe_.bind(cmd);
+
+        // do rendering
+
+        cmd.end_rendering();
+
+        pipe_.end_barrier(rs_);
+
+        if (not cmd.end()) akr::terminate("Failed to end command buffer.");
+
+        if (not rs_.frame().reset()) akr::terminate("Failed to reset frame.");
+        if (not rs_.frame().submit(cmd)) akr::terminate("Failed to submit.");
+
+        const auto res =
+            rs_.frame().present(rs_.display().current_image_index(), rs_.display().swapchain());
+        if (res) return;
+        if (not window_resized(res.error())) akr::terminate("Failed to present.");
+
+        resize_ = true;
+    }
+
+    [[nodiscard]] static auto window_resized(const hgn::result e) noexcept -> bool {
+        return e == hgn::result::suboptimal_khr or e == hgn::result::error_out_of_date_khr;
     }
 
     kgm::window           win_;
