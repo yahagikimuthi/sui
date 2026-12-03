@@ -11,6 +11,7 @@
 #include <hgn/image.hpp>
 #include <hgn/surface.hpp>
 #include <hgn/swapchain.hpp>
+#include <hgn/sync.hpp>
 
 #include "sui/frame.hpp"
 #include "sui/hardware.hpp"
@@ -125,6 +126,18 @@ class display final {
             .barrier();
     }
 
+    [[nodiscard]] auto next_image_index(hgn::semaphore& semaphore
+    ) noexcept -> std::expected<std::uint32_t, hgn::result> {
+        return swapchain_.acquire_next_image(semaphore).transform(
+            [&](const std::uint32_t index) noexcept -> std::uint32_t {
+                index_ = index;
+                return index;
+            }
+        );
+    }
+
+    [[nodiscard]] auto current_image_index() const noexcept -> std::uint32_t { return index_; }
+
   private:
     display(
         hgn::swapchain_khr               swapchain,
@@ -136,5 +149,6 @@ class display final {
     hgn::swapchain_khr               swapchain_;
     std::vector<hgn::borrowed_image> images_;
     std::vector<hgn::image_view>     views_;
+    std::uint32_t                    index_{};
 };
 }  // namespace sui
