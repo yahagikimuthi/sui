@@ -113,13 +113,28 @@ class shadow final {
         return true;
     }
 
-    void barrier(hgn::command_buffer& cmd) noexcept {
+    void begin_barrier(hgn::command_buffer& cmd) noexcept {
         cmd.get_image_memory_barrier_executor()
             .image(depth_img_)
             .aspect_mask(hgn::image_aspect_flag_bits::depth)
             .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
             .barrier();
     }
+
+    void end_barrier(hgn::command_buffer& cmd) noexcept {
+        cmd.get_image_memory_barrier_executor()
+            .image(depth_img_)
+            .aspect_mask(hgn::image_aspect_flag_bits::depth)
+            .layout(
+                hgn::image_layout::depth_attachment_optimal,
+                hgn::image_layout::shader_read_only_optimal
+            )
+            .barrier();
+    }
+
+    [[nodiscard]] auto depth_view() noexcept -> hgn::image_view& { return depth_view_; }
+
+    void bind(hgn::command_buffer& cmd) noexcept { cmd.bind_pipeline(pipe_); }
 
   private:
     shadow(
