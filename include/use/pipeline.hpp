@@ -22,12 +22,8 @@
 namespace use {
 class pipeline final {
   public:
-    [[nodiscard]] static auto create(
-        sui::rendering_system& rs,
-        hgn::buffer&           uniform,
-        hgn::image_view&       depth,
-        hgn::sampler&          sampler
-    ) noexcept -> std::expected<pipeline, akr::error> {
+    [[nodiscard]] static auto create(sui::rendering_system& rs, hgn::buffer& uniform) noexcept
+        -> std::expected<pipeline, akr::error> {
         auto aligned_formats =
             std::array{
                 hgn::format::d32_sfloat,
@@ -100,11 +96,6 @@ class pipeline final {
             .binding(0)
             .buffer(uniform)
             .type(hgn::descriptor_type::uniform_buffer)
-            .push()
-            .get_pusher()
-            .binding(1)
-            .image(depth, sampler)
-            .type(hgn::descriptor_type::combined_image_sampler)
             .push()
             .write();
 
