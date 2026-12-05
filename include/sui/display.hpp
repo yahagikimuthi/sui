@@ -97,35 +97,6 @@ class display final {
         return views_[i];
     }
 
-    void begin_barrier(hgn::command_buffer& cmd, const std::uint32_t image_index) noexcept {
-        cmd.get_image_memory_barrier_executor()
-            .aspect_mask(hgn::image_aspect_flag_bits::color)
-            .image(images_[image_index])
-            .layout(hgn::image_layout::undefined, hgn::image_layout::color_attachment_optimal)
-            .barrier();
-
-        auto       aspect    = hgn::image_aspect_flag_bits::depth;
-        const auto depth_fmt = depth_view_.format();
-
-        if (depth_fmt == hgn::format::d32_sfloat_s8_uint or
-            depth_fmt == hgn::format::d24_unorm_s8_uint)
-            aspect |= hgn::image_aspect_flag_bits::stencil;
-
-        cmd.get_image_memory_barrier_executor()
-            .aspect_mask(aspect)
-            .image(depth_img_)
-            .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
-            .barrier();
-    }
-
-    void end_barrier(hgn::command_buffer& cmd, const std::uint32_t image_index) noexcept {
-        cmd.get_image_memory_barrier_executor()
-            .aspect_mask(hgn::image_aspect_flag_bits::color)
-            .image(images_[image_index])
-            .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
-            .barrier();
-    }
-
     [[nodiscard]] auto next_image_index(hgn::semaphore& semaphore
     ) noexcept -> std::expected<std::uint32_t, hgn::result> {
         return swapchain_.acquire_next_image(semaphore).transform(
