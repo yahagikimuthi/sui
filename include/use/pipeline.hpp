@@ -7,7 +7,6 @@
 #include <akr/akr.hpp>
 #include <hgn/device.hpp>
 #include <hgn/enums.hpp>
-#include <sui/sui.hpp>
 
 #include "hgn/buffer.hpp"
 #include "hgn/command.hpp"
