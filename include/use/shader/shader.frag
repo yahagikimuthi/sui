@@ -43,15 +43,6 @@ vec4 calcLinedColor(vec4 baseColor, vec3 posWS) {
 }
 
 void main() {
-    const float shadowRadius = 1.0;
-    vec2        deltaXZ      = v_posWS.xz - push.shadowCenterXZ;
-    float       dist         = length(deltaXZ);
-    float       shadowMask   = smoothstep(0.0, shadowRadius, dist);
-
-    const float minFactor     = 0.45;
-    float       shadowFactor  = mix(minFactor, 1.0, shadowMask);
-    vec4        shadowedColor = v_color * shadowFactor;
-
     vec4 lightedColor = calcLightedColor(v_color, normalize(v_normalWS));
     outColor = abs(v_posWS.y) < 0.0001 ? calcLinedColor(lightedColor, v_posWS) : lightedColor;
 }
