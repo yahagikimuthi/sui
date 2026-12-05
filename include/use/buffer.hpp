@@ -50,6 +50,12 @@ class buffers final {
 
     [[nodiscard]] auto uniform() noexcept -> hgn::buffer& { return uniform_; }
 
+    void reset() noexcept {
+        vertex_.reset();
+        index_.reset();
+        uniform_.reset();
+    }
+
   private:
     buffers(hgn::buffer vertex, hgn::buffer index, hgn::buffer uniform) noexcept
         : vertex_{std::move(vertex)}, index_{std::move(index)}, uniform_{std::move(uniform)} {}
