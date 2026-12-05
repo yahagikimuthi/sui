@@ -13,7 +13,7 @@
 #include "sui/context.hpp"
 #include "sui/frame.hpp"
 #include "use/buffer.hpp"
-#include "use/camera.hpp"
+#include "use/input.hpp"
 #include "use/mesh.hpp"
 #include "use/pipeline.hpp"
 
@@ -61,6 +61,9 @@ class engine {
     void render() noexcept {
         if (win_.width() == 0 or win_.height() == 0) return;
         if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
+        if (resize_) {
+            if (not pipe_.recreate(rs_)) akr::terminate("Failed to recreate graphics pipeline.");
+        }
 
         const auto width  = rs_.display().swapchain().width();
         const auto height = rs_.display().swapchain().height();
@@ -93,7 +96,22 @@ class engine {
         cmd.bind_index_buffer(buffers_.index());
         pipe_.bind(cmd);
 
-        // do rendering
+        auto first_index   = 0u;
+        auto vertex_offset = 0u;
+        buffers_.reset();
+        buffers_.vertex().cpy(floor_.vertices);
+        buffers_.index().cpy(floor_.indices);
+        cmd.draw_indexed(6, 1, first_index, vertex_offset);
+        first_index += 6;
+        vertex_offset += 4;
+
+        for (const auto& m : box_) {
+            buffers_.vertex().cpy(m.vertices);
+            buffers_.index().cpy(m.indices);
+            cmd.draw_indexed(6, 1, first_index, vertex_offset);
+            first_index += 6;
+            vertex_offset += 4;
+        }
 
         cmd.end_rendering();
 
