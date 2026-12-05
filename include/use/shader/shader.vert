@@ -7,18 +7,16 @@ layout(location = 2) in vec4 a_color;
 layout(location = 0) out vec3 v_posWS;
 layout(location = 1) out vec3 v_normalWS;
 layout(location = 2) out vec4 v_color;
-layout(location = 3) out vec4 v_posLightSpace;
 
 layout(set = 0, binding = 0) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
-    mat4 lightSpaceMatrix;
-    vec3 lightDir;
 }
 ubo;
 
 layout(push_constant, std430) uniform PushConstant {
     mat4 model;
+    vec2 shadowCenterXZ;
 }
 push;
 
@@ -40,8 +38,6 @@ void main() {
     // 下側は射影や同時座標系(通常0,0,0,1)
     // ベクトルであることが重要なため、右側の場所情報は不要なため、mat3にキャストする
     v_normalWS = mat3(push.model) * a_normal;
-
-    v_posLightSpace = ubo.lightSpaceMatrix * posWS;
 
     v_color = a_color;
 }
