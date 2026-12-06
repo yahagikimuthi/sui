@@ -16,7 +16,6 @@
 #include "use/buffer.hpp"
 #include "use/input.hpp"
 #include "use/mesh.hpp"
-#include "use/obj.hpp"
 #include "use/pipeline.hpp"
 #include "use/structs.hpp"
 
@@ -41,10 +40,6 @@ class engine {
 
     void run() noexcept {
         win_.cursor_input_mode(kgm::cursor::disabled);
-
-        auto& p = box2_.vertices;
-        p.scale(10);
-        p.position({10, 5, 10});
 
         while (win_.is_open()) {
             win_.poll_events();
@@ -123,14 +118,6 @@ class engine {
         first_index += 6;
         vertex_offset += 4;
 
-        buffers_.vertex().cpy(box2_.vertices.get());
-        buffers_.index().cpy(box2_.indices);
-        push.model = box2_.vertices.model();
-        cmd.push_constants(pipe_.layout(), hgn::shader_stage_flag_bits::vertex, push);
-        cmd.draw_indexed(6, 1, first_index, vertex_offset);
-        first_index = static_cast<std::uint32_t>(box2_.indices.size());
-        vertex_offset += static_cast<std::uint32_t>(box2_.vertices.size());
-
         push.model = glm::mat4{1.f};
         for (const auto& m : box_) {
             buffers_.vertex().cpy(m.vertices.get());
@@ -168,7 +155,6 @@ class engine {
     sui::rendering_system rs_;
     buffers               buffers_;
     pipeline              pipe_;
-    mesh                  box2_{load_model("../assets/box.obj")};
     mesh                  floor_{create_floor()};
     std::array<mesh, 6>   box_{create_box()};
     bool                  resize_{false};
