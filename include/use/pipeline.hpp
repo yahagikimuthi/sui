@@ -95,7 +95,6 @@ class pipeline final {
                           .get_pipeline_layout_creator()
                           .add_layout(*shader_layout)
                           .get_push_constant_adder()
-                          .offset(0)
                           .stage_flags(hgn::shader_stage_flag_bits::vertex)
                           .size(sizeof(push_constant))
                           .push()
