@@ -59,10 +59,13 @@ class engine {
           buffers_{std::move(buffers)},
           pipe_{std::move(pipe)} {}
 
+    void begin() noexcept {}
+
     void render() noexcept {
         if (win_.width() == 0 or win_.height() == 0) return;
         if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
         if (resize_) {
+            if (not rs_.hard().device().wait_idle()) akr::terminate("Failed to wait device.");
             if (not rs_.display().recreate(rs_.hard(), rs_.frame(), win_.width(), win_.height()))
                 akr::terminate("Failed to recreate display.");
             if (not rs_.frame().recreate_sync(rs_.hard().device()))
