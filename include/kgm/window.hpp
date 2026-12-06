@@ -17,7 +17,6 @@
 #include "kgm/enums.hpp"
 #include "kgm/raw/raw.hpp"
 
-#define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
 namespace kgm {
