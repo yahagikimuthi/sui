@@ -20,6 +20,7 @@
 namespace sui {
 struct queue_families final {
     hgn::queue_family graphics;
+    hgn::queue_family compute;
     hgn::queue_family present;
 };
 
@@ -28,16 +29,21 @@ struct queue_families final {
 ) noexcept -> std::optional<queue_families> {
     auto graphics = std::optional<hgn::queue_family>{};
     auto present  = std::optional<hgn::queue_family>{};
+    auto compute  = std::optional<hgn::queue_family>{};
 
     for (auto& family : physical.get_queue_families()) {
         if ((family.flags() & hgn::queue_flag_bits::graphics) != hgn::queue_flag_bits::none)
             graphics = family;
 
+        if ((family.flags() & hgn::queue_flag_bits::compute) != hgn::queue_flag_bits::none)
+            compute = family;
+
         const auto supporting = family.is_supporting_surface(surface);
         if (supporting and *supporting) present = family;
     }
 
-    if (graphics and present) return queue_families{.graphics = *graphics, .present = *present};
+    if (graphics and compute and present)
+        return queue_families{.graphics = *graphics, .compute = *compute, .present = *present};
     return std::nullopt;
 }
 
