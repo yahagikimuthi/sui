@@ -6,7 +6,7 @@
 
 #include <sui/color.hpp>
 #include <sui/vertex.hpp>
-#include "use/vertex.hpp"
+#include "use/polygon.hpp"
 
 namespace use {
 struct mesh final {
