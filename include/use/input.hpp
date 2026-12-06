@@ -6,6 +6,8 @@
 #include <kgm/detail/camera.hpp>
 #include <kgm/window.hpp>
 
+#include "use/structs.hpp"
+
 namespace use {
 class input final {
   public:
@@ -52,6 +54,14 @@ class input final {
                 win.cursor_input_mode(kgm::cursor::disabled);
             }
         }
+    }
+
+    [[nodiscard]] auto calc_ubo(const kgm::window& win) const noexcept -> uniform_buffer_object {
+        const auto aspect = static_cast<float>(win.width()) / static_cast<float>(win.height());
+        return {
+            .view = camera_.calc_view(),
+            .proj = glm::perspective(glm::radians(45.f), aspect, 0.1f, 100.f)
+        };
     }
 
   private:
