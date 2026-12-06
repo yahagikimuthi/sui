@@ -10,6 +10,7 @@
 
 #include "hgn/enums.hpp"
 #include "kgm/clock.hpp"
+#include "kgm/enums.hpp"
 #include "sui/context.hpp"
 #include "sui/frame.hpp"
 #include "use/buffer.hpp"
@@ -38,6 +39,7 @@ class engine {
     }
 
     void run() noexcept {
+        win_.cursor_input_mode(kgm::cursor::disabled);
         while (win_.is_open()) {
             win_.poll_events();
             clock_.tick();
