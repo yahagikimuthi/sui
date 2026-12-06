@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include <sui/color.hpp>
@@ -15,22 +16,18 @@ struct mesh final {
 };
 
 [[nodiscard]] inline auto create_floor() noexcept -> mesh {
-    return {
-        .vertices =
-            {sui::vertex{
-                 .position = {.x = -50, .y = -10, .z = -50}, .normal = {.y = 1}, .color = sui::white
-             },
-             sui::vertex{
-                 .position = {.x = -50, .y = -10, .z = 50}, .normal = {.y = 1}, .color = sui::red
-             },
-             sui::vertex{
-                 .position = {.x = 50, .y = -10, .z = 50}, .normal = {.y = 1}, .color = sui::green
-             },
-             sui::vertex{
-                 .position = {.x = 50, .y = -10, .z = -50}, .normal = {.y = 1}, .color = sui::blue
-             }},
-        .indices = {0, 1, 2, 2, 3, 0}
+    auto p = polygon{
+        {sui::vertex{.position = {.x = -1, .z = -1}, .normal = {.y = 1}, .color = sui::white},
+         sui::vertex{.position = {.x = -1, .z = 1}, .normal = {.y = 1}, .color = sui::red},
+         sui::vertex{.position = {.x = 1, .z = 1}, .normal = {.y = 1}, .color = sui::green},
+         sui::vertex{.position = {.x = 1, .z = -1}, .normal = {.y = 1}, .color = sui::blue}}
+
     };
+    p.origin({0, 0, 0});
+    p.scale(50);
+    p.position({0, -10, 0});
+
+    return {.vertices = std::move(p), .indices = {0, 1, 2, 2, 3, 0}};
 }
 
 [[nodiscard]] inline auto create_box() noexcept -> std::array<mesh, 6> {
