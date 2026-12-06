@@ -17,6 +17,7 @@
 #include "sui/context.hpp"
 #include "sui/detail/others.hpp"
 #include "sui/vertex.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 class pipeline final {
@@ -53,38 +54,29 @@ class pipeline final {
                               .create();
         if (not depth_view) return akr::throw_runtime("Failed to create depth image view");
 
-        const auto vert_code = sui::detail::read_file("./include/use/shader/vert.spv");
+        const auto vert_code = sui::detail::read_file("../include/use/shader/vert.spv");
         if (not vert_code) return akr::throw_logic("Failed to read vertex shader file.");
         auto vert = rs.hard().device().create_shader(*vert_code);
         if (not vert) return akr::throw_runtime("Failed to create vertex shader.");
 
-        const auto frag_code = sui::detail::read_file("./include/use/shader/frag.spv");
+        const auto frag_code = sui::detail::read_file("../include/use/shader/frag.spv");
         if (not frag_code) return akr::throw_logic("Failed to read fragment shader file.");
         auto frag = rs.hard().device().create_shader(*frag_code);
         if (not frag) return akr::throw_runtime("Failed to create vertex shader.");
 
-        auto shader_layout =
-            rs.hard()
-                .device()
-                .get_descriptor_set_layout_creator()
-                .get_binding_pusher()
-                .binding(0)
-                .shader_stage(
-                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::fragment
-                )
-                .type(hgn::descriptor_type::uniform_buffer)
-                .push()
-                .get_binding_pusher()
-                .binding(1)
-                .shader_stage(hgn::shader_stage_flag_bits::fragment)
-                .type(hgn::descriptor_type::combined_image_sampler)
-                .push()
-                .create();
+        auto shader_layout = rs.hard()
+                                 .device()
+                                 .get_descriptor_set_layout_creator()
+                                 .get_binding_pusher()
+                                 .binding(0)
+                                 .shader_stage(hgn::shader_stage_flag_bits::vertex)
+                                 .type(hgn::descriptor_type::uniform_buffer)
+                                 .push()
+                                 .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create shader layout.");
 
-        auto pool = rs.hard().device().create_descriptor_pool(
-            {hgn::descriptor_type::uniform_buffer, hgn::descriptor_type::combined_image_sampler}
-        );
+        auto pool =
+            rs.hard().device().create_descriptor_pool({hgn::descriptor_type::uniform_buffer});
         if (not pool) return akr::throw_runtime("Failed to create descriptor pool.");
 
         auto set = pool->get_descriptor_set(*shader_layout);
@@ -105,7 +97,7 @@ class pipeline final {
                           .get_push_constant_adder()
                           .offset(0)
                           .stage_flags(hgn::shader_stage_flag_bits::vertex)
-                          .size(sizeof(glm::mat4))
+                          .size(sizeof(push_constant))
                           .push()
                           .create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
@@ -133,6 +125,8 @@ class pipeline final {
                         .layout(*layout)
                         .shader(*vert, hgn::shader_stage_flag_bits::vertex)
                         .shader(*frag, hgn::shader_stage_flag_bits::fragment)
+                        .color_attachment(rs.display().swapchain().image_format())
+                        .depth_attachment(fmt)
                         .create();
         if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
 
@@ -190,24 +184,13 @@ class pipeline final {
             .barrier();
     }
 
-    void end_barrier(sui::rendering_system& rs) noexcept {
+    void static end_barrier(sui::rendering_system& rs) noexcept {
         rs.command()
             .buffer()
             .get_image_memory_barrier_executor()
             .image(rs.display().get_image(rs.display().current_image_index()))
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
-            .barrier();
-
-        rs.command()
-            .buffer()
-            .get_image_memory_barrier_executor()
-            .image(depth_img_)
-            .aspect_mask(hgn::image_aspect_flag_bits::depth)
-            .layout(
-                hgn::image_layout::depth_attachment_optimal,
-                hgn::image_layout::shader_read_only_optimal
-            )
             .barrier();
     }
 
@@ -217,6 +200,8 @@ class pipeline final {
     }
 
     [[nodiscard]] auto depth_view() noexcept -> hgn::image_view& { return depth_view_; }
+
+    [[nodiscard]] auto layout() noexcept -> hgn::pipeline_layout& { return layout_; }
 
   private:
     pipeline(
