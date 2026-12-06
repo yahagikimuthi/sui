@@ -111,7 +111,7 @@ class engine {
 
         auto first_index   = 0u;
         auto vertex_offset = 0u;
-        buffers_.vertex().cpy(floor_.vertices);
+        buffers_.vertex().cpy(floor_.vertices.get());
         buffers_.index().cpy(floor_.indices);
         cmd.push_constants(
             pipe_.layout(), hgn::shader_stage_flag_bits::vertex, 0, sizeof(push), push
@@ -121,7 +121,7 @@ class engine {
         vertex_offset += 4;
 
         for (const auto& m : box_) {
-            buffers_.vertex().cpy(m.vertices);
+            buffers_.vertex().cpy(m.vertices.get());
             buffers_.index().cpy(m.indices);
             cmd.push_constants(
                 pipe_.layout(), hgn::shader_stage_flag_bits::vertex, 0, sizeof(push), push
