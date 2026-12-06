@@ -12,14 +12,6 @@ layout(set = 0, binding = 0) uniform UniformBufferObject {
 }
 ubo;
 
-layout(push_constant, std430) uniform PushConstant {
-    mat4 model;
-    vec2 shadowCenterXZ;
-}
-push;
-
-layout(set = 0, binding = 1) uniform sampler2D shadowMap;
-
 vec4 calcLightedColor(vec4 baseColor, vec3 normalWS) {
     const vec3 lightColor = vec3(0.7, 0.75, 0.85);
     const vec3 lightDir   = normalize(vec3(0.5, 1.0, 0.3));
