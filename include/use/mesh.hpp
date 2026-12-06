@@ -6,10 +6,11 @@
 
 #include <sui/color.hpp>
 #include <sui/vertex.hpp>
+#include "use/vertex.hpp"
 
 namespace use {
 struct mesh final {
-    std::vector<sui::vertex>   vertices;
+    polygon                    vertices;
     std::vector<std::uint32_t> indices;
 };
 
