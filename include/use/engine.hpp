@@ -16,6 +16,7 @@
 #include "use/input.hpp"
 #include "use/mesh.hpp"
 #include "use/pipeline.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 class engine {
@@ -56,13 +57,16 @@ class engine {
           buffers_{std::move(buffers)},
           pipe_{std::move(pipe)} {}
 
-    void main_loop() noexcept { input_.update(win_, clock_.delta_time()); }
-
     void render() noexcept {
         if (win_.width() == 0 or win_.height() == 0) return;
         if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
         if (resize_) {
+            if (not rs_.display().recreate(rs_.hard(), rs_.frame(), win_.width(), win_.height()))
+                akr::terminate("Failed to recreate display.");
+            if (not rs_.frame().recreate_sync(rs_.hard().device()))
+                akr::terminate("Failed to recreate sync.");
             if (not pipe_.recreate(rs_)) akr::terminate("Failed to recreate graphics pipeline.");
+            resize_ = false;
         }
 
         const auto width  = rs_.display().swapchain().width();
@@ -96,11 +100,17 @@ class engine {
         cmd.bind_index_buffer(buffers_.index());
         pipe_.bind(cmd);
 
+        buffers_.reset();
+        buffers_.uniform().cpy(input_.calc_ubo(win_));
+        constexpr auto push = push_constant{};
+
         auto first_index   = 0u;
         auto vertex_offset = 0u;
-        buffers_.reset();
         buffers_.vertex().cpy(floor_.vertices);
         buffers_.index().cpy(floor_.indices);
+        cmd.push_constants(
+            pipe_.layout(), hgn::shader_stage_flag_bits::vertex, 0, sizeof(push), push
+        );
         cmd.draw_indexed(6, 1, first_index, vertex_offset);
         first_index += 6;
         vertex_offset += 4;
@@ -108,6 +118,9 @@ class engine {
         for (const auto& m : box_) {
             buffers_.vertex().cpy(m.vertices);
             buffers_.index().cpy(m.indices);
+            cmd.push_constants(
+                pipe_.layout(), hgn::shader_stage_flag_bits::vertex, 0, sizeof(push), push
+            );
             cmd.draw_indexed(6, 1, first_index, vertex_offset);
             first_index += 6;
             vertex_offset += 4;
@@ -115,7 +128,7 @@ class engine {
 
         cmd.end_rendering();
 
-        pipe_.end_barrier(rs_);
+        pipeline::end_barrier(rs_);
 
         if (not cmd.end()) akr::terminate("Failed to end command buffer.");
 
