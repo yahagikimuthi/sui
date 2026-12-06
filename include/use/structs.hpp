@@ -4,8 +4,8 @@
 
 namespace use {
 struct uniform_buffer_object final {
-    alignas(16) glm::mat4 view{1.f};
-    alignas(16) glm::mat4 proj{1.f};
+    alignas(16) glm::mat4 view;
+    alignas(16) glm::mat4 proj;
 };
 
 struct push_constant final {
