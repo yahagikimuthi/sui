@@ -54,6 +54,8 @@ class input final {
                 win.cursor_input_mode(kgm::cursor::disabled);
             }
         }
+
+        last_cursor_ = win.cursor();
     }
 
     [[nodiscard]] auto calc_ubo(const kgm::window& win) const noexcept -> uniform_buffer_object {
