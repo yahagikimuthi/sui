@@ -16,7 +16,6 @@ ubo;
 
 layout(push_constant, std430) uniform PushConstant {
     mat4 model;
-    vec2 shadowCenterXZ;
 }
 push;
 
