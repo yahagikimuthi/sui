@@ -58,6 +58,6 @@ namespace use {
         }
     }
 
-    return {.vertices = vertices, .indices = indices};
+    return {.vertices = std::span<const sui::vertex>{vertices}, .indices = indices};
 }
 }  // namespace use
