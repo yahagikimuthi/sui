@@ -25,12 +25,18 @@ class context final {
         return context{std::move(*hard), std::move(*frm), std::move(*cmd)};
     }
 
+    [[nodiscard]] auto hard() noexcept -> hardware& { return hard_; }
+
+    [[nodiscard]] auto frame() noexcept -> frame& { return frame_; }
+
+    [[nodiscard]] auto cmd() noexcept -> command& { return cmd_; }
+
   private:
-    context(hardware hard, frame frame, command cmd) noexcept
+    context(hardware hard, class frame frame, command cmd) noexcept
         : hard_{std::move(hard)}, frame_{std::move(frame)}, cmd_{std::move(cmd)} {}
 
-    hardware hard_;
-    frame    frame_;
-    command  cmd_;
+    hardware      hard_;
+    class frame   frame_;
+    class command cmd_;
 };
 }  // namespace sj
