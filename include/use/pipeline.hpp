@@ -195,7 +195,7 @@ class pipeline final {
 
     void bind(hgn::command_buffer& cmd) noexcept {
         cmd.bind_pipeline(pipe_);
-        cmd.bind_descriptor_set(layout_, set_);
+        cmd.bind_descriptor_set(layout_, set_, hgn::pipeline_bind_point::graphics);
     }
 
     [[nodiscard]] auto depth_view() noexcept -> hgn::image_view& { return depth_view_; }
