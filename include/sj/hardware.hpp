@@ -23,7 +23,7 @@ namespace sj {
             return (family.flags() & hgn::queue_flag_bits::compute) != hgn::queue_flag_bits::none;
         });
 
-    return suitable.empty() ? std::optional{suitable.front()} : std::nullopt;
+    return not suitable.empty() ? std::optional{suitable.front()} : std::nullopt;
 }
 
 class hardware final {
