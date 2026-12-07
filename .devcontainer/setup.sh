@@ -46,4 +46,7 @@ sudo apt upgrade -y
 
 echo 'export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json' >> ~/.bashrc
 
+git config --global user.name yahagikimuthi
+git config --global user.email yahagikimuthi@gmail.com
+
 echo "=== sui devcontainer setup complete ==="
