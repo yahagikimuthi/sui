@@ -15,6 +15,17 @@
 #include "hgn/enums.hpp"
 
 namespace sj {
+[[nodiscard]] inline auto find_queue_families(hgn::physical_device& physical
+) noexcept -> std::optional<hgn::queue_family> {
+    auto suitable =
+        physical.get_queue_families() |
+        std::views::filter([](hgn::queue_family& family) noexcept -> bool {
+            return (family.flags() & hgn::queue_flag_bits::compute) != hgn::queue_flag_bits::none;
+        });
+
+    return suitable.empty() ? std::optional{suitable.front()} : std::nullopt;
+}
+
 class hardware final {
   public:
     [[nodiscard]] static auto create() noexcept -> std::expected<hardware, akr::error> {
@@ -46,37 +57,35 @@ class hardware final {
         auto dev    = physical.create_device(family);
         if (not dev) return akr::throw_runtime("Failed to create device.");
 
-        auto queue = dev->get_queue(family);
-
         auto allocator = hgn::allocator_creator{}.instance(*instance).device(*dev).create();
         if (not allocator) return akr::throw_runtime("Failed to create allocator.");
 
-        return hardware{std::move(*instance), std::move(*dev), queue, std::move(*allocator)};
+        return hardware{std::move(*instance), physical, std::move(*dev), std::move(*allocator)};
     }
+
+    [[nodiscard]] auto instance() noexcept -> hgn::instance& { return instance_; }
+
+    [[nodiscard]] auto physical() noexcept -> hgn::physical_device& { return physical_; }
+
+    [[nodiscard]] auto device() noexcept -> hgn::device& { return dev_; }
+
+    [[nodiscard]] auto allocator() noexcept -> hgn::allocator& { return allocator_; }
 
   private:
     hardware(
-        hgn::instance instance, hgn::device dev, hgn::queue queue, hgn::allocator allocator
+        hgn::instance        instance,
+        hgn::physical_device physical,
+        hgn::device          dev,
+        hgn::allocator       allocator
     ) noexcept
         : instance_{std::move(instance)},
+          physical_{physical},
           dev_{std::move(dev)},
-          queue_{queue},
           allocator_{std::move(allocator)} {}
 
-    [[nodiscard]] static auto find_queue_families(hgn::physical_device& physical
-    ) noexcept -> std::optional<hgn::queue_family> {
-        auto suitable = physical.get_queue_families() |
-                        std::views::filter([](hgn::queue_family& family) noexcept -> bool {
-                            return (family.flags() & hgn::queue_flag_bits::compute) !=
-                                   hgn::queue_flag_bits::none;
-                        });
-
-        return suitable.empty() ? std::optional{suitable.front()} : std::nullopt;
-    }
-
-    hgn::instance  instance_;
-    hgn::device    dev_;
-    hgn::queue     queue_;
-    hgn::allocator allocator_;
+    hgn::instance        instance_;
+    hgn::physical_device physical_;
+    hgn::device          dev_;
+    hgn::allocator       allocator_;
 };
 }  // namespace sj
