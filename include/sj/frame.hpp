@@ -1,8 +1,11 @@
 #pragma once
 
+#include <expected>
 #include <utility>
 
 #include <akr/akr.hpp>
+#include <hgn/command.hpp>
+#include <hgn/enums.hpp>
 #include <hgn/queue.hpp>
 #include <hgn/sync.hpp>
 
@@ -24,6 +27,17 @@ class frame final {
     }
 
     [[nodiscard]] auto queue_family() noexcept -> hgn::queue_family& { return family_; }
+
+    [[nodiscard]] auto submit(hgn::command_buffer& cmd
+    ) noexcept -> std::expected<void, hgn::result> {
+        return queue_.get_submitter().command_buffer(cmd).submit(fence_);
+    }
+
+    [[nodiscard]] auto wait() noexcept -> std::expected<void, hgn::result> { return fence_.wait(); }
+
+    [[nodiscard]] auto reset() noexcept -> std::expected<void, hgn::result> {
+        return fence_.reset();
+    }
 
   private:
     frame(hgn::fence fence, hgn::queue_family family, hgn::queue queue) noexcept
