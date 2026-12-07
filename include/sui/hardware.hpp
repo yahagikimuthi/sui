@@ -80,7 +80,7 @@ class hardware final {
         auto physical = suitable_physicals.front();
         auto families = *find_queue_families(physical, *surface);
 
-        auto device = physical.create_device(families.graphics);
+        auto device = physical.create_device(families.graphics, true);
         if (not device) return akr::throw_runtime("Failed to create device.");
 
         auto allocator = hgn::allocator_creator{}.device(*device).instance(*instance).create();
