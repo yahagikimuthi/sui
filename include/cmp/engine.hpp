@@ -40,6 +40,12 @@ struct push_constant final {
     std::uint32_t size;
 };
 
+[[nodiscard]] inline auto calc_group_count(
+    const std::uint32_t data_size, const std::uint32_t local_thread_count
+) noexcept -> std::uint32_t {
+    return (data_size + local_thread_count - 1) / local_thread_count;
+}
+
 class engine final {
   public:
     [[nodiscard]] static auto create() noexcept -> std::expected<engine, akr::error> {
@@ -51,7 +57,7 @@ class engine final {
         auto buffer = ctx.hard()
                           .allocator()
                           .get_buffer_creator()
-                          .size(sizeof(float) * 1024)
+                          .size(sizeof(float) * 10000)
                           .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                           .create();
         if (not buffer) return akr::throw_runtime("Failed to create buffer.");
@@ -107,6 +113,31 @@ class engine final {
             std::move(*layout),
             std::move(*pipe)
         };
+    }
+
+    [[nodiscard]] auto execute() noexcept -> std::vector<float> {
+        auto& cmd = ctx_.cmd().buffer();
+
+        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
+
+        auto data = std::views::iota(10000) | std::ranges::to<std::vector<float>>();
+        buffer_.cpy(data);
+
+        cmd.bind_descriptor_set(layout_, set_);
+        cmd.bind_pipeline(pipe_);
+
+        constexpr auto push = push_constant{.size = 10000};
+        cmd.push_constants(layout_, hgn::shader_stage_flag_bits::compute, push);
+        cmd.dispatch(calc_group_count(10000, 64), 1, 1);
+
+        if (not ctx_.frame().submit(cmd)) akr::terminate("Failed to submit.");
+        if (not ctx_.frame().wait()) akr::terminate("Failed to wait.");
+
+        return data;
+    }
+
+    void free() noexcept {
+        if (ctx_.hard().device().wait_idle()) akr::terminate("Failed to wait device.");
     }
 
   private:
