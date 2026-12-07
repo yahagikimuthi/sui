@@ -64,6 +64,7 @@ class frame final {
             .command_buffer(cmd)
             .wait_semaphore(image_available_)
             .signal_semaphore(render_finished_)
+            .wait_stage(hgn::pipeline_stage_flag_bits::color_attachment_output)
             .submit(in_flight_);
     }
 
