@@ -1,0 +1,141 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <expected>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <utility>
+#include <vector>
+
+#include <akr/akr.hpp>
+
+#include "hgn/buffer.hpp"
+#include "hgn/compute.hpp"
+#include "hgn/descriptor.hpp"
+#include "hgn/descriptor_pool.hpp"
+#include "hgn/enums.hpp"
+#include "hgn/rendering.hpp"
+#include "sj/context.hpp"
+
+namespace cmp {
+[[nodiscard]] inline auto read_file(const std::filesystem::path& path
+) noexcept -> std::optional<std::vector<char>> {
+    auto file = std::ifstream{path, std::ios::ate | std::ios::binary};
+
+    if (not file.is_open()) return std::nullopt;
+
+    const auto size   = static_cast<std::int64_t>(file.tellg());
+    auto       buffer = std::vector<char>(static_cast<std::size_t>(size));
+
+    file.seekg(0);
+    file.read(buffer.data(), size);
+    file.close();
+
+    return buffer;
+}
+
+struct push_constant final {
+    std::uint32_t size;
+};
+
+class engine final {
+  public:
+    [[nodiscard]] static auto create() noexcept -> std::expected<engine, akr::error> {
+        auto ctx_res = sj::context::create();
+        if (not ctx_res) return ctx_res.error().rethrow_runtime("Failed to create context.");
+        auto& ctx = *ctx_res;
+        auto& dev = ctx.hard().device();
+
+        auto buffer = ctx.hard()
+                          .allocator()
+                          .get_buffer_creator()
+                          .size(sizeof(float) * 1024)
+                          .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                          .create();
+        if (not buffer) return akr::throw_runtime("Failed to create buffer.");
+
+        const auto shader_code = read_file("../cmp/comp.spv");
+        if (not shader_code) return akr::throw_logic("Failed to read shader file.");
+        auto shader = dev.create_shader(*shader_code);
+        if (not shader) return akr::throw_runtime("Failed to create shader module.");
+
+        auto shader_layout = dev.get_descriptor_set_layout_creator()
+                                 .get_binding_pusher()
+                                 .binding(0)
+                                 .type(hgn::descriptor_type::storage_buffer)
+                                 .shader_stage(hgn::shader_stage_flag_bits::compute)
+                                 .push()
+                                 .create();
+        if (not shader_layout) return akr::throw_runtime("Failed to create shader layout.");
+
+        auto pool = dev.create_descriptor_pool({hgn::descriptor_type::storage_buffer});
+        if (not pool) return akr::throw_runtime("Failed to create descriptor pool.");
+
+        auto set = pool->get_descriptor_set(*shader_layout);
+        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+
+        set->get_writer()
+            .get_pusher()
+            .binding(0)
+            .buffer(*buffer)
+            .type(hgn::descriptor_type::storage_buffer)
+            .push()
+            .write();
+
+        auto layout = dev.get_pipeline_layout_creator()
+                          .add_layout(*shader_layout)
+                          .get_push_constant_adder()
+                          .size(sizeof(push_constant))
+                          .stage_flags(hgn::shader_stage_flag_bits::compute)
+                          .push()
+                          .create();
+
+        if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
+
+        auto pipe = dev.create_compute_pipeline(*layout, *shader);
+        if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
+
+        return engine{
+            std::move(ctx),
+            std::move(*buffer),
+            std::move(*shader),
+            std::move(*shader_layout),
+            std::move(*pool),
+            *set,
+            std::move(*layout),
+            std::move(*pipe)
+        };
+    }
+
+  private:
+    engine(
+        sj::context                ctx,
+        hgn::buffer                buffer,
+        hgn::shader_module         shader,
+        hgn::descriptor_set_layout shader_layout,
+        hgn::descriptor_pool       pool,
+        hgn::descriptor_set        set,
+        hgn::pipeline_layout       layout,
+        hgn::compute_pipeline      pipe
+    ) noexcept
+        : ctx_{std::move(ctx)},
+          buffer_{std::move(buffer)},
+          shader_{std::move(shader)},
+          shader_layout_{std::move(shader_layout)},
+          pool_{std::move(pool)},
+          set_{set},
+          layout_{std::move(layout)},
+          pipe_{std::move(pipe)} {}
+
+    sj::context                ctx_;
+    hgn::buffer                buffer_;
+    hgn::shader_module         shader_;
+    hgn::descriptor_set_layout shader_layout_;
+    hgn::descriptor_pool       pool_;
+    hgn::descriptor_set        set_;
+    hgn::pipeline_layout       layout_;
+    hgn::compute_pipeline      pipe_;
+};
+}  // namespace cmp
