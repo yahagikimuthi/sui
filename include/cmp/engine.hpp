@@ -123,7 +123,7 @@ class engine final {
         auto data = std::views::iota(10000) | std::ranges::to<std::vector<float>>();
         buffer_.cpy(data);
 
-        cmd.bind_descriptor_set(layout_, set_);
+        cmd.bind_descriptor_set(layout_, set_, hgn::pipeline_bind_point::compute);
         cmd.bind_pipeline(pipe_);
 
         constexpr auto push = push_constant{.size = 10000};
@@ -133,7 +133,7 @@ class engine final {
         if (not ctx_.frame().submit(cmd)) akr::terminate("Failed to submit.");
         if (not ctx_.frame().wait()) akr::terminate("Failed to wait.");
 
-        return data;
+        return buffer_.to<float>();
     }
 
     void free() noexcept {
