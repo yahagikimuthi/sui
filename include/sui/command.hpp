@@ -18,7 +18,7 @@ class command final {
         auto  pool = dev.create_command_pool(frame.graphics_queue().family());
         if (not pool) return akr::throw_runtime("Failed to create command pool.");
 
-        auto buffer = pool->create_buffer();
+        auto buffer = pool->get_buffer();
         if (not buffer) return akr::throw_runtime("Failed to create command buffer.");
 
         return command{std::move(*pool), *buffer};
