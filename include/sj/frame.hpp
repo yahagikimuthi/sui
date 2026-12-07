@@ -6,7 +6,7 @@
 #include <hgn/queue.hpp>
 #include <hgn/sync.hpp>
 
-#include "cmp/hardware.hpp"
+#include "sj/hardware.hpp"
 
 namespace sj {
 class frame final {

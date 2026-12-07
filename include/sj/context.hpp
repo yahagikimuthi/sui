@@ -5,9 +5,9 @@
 
 #include <akr/akr.hpp>
 
-#include "cmp/command.hpp"
-#include "cmp/frame.hpp"
-#include "cmp/hardware.hpp"
+#include "sj/command.hpp"
+#include "sj/frame.hpp"
+#include "sj/hardware.hpp"
 
 namespace sj {
 class context final {
