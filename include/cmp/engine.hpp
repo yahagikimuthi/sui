@@ -5,6 +5,7 @@
 #include <expected>
 #include <filesystem>
 #include <fstream>
+#include <numeric>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -47,6 +48,8 @@ struct push_constant final {
 }
 
 class engine final {
+    static constexpr auto data_size = 1000;
+
   public:
     [[nodiscard]] static auto create() noexcept -> std::expected<engine, akr::error> {
         auto ctx_res = sj::context::create();
@@ -57,12 +60,12 @@ class engine final {
         auto buffer = ctx.hard()
                           .allocator()
                           .get_buffer_creator()
-                          .size(sizeof(float) * 10000)
+                          .size(sizeof(float) * data_size)
                           .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                           .create();
         if (not buffer) return akr::throw_runtime("Failed to create buffer.");
 
-        const auto shader_code = read_file("../cmp/comp.spv");
+        const auto shader_code = read_file("../include/cmp/comp.spv");
         if (not shader_code) return akr::throw_logic("Failed to read shader file.");
         auto shader = dev.create_shader(*shader_code);
         if (not shader) return akr::throw_runtime("Failed to create shader module.");
@@ -116,20 +119,26 @@ class engine final {
     }
 
     [[nodiscard]] auto execute() noexcept -> std::vector<float> {
+        if (not ctx_.frame().wait()) akr::terminate("Failed to wait.");
+
         auto& cmd = ctx_.cmd().buffer();
 
         if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
 
-        auto data = std::views::iota(10000) | std::ranges::to<std::vector<float>>();
+        auto data = std::vector<float>(data_size);
+        std::ranges::iota(data, 0);
         buffer_.cpy(data);
 
         cmd.bind_descriptor_set(layout_, set_, hgn::pipeline_bind_point::compute);
         cmd.bind_pipeline(pipe_);
 
-        constexpr auto push = push_constant{.size = 10000};
+        constexpr auto push = push_constant{.size = data_size};
         cmd.push_constants(layout_, hgn::shader_stage_flag_bits::compute, push);
-        cmd.dispatch(calc_group_count(10000, 64), 1, 1);
+        cmd.dispatch(calc_group_count(data_size, 64), 1, 1);
 
+        if (not cmd.end()) akr::terminate("Failed to end command buffer.");
+
+        if (not ctx_.frame().reset()) akr::terminate("Failed to wait.");
         if (not ctx_.frame().submit(cmd)) akr::terminate("Failed to submit.");
         if (not ctx_.frame().wait()) akr::terminate("Failed to wait.");
 
