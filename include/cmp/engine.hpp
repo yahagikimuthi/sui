@@ -142,7 +142,7 @@ class engine final {
         if (not ctx_.frame().submit(cmd)) akr::terminate("Failed to submit.");
         if (not ctx_.frame().wait()) akr::terminate("Failed to wait.");
 
-        return buffer_.to<float>();
+        return buffer_.to<std::vector<float>>();
     }
 
     void free() noexcept {
