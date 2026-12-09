@@ -9,6 +9,13 @@
         "/tmp/.X11-unix:/tmp/.X11-unix:rw",
         "--device=/dev/dri:/dev/dri"
     ],
+    "mounts": [
+        {
+            "source": "/usr/local/bin/tracy-profiler",
+            "target": "/usr/local/bin/tracy-profiler",
+            "type": "bind"
+        }
+    ],
     "containerEnv": {
         "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/intel_icd.json"
     },
