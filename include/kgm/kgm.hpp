@@ -9,8 +9,8 @@
 #include <vector>
 
 #include <GLFW/glfw3.h>
+#include <akr/akr.hpp>
 
-#include "akr/akr.hpp"
 #include "kgm/window.hpp"
 
 namespace kgm {
