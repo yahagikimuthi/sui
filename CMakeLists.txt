@@ -35,12 +35,22 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(akr)
 
+FetchContent_Declare(
+    tracy
+    GIT_REPOSITORY https://github.com/wolfpld/tracy.git
+    GIT_TAG v0.11.1
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+)
+FetchContent_MakeAvailable(tracy)
+
 target_link_libraries(sui INTERFACE
     Vulkan::Vulkan
     glfw
     glm::glm
     hgn::hgn
     akr::akr
+    Tracy::TracyClient
 )
 
 
