@@ -12,24 +12,59 @@
 #include <hgn/enums.hpp>
 #include <hgn/rendering.hpp>
 
+#include "hgn/command.hpp"
+#include "hgn/queue.hpp"
+#include "hgn/sync.hpp"
 #include "sui/context.hpp"
 #include "sui/detail/others.hpp"
+#include "use/structs.hpp"
 
 namespace use {
-class compute_pipeline final {
+class compute final {
+    static constexpr auto fish_count  = 1000;
+    static constexpr auto buffer_size = sizeof(fish) * fish_count;
+
   public:
-    [[nodiscard]] static auto create(sui::rendering_system& rs
-    ) noexcept -> std::expected<compute_pipeline, akr::error> {
-        auto buffer = rs.hard()
-                          .allocator()
-                          .get_buffer_creator()
-                          .size(10000)
-                          .usage(
-                              hgn::buffer_usage_flag_bits::storage_buffer |
-                              hgn::buffer_usage_flag_bits::vertex
-                          )
-                          .create();
-        if (not buffer) return akr::throw_runtime("Failed to create buffer.");
+    [[nodiscard]] static auto create(
+        sui::rendering_system& rs, const std::span<const fish> fishes = {}
+    ) noexcept -> std::expected<compute, akr::error> {
+        auto storage = rs.hard()
+                           .allocator()
+                           .get_buffer_creator()
+                           .size(buffer_size)
+                           .usage(
+                               hgn::buffer_usage_flag_bits::storage_buffer |
+                               hgn::buffer_usage_flag_bits::vertex
+                           )
+                           .flags(hgn::allocation_create_flag_bits::none)
+                           .memory_usage(hgn::memory_usage::auto_prefer_device)
+                           .create();
+        if (not storage) return akr::throw_runtime("Failed to create buffer.");
+
+        auto staging = rs.hard()
+                           .allocator()
+                           .get_buffer_creator()
+                           .size(buffer_size)
+                           .usage(hgn::buffer_usage_flag_bits::transfer_src)
+                           .flags(
+                               hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
+                               hgn::allocation_create_flag_bits::mapped_bit
+                           )
+                           .memory_usage(hgn::memory_usage::automatic)
+                           .create();
+        if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
+        staging->cpy(fishes);
+
+        auto& cmd = rs.command().buffer();
+        if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
+
+        cmd.cpy_buffer(*staging, *storage);
+
+        if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
+        if (not rs.frame().compute_queue().queue().get_submitter().command_buffer(cmd).submit())
+            return akr::throw_runtime("Failed to submit.");
+
+        if (not rs.hard().device().wait_idle()) return akr::throw_runtime("Failed to wait device.");
 
         const auto shader_code = sui::detail::read_file("../include/use/shader/comp.spv");
         if (not shader_code) return akr::throw_logic("Failed to read compute shader file.");
@@ -53,16 +88,30 @@ class compute_pipeline final {
 
         auto set = pool->get_descriptor_set(*shader_layout);
         if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+        set->get_writer()
+            .get_pusher()
+            .binding(0)
+            .buffer(*storage)
+            .type(hgn::descriptor_type::storage_buffer)
+            .push()
+            .write();
 
-        auto layout =
-            rs.hard().device().get_pipeline_layout_creator().add_layout(*shader_layout).create();
+        auto layout = rs.hard()
+                          .device()
+                          .get_pipeline_layout_creator()
+                          .add_layout(*shader_layout)
+                          .get_push_constant_adder()
+                          .size(sizeof(push_constant_comp))
+                          .stage_flags(hgn::shader_stage_flag_bits::compute)
+                          .push()
+                          .create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
         auto pipe = rs.hard().device().create_compute_pipeline(*layout, *shader);
         if (not pipe) return akr::throw_runtime("Failed to create compute pipeline.");
 
-        return compute_pipeline{
-            std::move(*buffer),
+        return compute{
+            std::move(*storage),
             std::move(*shader),
             std::move(*shader_layout),
             std::move(*pool),
@@ -72,8 +121,28 @@ class compute_pipeline final {
         };
     }
 
+    void execute(
+        hgn::command_buffer& cmd, hgn::queue& queue, hgn::fence& fence, const float delta
+    ) noexcept {
+        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
+
+        cmd.bind_descriptor_set(layout_, set_, hgn::pipeline_bind_point::compute);
+        cmd.bind_pipeline(pipe_);
+
+        cmd.push_constants(
+            layout_,
+            hgn::shader_stage_flag_bits::compute,
+            push_constant_comp{.size = fish_count, .delta_time = delta}
+        );
+        cmd.dispatch((fish_count + 64 - 1) / 64, 1, 1);
+
+        if (not cmd.end()) akr::terminate("Failed to end command buffer.");
+        if (not queue.get_submitter().command_buffer(cmd).submit(fence))
+            akr::terminate("Failed to submit.");
+    }
+
   private:
-    compute_pipeline(
+    compute(
         hgn::buffer                buffer,
         hgn::shader_module         shader,
         hgn::descriptor_set_layout shader_layout,
