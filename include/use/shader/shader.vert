@@ -1,7 +1,5 @@
 #version 450
 
-#extension GL_EXT_scalar_block_layout : enable
-
 layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec4 a_color;
@@ -51,7 +49,7 @@ void main() {
     // 右側の列は平行移動
     // 下側は射影や同時座標系(通常0,0,0,1)
     // ベクトルであることが重要なため、右側の場所情報は不要なため、mat3にキャストする
-    v_normalWS = mat3(push.model) * a_normal;
+    v_normalWS = mat3(model) * a_normal;
 
     v_color = a_color;
 }
