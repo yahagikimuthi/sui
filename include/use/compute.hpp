@@ -28,31 +28,31 @@ class compute final {
     [[nodiscard]] static auto create(
         sui::rendering_system& rs, const std::span<const fish> fishes = {}
     ) noexcept -> std::expected<compute, akr::error> {
-        auto storage_a = rs.hard()
-                             .allocator()
-                             .get_buffer_creator()
-                             .size(buffer_size)
-                             .usage(
-                                 hgn::buffer_usage_flag_bits::storage_buffer |
-                                 hgn::buffer_usage_flag_bits::vertex
-                             )
-                             .flags(hgn::allocation_create_flag_bits::none)
-                             .memory_usage(hgn::memory_usage::auto_prefer_device)
-                             .create();
-        if (not storage_a) return akr::throw_runtime("Failed to create storage buffer.");
+        auto first_storage = rs.hard()
+                                 .allocator()
+                                 .get_buffer_creator()
+                                 .size(buffer_size)
+                                 .usage(
+                                     hgn::buffer_usage_flag_bits::storage_buffer |
+                                     hgn::buffer_usage_flag_bits::vertex
+                                 )
+                                 .flags(hgn::allocation_create_flag_bits::none)
+                                 .memory_usage(hgn::memory_usage::auto_prefer_device)
+                                 .create();
+        if (not first_storage) return akr::throw_runtime("Failed to create storage buffer.");
 
-        auto storage_b = rs.hard()
-                             .allocator()
-                             .get_buffer_creator()
-                             .size(buffer_size)
-                             .usage(
-                                 hgn::buffer_usage_flag_bits::storage_buffer |
-                                 hgn::buffer_usage_flag_bits::vertex
-                             )
-                             .flags(hgn::allocation_create_flag_bits::none)
-                             .memory_usage(hgn::memory_usage::auto_prefer_device)
-                             .create();
-        if (not storage_b) return akr::throw_runtime("Failed to create storage buffer.");
+        auto second_storage = rs.hard()
+                                  .allocator()
+                                  .get_buffer_creator()
+                                  .size(buffer_size)
+                                  .usage(
+                                      hgn::buffer_usage_flag_bits::storage_buffer |
+                                      hgn::buffer_usage_flag_bits::vertex
+                                  )
+                                  .flags(hgn::allocation_create_flag_bits::none)
+                                  .memory_usage(hgn::memory_usage::auto_prefer_device)
+                                  .create();
+        if (not second_storage) return akr::throw_runtime("Failed to create storage buffer.");
 
         auto staging = rs.hard()
                            .allocator()
@@ -71,7 +71,7 @@ class compute final {
         auto& cmd = rs.command().buffer();
         if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
 
-        cmd.cpy_buffer(*staging, *storage_a);
+        cmd.cpy_buffer(*staging, *first_storage);
 
         if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
         if (not rs.frame().compute_queue().queue().get_submitter().command_buffer(cmd).submit())
@@ -99,12 +99,32 @@ class compute final {
             rs.hard().device().create_descriptor_pool({hgn::descriptor_type::storage_buffer});
         if (not pool) return akr::throw_runtime("Failed to create descriptor pool.");
 
-        auto set = pool->get_descriptor_set(*shader_layout);
-        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
-        set->get_writer()
+        auto first_set = pool->get_descriptor_set(*shader_layout);
+        if (not first_set) return akr::throw_runtime("Failed to get descriptor set.");
+        first_set->get_writer()
             .get_pusher()
             .binding(0)
-            .buffer(*storage_a)
+            .buffer(*first_storage)
+            .type(hgn::descriptor_type::storage_buffer)
+            .push()
+            .get_pusher()
+            .binding(1)
+            .buffer(*second_storage)
+            .type(hgn::descriptor_type::storage_buffer)
+            .push()
+            .write();
+
+        auto second_set = pool->get_descriptor_set(*shader_layout);
+        if (not second_set) return akr::throw_runtime("Failed to get descriptor set.");
+        second_set->get_writer()
+            .get_pusher()
+            .binding(0)
+            .buffer(*second_storage)
+            .type(hgn::descriptor_type::storage_buffer)
+            .push()
+            .get_pusher()
+            .binding(1)
+            .buffer(*first_storage)
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .write();
@@ -124,11 +144,11 @@ class compute final {
         if (not pipe) return akr::throw_runtime("Failed to create compute pipeline.");
 
         return compute{
-            std::move(*storage_a),
+            std::move(*first_storage),
             std::move(*shader),
             std::move(*shader_layout),
             std::move(*pool),
-            *set,
+            *first_set,
             std::move(*layout),
             std::move(*pipe)
         };
