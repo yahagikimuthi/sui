@@ -8,11 +8,6 @@ layout(location = 0) out vec3 v_posWS;
 layout(location = 1) out vec3 v_normalWS;
 layout(location = 2) out vec4 v_color;
 
-struct Fish {
-    vec3 pos;
-    vec3 velocity;
-};
-
 layout(std140, binding = 0) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
