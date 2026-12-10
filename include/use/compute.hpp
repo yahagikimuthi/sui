@@ -28,18 +28,31 @@ class compute final {
     [[nodiscard]] static auto create(
         sui::rendering_system& rs, const std::span<const fish> fishes = {}
     ) noexcept -> std::expected<compute, akr::error> {
-        auto storage = rs.hard()
-                           .allocator()
-                           .get_buffer_creator()
-                           .size(buffer_size)
-                           .usage(
-                               hgn::buffer_usage_flag_bits::storage_buffer |
-                               hgn::buffer_usage_flag_bits::vertex
-                           )
-                           .flags(hgn::allocation_create_flag_bits::none)
-                           .memory_usage(hgn::memory_usage::auto_prefer_device)
-                           .create();
-        if (not storage) return akr::throw_runtime("Failed to create buffer.");
+        auto storage_a = rs.hard()
+                             .allocator()
+                             .get_buffer_creator()
+                             .size(buffer_size)
+                             .usage(
+                                 hgn::buffer_usage_flag_bits::storage_buffer |
+                                 hgn::buffer_usage_flag_bits::vertex
+                             )
+                             .flags(hgn::allocation_create_flag_bits::none)
+                             .memory_usage(hgn::memory_usage::auto_prefer_device)
+                             .create();
+        if (not storage_a) return akr::throw_runtime("Failed to create storage buffer.");
+
+        auto storage_b = rs.hard()
+                             .allocator()
+                             .get_buffer_creator()
+                             .size(buffer_size)
+                             .usage(
+                                 hgn::buffer_usage_flag_bits::storage_buffer |
+                                 hgn::buffer_usage_flag_bits::vertex
+                             )
+                             .flags(hgn::allocation_create_flag_bits::none)
+                             .memory_usage(hgn::memory_usage::auto_prefer_device)
+                             .create();
+        if (not storage_b) return akr::throw_runtime("Failed to create storage buffer.");
 
         auto staging = rs.hard()
                            .allocator()
@@ -58,7 +71,7 @@ class compute final {
         auto& cmd = rs.command().buffer();
         if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
 
-        cmd.cpy_buffer(*staging, *storage);
+        cmd.cpy_buffer(*staging, *storage_a);
 
         if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
         if (not rs.frame().compute_queue().queue().get_submitter().command_buffer(cmd).submit())
@@ -91,7 +104,7 @@ class compute final {
         set->get_writer()
             .get_pusher()
             .binding(0)
-            .buffer(*storage)
+            .buffer(*storage_a)
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .write();
@@ -111,7 +124,7 @@ class compute final {
         if (not pipe) return akr::throw_runtime("Failed to create compute pipeline.");
 
         return compute{
-            std::move(*storage),
+            std::move(*storage_a),
             std::move(*shader),
             std::move(*shader_layout),
             std::move(*pool),
@@ -132,7 +145,7 @@ class compute final {
         cmd.push_constants(
             layout_,
             hgn::shader_stage_flag_bits::compute,
-            push_constant_comp{.size = fish_count, .delta_time = delta}
+            push_constant_comp{.size = fish_count, .delta_time = delta, .in_a = true}
         );
         cmd.dispatch((fish_count + 64 - 1) / 64, 1, 1);
 
