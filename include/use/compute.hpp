@@ -161,7 +161,11 @@ class compute final {
     ) noexcept {
         if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
 
-        cmd.bind_descriptor_set(layout_, first_set_, hgn::pipeline_bind_point::compute);
+        if (use_first_as_in_)
+            cmd.bind_descriptor_set(layout_, first_set_, hgn::pipeline_bind_point::compute);
+        else
+            cmd.bind_descriptor_set(layout_, second_set_, hgn::pipeline_bind_point::compute);
+
         cmd.bind_pipeline(pipe_);
 
         cmd.push_constants(
@@ -174,6 +178,8 @@ class compute final {
         if (not cmd.end()) akr::terminate("Failed to end command buffer.");
         if (not queue.get_submitter().command_buffer(cmd).submit(fence))
             akr::terminate("Failed to submit.");
+
+        use_first_as_in_ = not use_first_as_in_;
     }
 
   private:
@@ -207,5 +213,6 @@ class compute final {
     hgn::descriptor_set        second_set_;
     hgn::pipeline_layout       layout_;
     hgn::compute_pipeline      pipe_;
+    bool                       use_first_as_in_{true};
 };
 }  // namespace use
