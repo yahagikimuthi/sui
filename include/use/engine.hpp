@@ -1,6 +1,5 @@
 #pragma once
 
-#include <array>
 #include <expected>
 #include <utility>
 
@@ -36,7 +35,17 @@ class engine {
         auto pipe = pipeline::create(*rs, buffer->uniform());
         if (not pipe) return pipe.error().rethrow_runtime("Failed to create pipeline.");
 
-        return engine{std::move(*win), std::move(*rs), std::move(*buffer), std::move(*pipe)};
+        auto computer = compute::create(*rs);
+        if (not computer)
+            return computer.error().rethrow_runtime("Failed to create compute pipeline.");
+
+        return engine{
+            std::move(*win),
+            std::move(*rs),
+            std::move(*buffer),
+            std::move(*pipe),
+            std::move(*computer)
+        };
     }
 
     void run() noexcept {
@@ -55,11 +64,14 @@ class engine {
     }
 
   private:
-    engine(kgm::window win, sui::rendering_system rs, buffers buffers, pipeline pipe) noexcept
+    engine(
+        kgm::window win, sui::rendering_system rs, buffers buffers, pipeline pipe, compute computer
+    ) noexcept
         : win_{std::move(win)},
           rs_{std::move(rs)},
           buffers_{std::move(buffers)},
-          pipe_{std::move(pipe)} {}
+          pipe_{std::move(pipe)},
+          computer_{std::move(computer)} {}
 
     void render() noexcept {
         if (win_.width() == 0 or win_.height() == 0) return;
@@ -119,16 +131,6 @@ class engine {
         first_index += 6;
         vertex_offset += 4;
 
-        push.model = glm::mat4{1.f};
-        for (const auto& m : box_) {
-            buffers_.vertex().cpy(m.vertices.get());
-            buffers_.index().cpy(m.indices);
-            cmd.push_constants(pipe_.layout(), hgn::shader_stage_flag_bits::vertex, push);
-            cmd.draw_indexed(6, 1, first_index, vertex_offset);
-            first_index += 6;
-            vertex_offset += 4;
-        }
-
         cmd.end_rendering();
 
         pipeline::end_barrier(rs_);
@@ -157,7 +159,7 @@ class engine {
     buffers               buffers_;
     pipeline              pipe_;
     mesh                  floor_{create_floor()};
-    std::array<mesh, 6>   box_{create_box()};
+    compute               computer_;
     bool                  resize_{false};
 };
 }  // namespace use
