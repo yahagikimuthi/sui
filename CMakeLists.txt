@@ -95,7 +95,6 @@ if(PROJECT_IS_TOP_LEVEL)
         sui
         project_warnings
     )
-    target_include_directories(main.exe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(main.exe PRIVATE
         GLM_FORCE_DEPTH_ZERO_TO_ONE
         GLFW_INCLUDE_VULKAN
