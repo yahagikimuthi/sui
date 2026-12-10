@@ -8,11 +8,11 @@ struct Fish {
 };
 
 layout(std430, binding = 0) buffer BData {
-    Fish AFishes[];
+    Fish aFishes[];
 };
 
 layout(std430, binding = 1) buffer AData {
-    Fish BFishes[];
+    Fish bFishes[];
 } ;
 
 layout(push_constant, std140) uniform PushConstant {
@@ -27,9 +27,9 @@ void main() {
 
     Fish self = {vec3(0.f, 0.f, 0.f), vec3(0.f, 0.f,0.f)};
     if (push.inA) {
-        self = AFishes[idx];
+        self = aFishes[idx];
     } else {
-        self = BFishes[idx];
+        self = bFishes[idx];
     }
 
     vec3 pos = self.pos;
@@ -39,8 +39,8 @@ void main() {
     Fish nextFish = {nextPos, v};
 
     if (push.inA) {
-        BFishes[idx] = nextFish;
+        bFishes[idx] = nextFish;
     } else {
-        AFishes[idx] = nextFish;
+        aFishes[idx] = nextFish;
     }
 }
