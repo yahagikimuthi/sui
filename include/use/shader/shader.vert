@@ -1,5 +1,7 @@
 #version 450
 
+#extension GL_EXT_scalar_block_layout : enable
+
 layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec4 a_color;
@@ -8,19 +10,32 @@ layout(location = 0) out vec3 v_posWS;
 layout(location = 1) out vec3 v_normalWS;
 layout(location = 2) out vec4 v_color;
 
-layout(std140, set = 0, binding = 0) uniform UniformBufferObject {
+struct Fish {
+    vec3 pos;
+    vec3 velocity;
+};
+
+layout(std430, binding = 0) buffer readonly FishData {
+    Fish fishes[];
+};
+
+layout(std140, binding = 1) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }
 ubo;
 
-layout(std140, push_constant) uniform PushConstant {
-    mat4 model;
+mat4 translate(mat4 m, vec3 v) {
+    mat4 result = m;
+    result[3] = m[0] * v.x + m[1] * v.y + m[2] * v.z + m[3];
+    return result;
 }
-push;
 
 void main() {
-    vec4 posWS  = push.model * vec4(a_position, 1.0);
+    Fish self = fishes[gl_InstanceIndex];
+    mat4 model = translate(mat4(1.0), self.pos);
+
+    vec4 posWS  = model * vec4(a_position, 1.0);
     v_posWS     = posWS.xyz;
     gl_Position = ubo.proj * ubo.view * posWS;
 
