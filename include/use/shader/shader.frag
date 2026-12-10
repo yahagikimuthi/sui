@@ -6,12 +6,6 @@ layout(location = 2) in vec4 v_color;
 
 layout(location = 0) out vec4 outColor;
 
-layout(std140, set = 0, binding = 0) uniform UniformBufferObject {
-    mat4 view;
-    mat4 proj;
-}
-ubo;
-
 vec4 calcLightedColor(vec4 baseColor, vec3 normalWS) {
     const vec3 lightColor = vec3(0.7, 0.75, 0.85);
     const vec3 lightDir   = normalize(vec3(0.5, 1.0, 0.3));
