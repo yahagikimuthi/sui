@@ -165,7 +165,7 @@ class compute final {
         cmd.push_constants(
             layout_,
             hgn::shader_stage_flag_bits::compute,
-            push_constant_comp{.size = fish_count, .delta_time = delta, .in_a = true}
+            push_constant_comp{.size = fish_count, .delta_time = delta}
         );
         cmd.dispatch((fish_count + 64 - 1) / 64, 1, 1);
 
