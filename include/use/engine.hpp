@@ -170,7 +170,7 @@ class engine {
     buffers               buffers_;
     pipeline              pipe_;
     mesh                  floor_{create_floor()};
-    compute               computer_;
+    class compute         computer_;
     bool                  resize_{false};
 };
 }  // namespace use
