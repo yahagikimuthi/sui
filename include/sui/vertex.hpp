@@ -11,6 +11,8 @@ struct vertex final {
     vec3 position{};
     vec3 normal{};
     rgba color{};
+
+    [[nodiscard]] auto operator==(const vertex& other) const noexcept -> bool = default;
 };
 }  // namespace sui
 
@@ -18,7 +20,7 @@ namespace std {
 template <>
 struct hash<sui::vertex> {
   public:
-    [[nodiscard]] constexpr auto operator()(const sui::vertex& v) noexcept -> std::size_t {
+    constexpr auto operator()(const sui::vertex& v) const noexcept -> std::size_t {
         static thread_local constinit auto h = 1uz;
 
         h = combine(h, v.position.x);
