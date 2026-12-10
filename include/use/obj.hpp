@@ -6,7 +6,7 @@
 #include <ranges>
 #include <vector>
 
-#include <tobjw/tobjw.hpp>
+#include "tobjw/tobjw.hpp"
 
 #include "sui/color.hpp"
 #include "sui/vertex.hpp"
