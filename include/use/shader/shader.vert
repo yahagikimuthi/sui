@@ -13,15 +13,15 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, binding = 0) buffer readonly FishData {
-    Fish fishes[];
-};
-
-layout(std140, binding = 1) uniform UniformBufferObject {
+layout(std140, binding = 0) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }
 ubo;
+
+layout(std140, push_constant) uniform PushConstant {
+    mat4 model;
+} push;
 
 mat4 translate(mat4 m, vec3 v) {
     mat4 result = m;
@@ -30,10 +30,7 @@ mat4 translate(mat4 m, vec3 v) {
 }
 
 void main() {
-    Fish self = fishes[gl_InstanceIndex];
-    mat4 model = translate(mat4(1.0), self.pos);
-
-    vec4 posWS  = model * vec4(a_position, 1.0);
+    vec4 posWS  = push.model * vec4(a_position, 1.0);
     v_posWS     = posWS.xyz;
     gl_Position = ubo.proj * ubo.view * posWS;
 
@@ -49,7 +46,7 @@ void main() {
     // 右側の列は平行移動
     // 下側は射影や同時座標系(通常0,0,0,1)
     // ベクトルであることが重要なため、右側の場所情報は不要なため、mat3にキャストする
-    v_normalWS = mat3(model) * a_normal;
+    v_normalWS = mat3(push.model) * a_normal;
 
     v_color = a_color;
 }
