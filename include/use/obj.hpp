@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <iostream>
 #include <ranges>
 #include <unordered_map>
 #include <vector>
@@ -16,13 +17,12 @@
 namespace use {
 [[nodiscard]] inline auto load(const std::filesystem::path& path
 ) noexcept -> std::expected<mesh, akr::error> {
-    auto reader_config = tinyobj::ObjReaderConfig{};
-    auto reader        = tinyobj::ObjReader{};
+    auto reader = tinyobj::ObjReader{};
 
-    if (not reader.ParseFromFile(path.native())) {
-        if (not reader.Error().empty()) return akr::throw_runtime(reader.Error());
+    if (not reader.ParseFromFile(path.string())) {
+        if (not reader.Error().empty()) return akr::throw_logic(reader.Error());
     }
-    if (not reader.Warning().empty()) return akr::throw_runtime(reader.Warning());
+    if (not reader.Warning().empty()) std::cerr << reader.Warning();
 
     const auto& attrib = reader.GetAttrib();
     const auto& shapes = reader.GetShapes();
@@ -33,7 +33,7 @@ namespace use {
     for (const auto& shape : shapes) {
         auto idx_offset = 0uz;
 
-        for (const auto& fv : shape.mesh.num_face_vertices) {
+        for (const auto fv : shape.mesh.num_face_vertices) {
             for (const auto v : std::views::indices(fv)) {
                 auto idx    = shape.mesh.indices[idx_offset + v];
                 auto vertex = sui::vertex{};
@@ -54,11 +54,11 @@ namespace use {
                         attrib.normals[(3 * static_cast<size_t>(idx.normal_index)) + 2];
                 }
 
-                if (uniques.contains(vertex)) {
-                    uniques[vertex] = static_cast<std::uint32_t>(out.vertices.size());
-                    out.vertices.emplace_back(vertex);
-                }
-                out.indices.emplace_back(uniques[vertex]);
+                vertex.color = sui::white;
+                const auto [it, inserted] =
+                    uniques.try_emplace(vertex, static_cast<std::uint32_t>(out.vertices.size()));
+                if (inserted) out.vertices.emplace_back(vertex);
+                out.indices.emplace_back(it->second);
             }
 
             idx_offset += fv;
