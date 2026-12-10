@@ -54,7 +54,11 @@ class engine {
         while (win_.is_open()) {
             win_.poll_events();
             clock_.tick();
+            if (win_.width() == 0 or win_.height() == 0) return;
             input_.update(win_, clock_.delta_time());
+
+            if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
+            compute();
             render();
         }
     }
@@ -73,9 +77,16 @@ class engine {
           pipe_{std::move(pipe)},
           computer_{std::move(computer)} {}
 
+    void compute() noexcept {
+        computer_.execute(
+            rs_.command().buffer(),
+            rs_.frame().compute_queue().queue(),
+            rs_.frame().fence(),
+            clock_.delta_time()
+        );
+    }
+
     void render() noexcept {
-        if (win_.width() == 0 or win_.height() == 0) return;
-        if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
         if (resize_) {
             if (not rs_.hard().device().wait_idle()) akr::terminate("Failed to wait device.");
             if (not rs_.display().recreate(rs_.hard(), rs_.frame(), win_.width(), win_.height()))
