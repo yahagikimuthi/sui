@@ -83,6 +83,8 @@ class frame final {
         return image_available_;
     }
 
+    [[nodiscard]] auto fence() noexcept -> hgn::fence& { return in_flight_; }
+
     [[nodiscard]] auto graphics_queue() noexcept -> queue_container& { return graphics_; }
     [[nodiscard]] auto present_queue() noexcept -> queue_container& { return present_; }
     [[nodiscard]] auto compute_queue() noexcept -> queue_container& { return compute_; }
