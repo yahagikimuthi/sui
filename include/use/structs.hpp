@@ -11,4 +11,14 @@ struct uniform_buffer_object final {
 struct push_constant final {
     alignas(16) glm::mat4 model{1.f};
 };
+
+struct fish final {
+    alignas(16) glm::vec3 pos;
+    alignas(16) glm::vec3 velocity;
+};
+
+struct push_constant_comp final {
+    std::uint32_t size;
+    float         delta_time;
+};
 }  // namespace use
