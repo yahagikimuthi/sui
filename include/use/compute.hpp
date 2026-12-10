@@ -24,7 +24,10 @@ class compute_pipeline final {
                           .allocator()
                           .get_buffer_creator()
                           .size(10000)
-                          .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                          .usage(
+                              hgn::buffer_usage_flag_bits::storage_buffer |
+                              hgn::buffer_usage_flag_bits::vertex
+                          )
                           .create();
         if (not buffer) return akr::throw_runtime("Failed to create buffer.");
 
