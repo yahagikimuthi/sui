@@ -145,10 +145,12 @@ class compute final {
 
         return compute{
             std::move(*first_storage),
+            std::move(*second_storage),
             std::move(*shader),
             std::move(*shader_layout),
             std::move(*pool),
             *first_set,
+            *second_set,
             std::move(*layout),
             std::move(*pipe)
         };
@@ -159,7 +161,7 @@ class compute final {
     ) noexcept {
         if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
 
-        cmd.bind_descriptor_set(layout_, set_, hgn::pipeline_bind_point::compute);
+        cmd.bind_descriptor_set(layout_, first_set_, hgn::pipeline_bind_point::compute);
         cmd.bind_pipeline(pipe_);
 
         cmd.push_constants(
@@ -176,27 +178,33 @@ class compute final {
 
   private:
     compute(
-        hgn::buffer                buffer,
+        hgn::buffer                first_storage,
+        hgn::buffer                second_storage,
         hgn::shader_module         shader,
         hgn::descriptor_set_layout shader_layout,
         hgn::descriptor_pool       pool,
-        hgn::descriptor_set        set,
+        hgn::descriptor_set        first_set,
+        hgn::descriptor_set        second_set,
         hgn::pipeline_layout       layout,
         hgn::compute_pipeline      pipe
     ) noexcept
-        : buffer_{std::move(buffer)},
+        : first_storage_{std::move(first_storage)},
+          second_storage_{std::move(second_storage)},
           shader_{std::move(shader)},
           shader_layout_{std::move(shader_layout)},
           pool_{std::move(pool)},
-          set_{set},
+          first_set_{first_set},
+          second_set_{second_set},
           layout_{std::move(layout)},
           pipe_{std::move(pipe)} {}
 
-    hgn::buffer                buffer_;
+    hgn::buffer                first_storage_;
+    hgn::buffer                second_storage_;
     hgn::shader_module         shader_;
     hgn::descriptor_set_layout shader_layout_;
     hgn::descriptor_pool       pool_;
-    hgn::descriptor_set        set_;
+    hgn::descriptor_set        first_set_;
+    hgn::descriptor_set        second_set_;
     hgn::pipeline_layout       layout_;
     hgn::compute_pipeline      pipe_;
 };
