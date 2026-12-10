@@ -19,7 +19,7 @@ namespace use {
 ) noexcept -> std::expected<mesh, akr::error> {
     auto reader = tinyobj::ObjReader{};
 
-    if (not reader.ParseFromFile(path.string())) {
+    if (not reader.ParseFromFile(path.string<char>())) {
         if (not reader.Error().empty()) return akr::throw_logic(reader.Error());
     }
     if (not reader.Warning().empty()) std::cerr << reader.Warning();
