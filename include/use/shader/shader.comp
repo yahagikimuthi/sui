@@ -7,11 +7,11 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, binding = 0) buffer readonly BData {
+layout(std430, binding = 0) buffer readonly inData {
     Fish inFishes[];
 };
 
-layout(std430, binding = 1) buffer writeonly AData {
+layout(std430, binding = 1) buffer writeonly outData {
     Fish outFishes[];
 } ;
 
