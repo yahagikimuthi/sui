@@ -14,7 +14,7 @@ layout(std140, set = 0, binding = 0) uniform UniformBufferObject {
 }
 ubo;
 
-layout(std140, push_constant, std430) uniform PushConstant {
+layout(std140, push_constant) uniform PushConstant {
     mat4 model;
 }
 push;
