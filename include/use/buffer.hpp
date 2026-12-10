@@ -23,6 +23,11 @@ class buffers final {
                           .get_buffer_creator()
                           .size(10000)
                           .usage(hgn::buffer_usage_flag_bits::vertex)
+                          .flags(
+                              hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
+                              hgn::allocation_create_flag_bits::mapped_bit
+                          )
+                          .memory_usage(hgn::memory_usage::automatic)
                           .create();
         if (not vertex) return akr::throw_runtime("Failed to create vertex buffer.");
 
@@ -31,6 +36,11 @@ class buffers final {
                          .get_buffer_creator()
                          .size(10000)
                          .usage(hgn::buffer_usage_flag_bits::index)
+                         .flags(
+                             hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
+                             hgn::allocation_create_flag_bits::mapped_bit
+                         )
+                         .memory_usage(hgn::memory_usage::automatic)
                          .create();
         if (not index) return akr::throw_runtime("Failed to create index buffer.");
 
@@ -39,6 +49,11 @@ class buffers final {
                            .get_buffer_creator()
                            .size(sizeof(sui::uniform_buffer_object))
                            .usage(hgn::buffer_usage_flag_bits::uniform)
+                           .flags(
+                               hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
+                               hgn::allocation_create_flag_bits::mapped_bit
+                           )
+                           .memory_usage(hgn::memory_usage::automatic)
                            .create();
         if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
         return buffers{std::move(*vertex), std::move(*index), std::move(*uniform)};
