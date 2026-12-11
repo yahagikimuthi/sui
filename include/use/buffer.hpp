@@ -50,8 +50,8 @@ class buffers final {
                            .size(sizeof(sui::uniform_buffer_object))
                            .usage(hgn::buffer_usage_flag_bits::uniform)
                            .flags(
-                               hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
-                               hgn::allocation_create_flag_bits::mapped_bit
+                               hgn::allocation_create_flag_bits::host_access_sequential_write |
+                               hgn::allocation_create_flag_bits::mapped
                            )
                            .memory_usage(hgn::memory_usage::automatic)
                            .create();
