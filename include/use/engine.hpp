@@ -14,6 +14,7 @@
 #include "sui/frame.hpp"
 #include "use/buffer.hpp"
 #include "use/compute.hpp"
+#include "use/fish.hpp"
 #include "use/input.hpp"
 #include "use/mesh.hpp"
 #include "use/pipeline.hpp"
@@ -39,11 +40,21 @@ class engine {
         if (not computer)
             return computer.error().rethrow_runtime("Failed to create compute pipeline.");
 
+        auto fish = fish_pipeline::create(
+            *rs,
+            buffer->uniform(),
+            computer->first_storage(),
+            computer->second_storage(),
+            pipe->depth_view().format()
+        );
+        if (not fish) return fish.error().rethrow_runtime("Failed to create fish pipeline.");
+
         return engine{
             std::move(*win),
             std::move(*rs),
             std::move(*buffer),
             std::move(*pipe),
+            std::move(*fish),
             std::move(*computer)
         };
     }
@@ -69,13 +80,19 @@ class engine {
 
   private:
     engine(
-        kgm::window win, sui::rendering_system rs, buffers buffers, pipeline pipe, compute computer
+        kgm::window           win,
+        sui::rendering_system rs,
+        buffers               buffers,
+        pipeline              pipe,
+        fish_pipeline         fish,
+        compute               computer
     ) noexcept
         : win_{std::move(win)},
           rs_{std::move(rs)},
           buffers_{std::move(buffers)},
           pipe_{std::move(pipe)},
-          computer_{std::move(computer)} {}
+          computer_{std::move(computer)},
+          fish_{std::move(fish)} {}
 
     void compute() noexcept {
         computer_.execute(
@@ -171,6 +188,7 @@ class engine {
     pipeline              pipe_;
     mesh                  floor_{create_floor()};
     class compute         computer_;
+    fish_pipeline         fish_;
     bool                  resize_{false};
 };
 }  // namespace use
