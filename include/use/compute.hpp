@@ -161,11 +161,7 @@ class compute final {
         };
     }
 
-    void execute(
-        hgn::command_buffer& cmd, hgn::queue& queue, hgn::fence& fence, const float delta
-    ) noexcept {
-        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
-
+    void execute(hgn::command_buffer& cmd, const float delta) noexcept {
         if (use_first_as_in_)
             cmd.bind_descriptor_set(layout_, first_set_, hgn::pipeline_bind_point::compute);
         else
@@ -180,9 +176,19 @@ class compute final {
         );
         cmd.dispatch((fish_count + 64 - 1) / 64, 1, 1);
 
-        if (not cmd.end()) akr::terminate("Failed to end command buffer.");
-        if (not queue.get_submitter().command_buffer(cmd).submit(fence))
-            akr::terminate("Failed to submit.");
+        if (use_first_as_in_) {
+            cmd.barrier_buffer(
+                second_storage_,
+                hgn::pipeline_stage_flag_bits::compute_shader,
+                hgn::pipeline_stage_flag_bits::vertex_input
+            );
+        } else {
+            cmd.barrier_buffer(
+                first_storage_,
+                hgn::pipeline_stage_flag_bits::compute_shader,
+                hgn::pipeline_stage_flag_bits::vertex_input
+            );
+        }
 
         use_first_as_in_ = not use_first_as_in_;
     }
