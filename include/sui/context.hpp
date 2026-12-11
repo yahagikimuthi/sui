@@ -11,6 +11,7 @@
 #include <hgn/hgn.hpp>
 #include <kgm/window.hpp>
 
+#include "hgn/descriptor_pool.hpp"
 #include "sui/command.hpp"
 #include "sui/display.hpp"
 #include "sui/frame.hpp"
@@ -40,8 +41,17 @@ class rendering_system final {
             hgn::allocator_creator{}.instance(hard->instance()).device(hard->device()).create();
         if (not allocator) return akr::throw_runtime("Failed to create allocator.");
 
+        auto pool = hard->device().create_descriptor_pool(
+            {hgn::descriptor_type::uniform_buffer, hgn::descriptor_type::storage_buffer}
+        );
+        if (not pool) return akr::throw_runtime("Failed to create descriptor set.");
+
         return rendering_system{
-            std::move(*hard), std::move(*display), std::move(*frame), std::move(*cmd)
+            std::move(*hard),
+            std::move(*display),
+            std::move(*frame),
+            std::move(*cmd),
+            std::move(*pool)
         };
     }
 
@@ -55,16 +65,22 @@ class rendering_system final {
 
   private:
     rendering_system(
-        hardware hard, class display display, class frame frame, class command cmd
+        hardware             hard,
+        class display        display,
+        class frame          frame,
+        class command        cmd,
+        hgn::descriptor_pool pool
     ) noexcept
         : hard_{std::move(hard)},
           display_{std::move(display)},
           frame_{std::move(frame)},
-          cmd_{std::move(cmd)} {}
+          cmd_{std::move(cmd)},
+          pool_{std::move(pool)} {}
 
-    hardware      hard_;
-    class display display_;
-    class frame   frame_;
-    class command cmd_;
+    hardware             hard_;
+    class display        display_;
+    class frame          frame_;
+    class command        cmd_;
+    hgn::descriptor_pool pool_;
 };
 }  // namespace sui
