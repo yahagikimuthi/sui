@@ -24,8 +24,8 @@ class buffers final {
                           .size(10000)
                           .usage(hgn::buffer_usage_flag_bits::vertex)
                           .flags(
-                              hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
-                              hgn::allocation_create_flag_bits::mapped_bit
+                              hgn::allocation_create_flag_bits::host_access_sequential_write |
+                              hgn::allocation_create_flag_bits::mapped
                           )
                           .memory_usage(hgn::memory_usage::automatic)
                           .create();
@@ -37,8 +37,8 @@ class buffers final {
                          .size(10000)
                          .usage(hgn::buffer_usage_flag_bits::index)
                          .flags(
-                             hgn::allocation_create_flag_bits::host_access_sequential_write_bit |
-                             hgn::allocation_create_flag_bits::mapped_bit
+                             hgn::allocation_create_flag_bits::host_access_sequential_write |
+                             hgn::allocation_create_flag_bits::mapped
                          )
                          .memory_usage(hgn::memory_usage::automatic)
                          .create();
