@@ -69,7 +69,6 @@ class engine {
             input_.update(win_, clock_.delta_time());
 
             if (not rs_.frame().wait()) akr::terminate("Failed to wait frame.");
-            compute();
             render();
         }
     }
@@ -93,15 +92,6 @@ class engine {
           pipe_{std::move(pipe)},
           computer_{std::move(computer)},
           fish_{std::move(fish)} {}
-
-    void compute() noexcept {
-        computer_.execute(
-            rs_.command().buffer(),
-            rs_.frame().compute_queue().queue(),
-            rs_.frame().fence(),
-            clock_.delta_time()
-        );
-    }
 
     void render() noexcept {
         if (resize_) {

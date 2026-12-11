@@ -168,7 +168,7 @@ class pipeline final {
     void begin_barrier(sui::rendering_system& rs) noexcept {
         rs.command()
             .buffer()
-            .get_image_memory_barrier_executor()
+            .get_image_barrier_executor()
             .image(rs.display().get_image(rs.display().current_image_index()))
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::undefined, hgn::image_layout::color_attachment_optimal)
@@ -176,7 +176,7 @@ class pipeline final {
 
         rs.command()
             .buffer()
-            .get_image_memory_barrier_executor()
+            .get_image_barrier_executor()
             .image(depth_img_)
             .aspect_mask(hgn::image_aspect_flag_bits::depth)
             .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
@@ -186,7 +186,7 @@ class pipeline final {
     void static end_barrier(sui::rendering_system& rs) noexcept {
         rs.command()
             .buffer()
-            .get_image_memory_barrier_executor()
+            .get_image_barrier_executor()
             .image(rs.display().get_image(rs.display().current_image_index()))
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
