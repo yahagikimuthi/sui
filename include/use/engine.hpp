@@ -91,7 +91,7 @@ class engine {
           buffers_{std::move(buffers)},
           pipe_{std::move(pipe)},
           computer_{std::move(computer)},
-          fish_{std::move(fish)} {}
+          fish_pipe_{std::move(fish)} {}
 
     void render() noexcept {
         if (resize_) {
@@ -106,9 +106,6 @@ class engine {
 
         const auto width  = rs_.display().swapchain().width();
         const auto height = rs_.display().swapchain().height();
-        auto&      cmd    = rs_.command().buffer();
-        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
-
         const auto image_index =
             rs_.display().next_image_index(rs_.frame().image_available_semaphore());
         if (not image_index) {
@@ -118,6 +115,11 @@ class engine {
             }
             akr::terminate("Failed to acquire next image index.");
         }
+
+        auto& cmd = rs_.command().buffer();
+        if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
+
+        computer_.execute(cmd, clock_.delta_time());
 
         pipe_.begin_barrier(rs_);
 
@@ -133,18 +135,25 @@ class engine {
 
         cmd.bind_vertex_buffer(buffers_.vertex());
         cmd.bind_index_buffer(buffers_.index());
-        pipe_.bind(cmd);
 
+        fish_pipe_.bind(cmd);
         buffers_.reset();
         buffers_.uniform().cpy(input_.calc_ubo(win_));
-        auto push = push_constant{};
-
         auto first_index   = 0u;
         auto vertex_offset = 0u;
+        buffers_.vertex().cpy(fish_.vertices.get());
+        buffers_.index().cpy(fish_.indices);
+        cmd.draw_indexed(static_cast<std::uint32_t>(fish_.indices.size()), 1000);
+
+        pipe_.bind(cmd);
+
         buffers_.vertex().cpy(floor_.vertices.get());
         buffers_.index().cpy(floor_.indices);
-        push.model = floor_.vertices.model();
-        cmd.push_constants(pipe_.layout(), hgn::shader_stage_flag_bits::vertex, push);
+        cmd.push_constants(
+            pipe_.layout(),
+            hgn::shader_stage_flag_bits::vertex,
+            push_constant{.model = floor_.vertices.model()}
+        );
         cmd.draw_indexed(6, 1, first_index, vertex_offset);
         first_index += 6;
         vertex_offset += 4;
@@ -177,8 +186,9 @@ class engine {
     buffers               buffers_;
     pipeline              pipe_;
     mesh                  floor_{create_floor()};
+    mesh                  fish_{};
     class compute         computer_;
-    fish_pipeline         fish_;
+    fish_pipeline         fish_pipe_;
     bool                  resize_{false};
 };
 }  // namespace use
