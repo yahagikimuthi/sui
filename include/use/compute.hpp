@@ -74,7 +74,12 @@ class compute final {
         cmd.cpy_buffer(*staging, *first_storage);
 
         if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
-        if (not rs.frame().compute_queue().queue().get_submitter().command_buffer(cmd).submit())
+        if (not rs.frame()
+                    .graphics_compute_queue()
+                    .queue()
+                    .get_submitter()
+                    .command_buffer(cmd)
+                    .submit())
             return akr::throw_runtime("Failed to submit.");
 
         if (not rs.hard().device().wait_idle()) return akr::throw_runtime("Failed to wait device.");
