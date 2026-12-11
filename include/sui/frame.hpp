@@ -27,12 +27,9 @@ class frame final {
 
         auto queue_family = *find_queue_families(hard.physical(), hard.surface());
         auto graphics     = queue_container{hard.device(), queue_family.graphics};
-        auto compute      = queue_container{hard.device(), queue_family.compute};
         auto present      = queue_container{hard.device(), queue_family.present};
 
-        return frame{
-            std::move(*sem1), std::move(*sem2), std::move(*fence), graphics, compute, present
-        };
+        return frame{std::move(*sem1), std::move(*sem2), std::move(*fence), graphics, present};
     }
 
     [[nodiscard]] auto wait() noexcept -> std::expected<void, hgn::result> {
@@ -85,9 +82,8 @@ class frame final {
 
     [[nodiscard]] auto fence() noexcept -> hgn::fence& { return in_flight_; }
 
-    [[nodiscard]] auto graphics_queue() noexcept -> queue_container& { return graphics_; }
+    [[nodiscard]] auto graphics_compute_queue() noexcept -> queue_container& { return graphics_; }
     [[nodiscard]] auto present_queue() noexcept -> queue_container& { return present_; }
-    [[nodiscard]] auto compute_queue() noexcept -> queue_container& { return compute_; }
 
   private:
     frame(
@@ -95,21 +91,18 @@ class frame final {
         hgn::semaphore  render_finished,
         hgn::fence      in_flight,
         queue_container graphics,
-        queue_container compute,
         queue_container present
     ) noexcept
         : image_available_{std::move(image_available)},
           render_finished_{std::move(render_finished)},
           in_flight_{std::move(in_flight)},
           graphics_{graphics},
-          compute_{compute},
           present_{present} {}
 
     hgn::semaphore  image_available_;
     hgn::semaphore  render_finished_;
     hgn::fence      in_flight_;
     queue_container graphics_;
-    queue_container compute_;
     queue_container present_;
 };
 }  // namespace sui
