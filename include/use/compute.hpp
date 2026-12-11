@@ -182,6 +182,10 @@ class compute final {
         use_first_as_in_ = not use_first_as_in_;
     }
 
+    [[nodiscard]] auto first_storage() noexcept -> hgn::buffer& { return first_storage_; }
+
+    [[nodiscard]] auto second_storage() noexcept -> hgn::buffer& { return second_storage_; }
+
   private:
     compute(
         hgn::buffer                first_storage,
