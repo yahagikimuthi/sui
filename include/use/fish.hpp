@@ -5,6 +5,7 @@
 #include <akr/akr.hpp>
 #include <utility>
 #include "hgn/buffer.hpp"
+#include "hgn/command.hpp"
 #include "hgn/descriptor.hpp"
 #include "hgn/descriptor_pool.hpp"
 #include "hgn/enums.hpp"
@@ -126,6 +127,15 @@ class fish_pipeline final {
         };
     }
 
+    void bind(hgn::command_buffer& cmd) noexcept {
+        cmd.bind_pipeline(pipe_);
+        if (use_first_set_) {
+            cmd.bind_descriptor_set(layout_, first_set_, hgn::pipeline_bind_point::graphics);
+        } else {
+            cmd.bind_descriptor_set(layout_, second_set_, hgn::pipeline_bind_point::graphics);
+        }
+    }
+
   private:
     fish_pipeline(
         hgn::shader_module         vert,
@@ -154,5 +164,6 @@ class fish_pipeline final {
     hgn::descriptor_set        second_set_;
     hgn::pipeline_layout       layout_;
     hgn::graphics_pipeline     pipe_;
+    bool                       use_first_set_{true};
 };
 }  // namespace use
