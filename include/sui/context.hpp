@@ -12,6 +12,8 @@
 #include <kgm/window.hpp>
 
 #include "hgn/descriptor_pool.hpp"
+#include "hgn/physical.hpp"
+#include "hgn/queue.hpp"
 #include "sui/command.hpp"
 #include "sui/display.hpp"
 #include "sui/frame.hpp"
@@ -53,11 +55,19 @@ class rendering_system final {
         };
     }
 
-    [[nodiscard]] auto hard() noexcept -> hardware& { return hard_; }
+    [[nodiscard]] auto physical() noexcept -> hgn::physical_device& { return hard_.physical(); }
+
+    [[nodiscard]] auto device() noexcept -> hgn::device& { return hard_.device(); }
+
+    [[nodiscard]] auto allocator() noexcept -> hgn::allocator& { return hard_.allocator(); }
 
     [[nodiscard]] auto display() noexcept -> display& { return display_; }
 
-    [[nodiscard]] auto command() noexcept -> command& { return cmd_; }
+    [[nodiscard]] auto command() noexcept -> hgn::command_buffer& { return cmd_.buffer(); }
+
+    [[nodiscard]] auto graphics_compute_queue() noexcept -> hgn::queue& {
+        return frame_.graphics_compute_queue().queue();
+    }
 
     [[nodiscard]] auto frame() noexcept -> frame& { return frame_; }
 
