@@ -55,6 +55,8 @@ class rendering_system final {
         };
     }
 
+    [[nodiscard]] auto hard() noexcept -> hardware& { return hard_; }
+
     [[nodiscard]] auto physical() noexcept -> hgn::physical_device& { return hard_.physical(); }
 
     [[nodiscard]] auto device() noexcept -> hgn::device& { return hard_.device(); }

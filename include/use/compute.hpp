@@ -28,8 +28,7 @@ class compute final {
     [[nodiscard]] static auto create(
         sui::rendering_system& rs, const std::span<const fish> fishes = {}
     ) noexcept -> std::expected<compute, akr::error> {
-        auto first_storage = rs.hard()
-                                 .allocator()
+        auto first_storage = rs.allocator()
                                  .get_buffer_creator()
                                  .size(buffer_size)
                                  .usage(
@@ -41,8 +40,7 @@ class compute final {
                                  .create();
         if (not first_storage) return akr::throw_runtime("Failed to create storage buffer.");
 
-        auto second_storage = rs.hard()
-                                  .allocator()
+        auto second_storage = rs.allocator()
                                   .get_buffer_creator()
                                   .size(buffer_size)
                                   .usage(
@@ -54,8 +52,7 @@ class compute final {
                                   .create();
         if (not second_storage) return akr::throw_runtime("Failed to create storage buffer.");
 
-        auto staging = rs.hard()
-                           .allocator()
+        auto staging = rs.allocator()
                            .get_buffer_creator()
                            .size(buffer_size)
                            .usage(hgn::buffer_usage_flag_bits::transfer_src)
@@ -68,7 +65,7 @@ class compute final {
         if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
         staging->cpy(fishes);
 
-        auto& cmd = rs.command().buffer();
+        auto& cmd = rs.command();
         if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
 
         cmd.cpy_buffer(*staging, *first_storage);
@@ -82,15 +79,14 @@ class compute final {
                     .submit())
             return akr::throw_runtime("Failed to submit.");
 
-        if (not rs.hard().device().wait_idle()) return akr::throw_runtime("Failed to wait device.");
+        if (not rs.device().wait_idle()) return akr::throw_runtime("Failed to wait device.");
 
         const auto shader_code = sui::detail::read_file("../include/use/shader/comp.spv");
         if (not shader_code) return akr::throw_logic("Failed to read compute shader file.");
-        auto shader = rs.hard().device().create_shader(*shader_code);
+        auto shader = rs.device().create_shader(*shader_code);
         if (not shader) return akr::throw_runtime("Failed to create compute shader.");
 
-        auto shader_layout = rs.hard()
-                                 .device()
+        auto shader_layout = rs.device()
                                  .get_descriptor_set_layout_creator()
                                  .get_binding_pusher()
                                  .binding(0)
@@ -100,8 +96,7 @@ class compute final {
                                  .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create shader layout.");
 
-        auto pool =
-            rs.hard().device().create_descriptor_pool({hgn::descriptor_type::storage_buffer});
+        auto pool = rs.device().create_descriptor_pool({hgn::descriptor_type::storage_buffer});
         if (not pool) return akr::throw_runtime("Failed to create descriptor pool.");
 
         auto first_set = pool->get_descriptor_set(*shader_layout);
@@ -134,8 +129,7 @@ class compute final {
             .push()
             .write();
 
-        auto layout = rs.hard()
-                          .device()
+        auto layout = rs.device()
                           .get_pipeline_layout_creator()
                           .add_layout(*shader_layout)
                           .get_push_constant_adder()
@@ -145,7 +139,7 @@ class compute final {
                           .create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
-        auto pipe = rs.hard().device().create_compute_pipeline(*layout, *shader);
+        auto pipe = rs.device().create_compute_pipeline(*layout, *shader);
         if (not pipe) return akr::throw_runtime("Failed to create compute pipeline.");
 
         return compute{

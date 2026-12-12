@@ -24,7 +24,7 @@ class fish_pipeline final {
         hgn::buffer&           second_storage,
         const hgn::format      depth_fmt
     ) noexcept -> std::expected<fish_pipeline, akr::error> {
-        auto& dev = rs.hard().device();
+        auto& dev = rs.device();
 
         const auto vert_code = sui::detail::read_file("../include/use/shader/fish.spv");
         if (not vert_code) return akr::throw_logic("Failed to read vertex shader file.");

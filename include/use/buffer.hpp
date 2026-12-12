@@ -18,8 +18,7 @@ class buffers final {
   public:
     [[nodiscard]] static auto create(sui::rendering_system& rs
     ) noexcept -> std::expected<buffers, akr::error> {
-        auto vertex = rs.hard()
-                          .allocator()
+        auto vertex = rs.allocator()
                           .get_buffer_creator()
                           .size(10000)
                           .usage(hgn::buffer_usage_flag_bits::vertex)
@@ -31,8 +30,7 @@ class buffers final {
                           .create();
         if (not vertex) return akr::throw_runtime("Failed to create vertex buffer.");
 
-        auto index = rs.hard()
-                         .allocator()
+        auto index = rs.allocator()
                          .get_buffer_creator()
                          .size(10000)
                          .usage(hgn::buffer_usage_flag_bits::index)
@@ -44,8 +42,7 @@ class buffers final {
                          .create();
         if (not index) return akr::throw_runtime("Failed to create index buffer.");
 
-        auto uniform = rs.hard()
-                           .allocator()
+        auto uniform = rs.allocator()
                            .get_buffer_creator()
                            .size(sizeof(sui::uniform_buffer_object))
                            .usage(hgn::buffer_usage_flag_bits::uniform)

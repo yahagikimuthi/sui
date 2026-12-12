@@ -74,7 +74,7 @@ class engine {
     }
 
     void free() {
-        if (not rs_.hard().device().wait_idle()) akr::terminate("Failed to wait device.");
+        if (not rs_.device().wait_idle()) akr::terminate("Failed to wait device.");
     }
 
   private:
@@ -95,10 +95,10 @@ class engine {
 
     void render() noexcept {
         if (resize_) {
-            if (not rs_.hard().device().wait_idle()) akr::terminate("Failed to wait device.");
+            if (not rs_.device().wait_idle()) akr::terminate("Failed to wait device.");
             if (not rs_.display().recreate(rs_.hard(), rs_.frame(), win_.width(), win_.height()))
                 akr::terminate("Failed to recreate display.");
-            if (not rs_.frame().recreate_sync(rs_.hard().device()))
+            if (not rs_.frame().recreate_sync(rs_.device()))
                 akr::terminate("Failed to recreate sync.");
             if (not pipe_.recreate(rs_)) akr::terminate("Failed to recreate graphics pipeline.");
             resize_ = false;
@@ -116,7 +116,7 @@ class engine {
             akr::terminate("Failed to acquire next image index.");
         }
 
-        auto& cmd = rs_.command().buffer();
+        auto& cmd = rs_.command();
         if (not cmd.begin()) akr::terminate("Failed to begin command buffer.");
 
         computer_.execute(cmd, clock_.delta_time());

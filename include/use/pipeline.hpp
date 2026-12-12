@@ -31,13 +31,12 @@ class pipeline final {
                 hgn::format::d32_sfloat_s8_uint
             } |
             std::views::filter([&](hgn::format fmt) noexcept -> bool {
-                return rs.hard().physical().is_supporting_depth_format(fmt);
+                return rs.physical().is_supporting_depth_format(fmt);
             });
         assert(not aligned_formats.empty());
         const auto fmt = aligned_formats.front();
         auto       depth_img =
-            rs.hard()
-                .allocator()
+            rs.allocator()
                 .get_image_creator()
                 .extent(rs.display().swapchain().width(), rs.display().swapchain().height())
                 .format(fmt)
@@ -45,8 +44,7 @@ class pipeline final {
                 .create();
         if (not depth_img) return akr::throw_runtime("Failed to create depth image.");
 
-        auto depth_view = rs.hard()
-                              .device()
+        auto depth_view = rs.device()
                               .get_image_view_creator()
                               .image(*depth_img)
                               .aspect_mask(hgn::image_aspect_flag_bits::depth)
@@ -56,16 +54,15 @@ class pipeline final {
 
         const auto vert_code = sui::detail::read_file("../include/use/shader/vert.spv");
         if (not vert_code) return akr::throw_logic("Failed to read vertex shader file.");
-        auto vert = rs.hard().device().create_shader(*vert_code);
+        auto vert = rs.device().create_shader(*vert_code);
         if (not vert) return akr::throw_runtime("Failed to create vertex shader.");
 
         const auto frag_code = sui::detail::read_file("../include/use/shader/frag.spv");
         if (not frag_code) return akr::throw_logic("Failed to read fragment shader file.");
-        auto frag = rs.hard().device().create_shader(*frag_code);
+        auto frag = rs.device().create_shader(*frag_code);
         if (not frag) return akr::throw_runtime("Failed to create vertex shader.");
 
-        auto shader_layout = rs.hard()
-                                 .device()
+        auto shader_layout = rs.device()
                                  .get_descriptor_set_layout_creator()
                                  .get_binding_pusher()
                                  .binding(0)
@@ -75,8 +72,7 @@ class pipeline final {
                                  .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create shader layout.");
 
-        auto pool =
-            rs.hard().device().create_descriptor_pool({hgn::descriptor_type::uniform_buffer});
+        auto pool = rs.device().create_descriptor_pool({hgn::descriptor_type::uniform_buffer});
         if (not pool) return akr::throw_runtime("Failed to create descriptor pool.");
 
         auto set = pool->get_descriptor_set(*shader_layout);
@@ -90,8 +86,7 @@ class pipeline final {
             .push()
             .write();
 
-        auto layout = rs.hard()
-                          .device()
+        auto layout = rs.device()
                           .get_pipeline_layout_creator()
                           .add_layout(*shader_layout)
                           .get_push_constant_adder()
@@ -101,8 +96,7 @@ class pipeline final {
                           .create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
-        auto pipe = rs.hard()
-                        .device()
+        auto pipe = rs.device()
                         .get_graphics_pipeline_creator()
                         .vertex_binding(sizeof(sui::vertex))
                         .get_vertex_attribute_pusher()
@@ -144,8 +138,7 @@ class pipeline final {
 
     [[nodiscard]] auto recreate(sui::rendering_system& rs) noexcept -> bool {
         auto depth_img =
-            rs.hard()
-                .allocator()
+            rs.allocator()
                 .get_image_creator()
                 .extent(rs.display().swapchain().width(), rs.display().swapchain().height())
                 .format(depth_img_.format())
@@ -153,8 +146,7 @@ class pipeline final {
                 .create();
         if (not depth_img) return akr::fail("Failed to create depth image.");
 
-        auto depth_view = rs.hard()
-                              .device()
+        auto depth_view = rs.device()
                               .get_image_view_creator()
                               .image(*depth_img)
                               .aspect_mask(hgn::image_aspect_flag_bits::depth)
@@ -167,7 +159,6 @@ class pipeline final {
 
     void begin_barrier(sui::rendering_system& rs) noexcept {
         rs.command()
-            .buffer()
             .get_image_barrier_executor()
             .image(rs.display().get_image(rs.display().current_image_index()))
             .aspect_mask(hgn::image_aspect_flag_bits::color)
@@ -175,7 +166,6 @@ class pipeline final {
             .barrier();
 
         rs.command()
-            .buffer()
             .get_image_barrier_executor()
             .image(depth_img_)
             .aspect_mask(hgn::image_aspect_flag_bits::depth)
@@ -185,7 +175,6 @@ class pipeline final {
 
     void static end_barrier(sui::rendering_system& rs) noexcept {
         rs.command()
-            .buffer()
             .get_image_barrier_executor()
             .image(rs.display().get_image(rs.display().current_image_index()))
             .aspect_mask(hgn::image_aspect_flag_bits::color)
