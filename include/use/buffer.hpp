@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vulkan/vulkan_core.h>
+#include <array>
 #include <cassert>
 #include <expected>
 
@@ -14,10 +15,10 @@
 #include "sui/detail/others.hpp"
 
 namespace use {
-class buffers final {
+class buffer_container final {
   public:
     [[nodiscard]] static auto create(sui::rendering_system& rs
-    ) noexcept -> std::expected<buffers, akr::error> {
+    ) noexcept -> std::expected<buffer_container, akr::error> {
         auto vertex = rs.allocator()
                           .get_buffer_creator()
                           .size(10000)
@@ -53,7 +54,31 @@ class buffers final {
                            .memory_usage(hgn::memory_usage::automatic)
                            .create();
         if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
-        return buffers{std::move(*vertex), std::move(*index), std::move(*uniform)};
+
+        auto storage1 = rs.allocator()
+                            .get_buffer_creator()
+                            .size(10000)
+                            .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                            .flags(hgn::allocation_create_flag_bits::none)
+                            .memory_usage(hgn::memory_usage::auto_prefer_device)
+                            .create();
+
+        auto storage2 = rs.allocator()
+                            .get_buffer_creator()
+                            .size(10000)
+                            .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                            .flags(hgn::allocation_create_flag_bits::none)
+                            .memory_usage(hgn::memory_usage::auto_prefer_device)
+                            .create();
+        if (not storage1 or not storage2)
+            return akr::throw_runtime("Failed to create storage buffer.");
+
+        return buffer_container{
+            std::move(*vertex),
+            std::move(*index),
+            std::move(*uniform),
+            {std::move(*storage1), std::move(*storage2)}
+        };
     }
 
     [[nodiscard]] auto vertex() noexcept -> hgn::buffer& { return vertex_; }
@@ -69,11 +94,20 @@ class buffers final {
     }
 
   private:
-    buffers(hgn::buffer vertex, hgn::buffer index, hgn::buffer uniform) noexcept
-        : vertex_{std::move(vertex)}, index_{std::move(index)}, uniform_{std::move(uniform)} {}
+    buffer_container(
+        hgn::buffer                vertex,
+        hgn::buffer                index,
+        hgn::buffer                uniform,
+        std::array<hgn::buffer, 2> storages
+    ) noexcept
+        : vertex_{std::move(vertex)},
+          index_{std::move(index)},
+          uniform_{std::move(uniform)},
+          storages_{std::move(storages)} {}
 
-    hgn::buffer vertex_;
-    hgn::buffer index_;
-    hgn::buffer uniform_;
+    hgn::buffer                vertex_;
+    hgn::buffer                index_;
+    hgn::buffer                uniform_;
+    std::array<hgn::buffer, 2> storages_;
 };
 }  // namespace use
