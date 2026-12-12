@@ -160,6 +160,22 @@ class vk_context final {
 
     [[nodiscard]] auto device() noexcept -> hgn::device& { return dev_; }
 
+    [[nodiscard]] auto allocator() noexcept -> hgn::allocator& { return allocator_; }
+
+    [[nodiscard]] auto command() noexcept -> hgn::command_buffer& { return cmd_; }
+
+    [[nodiscard]] auto graphics_queue() noexcept -> hgn::queue& { return graphics_compute_; }
+
+    [[nodiscard]] auto compute_queue() noexcept -> hgn::queue& { return graphics_compute_; }
+
+    [[nodiscard]] auto descriptor_pool() noexcept -> hgn::descriptor_pool& { return desc_pool_; }
+
+    [[nodiscard]] auto image_format() const noexcept -> hgn::format {
+        return swapchain_.image_format();
+    }
+
+    [[nodiscard]] auto depth_format() const noexcept -> hgn::format { return depth_view_.format(); }
+
   private:
     vk_context(
         hgn::instance                    instance,

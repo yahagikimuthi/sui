@@ -79,6 +79,10 @@ class buffer_container final {
 
     [[nodiscard]] auto uniform() noexcept -> hgn::buffer& { return uniform_; }
 
+    [[nodiscard]] auto storage1() noexcept -> hgn::buffer& { return storages_[0]; }
+
+    [[nodiscard]] auto storage2() noexcept -> hgn::buffer& { return storages_[1]; }
+
     void reset() noexcept {
         vertex_.reset();
         index_.reset();
