@@ -3,9 +3,9 @@
 #include <glm/ext.hpp>
 #include <glm/glm.hpp>
 
-#include <kgm/detail/camera.hpp>
 #include <kgm/window.hpp>
 
+#include "use/camera.hpp"
 #include "use/structs.hpp"
 
 namespace use {
