@@ -1,26 +1,22 @@
 #pragma once
 
-#include <vulkan/vulkan_core.h>
 #include <array>
 #include <cassert>
 #include <expected>
 
 #include <akr/akr.hpp>
 #include <hgn/allocator.hpp>
-#include <hgn/device.hpp>
+#include <hgn/buffer.hpp>
 #include <hgn/enums.hpp>
 
-#include "hgn/buffer.hpp"
-#include "sui/context.hpp"
-#include "sui/detail/others.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 class buffer_container final {
   public:
-    [[nodiscard]] static auto create(sui::rendering_system& rs
+    [[nodiscard]] static auto create(hgn::allocator& allocator
     ) noexcept -> std::expected<buffer_container, akr::error> {
-        auto vertex = rs.allocator()
-                          .get_buffer_creator()
+        auto vertex = allocator.get_buffer_creator()
                           .size(10000)
                           .usage(hgn::buffer_usage_flag_bits::vertex)
                           .flags(
@@ -31,8 +27,7 @@ class buffer_container final {
                           .create();
         if (not vertex) return akr::throw_runtime("Failed to create vertex buffer.");
 
-        auto index = rs.allocator()
-                         .get_buffer_creator()
+        auto index = allocator.get_buffer_creator()
                          .size(10000)
                          .usage(hgn::buffer_usage_flag_bits::index)
                          .flags(
@@ -43,9 +38,8 @@ class buffer_container final {
                          .create();
         if (not index) return akr::throw_runtime("Failed to create index buffer.");
 
-        auto uniform = rs.allocator()
-                           .get_buffer_creator()
-                           .size(sizeof(sui::uniform_buffer_object))
+        auto uniform = allocator.get_buffer_creator()
+                           .size(sizeof(uniform_buffer_object))
                            .usage(hgn::buffer_usage_flag_bits::uniform)
                            .flags(
                                hgn::allocation_create_flag_bits::host_access_sequential_write |
@@ -55,16 +49,14 @@ class buffer_container final {
                            .create();
         if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
 
-        auto storage1 = rs.allocator()
-                            .get_buffer_creator()
+        auto storage1 = allocator.get_buffer_creator()
                             .size(10000)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::auto_prefer_device)
                             .create();
 
-        auto storage2 = rs.allocator()
-                            .get_buffer_creator()
+        auto storage2 = allocator.get_buffer_creator()
                             .size(10000)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
