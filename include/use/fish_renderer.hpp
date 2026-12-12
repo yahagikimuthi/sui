@@ -6,24 +6,20 @@
 #include <hgn/descriptor.hpp>
 #include <hgn/rendering.hpp>
 #include "akr/akr.hpp"
-#include "hgn/buffer.hpp"
 #include "hgn/enums.hpp"
 
-#include "sui/context.hpp"
 #include "sui/vertex.hpp"
+#include "use/buffer.hpp"
+#include "use/context.hpp"
+#include "use/shader/shader.hpp"
 
 namespace use {
 class fish_renderer final {
   public:
     [[nodiscard]] static auto create(
-        sui::rendering_system&      rs,
-        hgn::shader_module          vert,
-        hgn::shader_module          frag,
-        hgn::buffer&                uniform,
-        std::array<hgn::buffer, 2>& buffers,
-        const hgn::format           depth_fmt
+        vk_context& ctx, shader_container& shaders, buffer_container& buffers
     ) noexcept -> std::expected<fish_renderer, akr::error> {
-        auto shader_layout = rs.device()
+        auto shader_layout = ctx.device()
                                  .get_descriptor_set_layout_creator()
                                  .get_binding_pusher()
                                  .binding(0)
@@ -38,19 +34,19 @@ class fish_renderer final {
                                  .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create descriptor set layout.");
 
-        auto set1 = rs.descriptor_pool().get_descriptor_set(*shader_layout);
-        auto set2 = rs.descriptor_pool().get_descriptor_set(*shader_layout);
+        auto set1 = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
+        auto set2 = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
 
         set1->get_writer()
             .get_pusher()
             .binding(0)
             .type(hgn::descriptor_type::storage_buffer)
-            .buffer(buffers[1])
+            .buffer(buffers.storage2())
             .push()
             .get_pusher()
             .binding(1)
             .type(hgn::descriptor_type::uniform_buffer)
-            .buffer(uniform)
+            .buffer(buffers.uniform())
             .push()
             .write();
 
@@ -58,19 +54,20 @@ class fish_renderer final {
             .get_pusher()
             .binding(0)
             .type(hgn::descriptor_type::storage_buffer)
-            .buffer(buffers[0])
+            .buffer(buffers.storage1())
             .push()
             .get_pusher()
             .binding(1)
             .type(hgn::descriptor_type::uniform_buffer)
-            .buffer(buffers[1])
+            .buffer(buffers.uniform())
             .push()
             .write();
 
-        auto layout = rs.device().get_pipeline_layout_creator().add_layout(*shader_layout).create();
+        auto layout =
+            ctx.device().get_pipeline_layout_creator().add_layout(*shader_layout).create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
-        auto pipe = rs.device()
+        auto pipe = ctx.device()
                         .get_graphics_pipeline_creator()
                         .vertex_binding(sizeof(sui::vertex))
                         .get_vertex_attribute_pusher()
@@ -88,11 +85,11 @@ class fish_renderer final {
                         .offset(offsetof(sui::vertex, color))
                         .format(hgn::format::r8g8b8a8_unorm)
                         .push()
-                        .color_attachment(rs.display().swapchain().image_format())
-                        .depth_attachment(depth_fmt)
+                        .color_attachment(ctx.image_format())
+                        .depth_attachment(ctx.depth_format())
                         .layout(*layout)
-                        .shader(vert, hgn::shader_stage_flag_bits::vertex)
-                        .shader(frag, hgn::shader_stage_flag_bits::fragment)
+                        .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
+                        .shader(shaders.frag(), hgn::shader_stage_flag_bits::fragment)
                         .create();
         if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
 
