@@ -2,9 +2,9 @@
 
 #include <chrono>
 
-#include "kgm/detail/fps.hpp"
+#include "use/fps.hpp"
 
-namespace sui {
+namespace use {
 class clock final {
   public:
     clock() noexcept
@@ -36,9 +36,9 @@ class clock final {
     [[nodiscard]] auto fps() const noexcept -> float { return fps_.get(); }
 
   private:
-    double      init_epoch_;
-    float       current_{};
-    float       delta_{};
-    detail::fps fps_;
+    double    init_epoch_;
+    float     current_{};
+    float     delta_{};
+    class fps fps_;
 };
-}  // namespace sui
+}  // namespace use

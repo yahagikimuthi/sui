@@ -3,7 +3,7 @@
 #include <chrono>
 #include <cstdint>
 
-namespace sui::detail {
+namespace use {
 class fps final {
   public:
     fps() noexcept = default;
@@ -28,4 +28,4 @@ class fps final {
     float                                 current_{};
     std::uint32_t                         frame_count_{};
 };
-}  // namespace sui::detail
+}  // namespace use
