@@ -131,7 +131,12 @@ class voids_system final {
         std::array<hgn::descriptor_set, 2> sets,
         hgn::pipeline_layout               layout,
         hgn::compute_pipeline              pipe
-    ) noexcept;
+    ) noexcept
+        : buffers_{std::move(buffers)},
+          shader_layout_{std::move(shader_layout)},
+          sets_{sets},
+          layout_{std::move(layout)},
+          pipe_{std::move(pipe)} {}
 
     [[nodiscard]] static auto create_storage(hgn::allocator& allocator
     ) noexcept -> std::optional<hgn::buffer> {
@@ -149,7 +154,7 @@ class voids_system final {
     hgn::descriptor_set_layout         shader_layout_;
     std::array<hgn::descriptor_set, 2> sets_;
     hgn::pipeline_layout               layout_;
-    hgn::compute_pipeline              comp_;
-    std::size_t                        ping_pong_{};
+    hgn::compute_pipeline              pipe_;
+    [[maybe_unused]] std::size_t       ping_pong_{};
 };
 }  // namespace use
