@@ -18,8 +18,6 @@
 #include "sui/hardware.hpp"
 
 namespace sui {
-using namespace std::string_literals;
-
 class rendering_system final {
   public:
     [[nodiscard]] static auto create(kgm::window& win
@@ -62,6 +60,8 @@ class rendering_system final {
     [[nodiscard]] auto command() noexcept -> command& { return cmd_; }
 
     [[nodiscard]] auto frame() noexcept -> frame& { return frame_; }
+
+    [[nodiscard]] auto descriptor_pool() noexcept -> hgn::descriptor_pool& { return pool_; }
 
   private:
     rendering_system(
