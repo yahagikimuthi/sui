@@ -15,7 +15,7 @@ class command final {
     [[nodiscard]] static auto create(hardware& hard, frame& frame) noexcept
         -> std::expected<command, akr::error> {
         auto& dev  = hard.device();
-        auto  pool = dev.create_command_pool(frame.graphics_queue().family());
+        auto  pool = dev.create_command_pool(frame.graphics_compute_queue().family());
         if (not pool) return akr::throw_runtime("Failed to create command pool.");
 
         auto buffer = pool->get_buffer();

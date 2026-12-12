@@ -29,7 +29,9 @@ class display final {
                 .extent(800, 600)
                 .present_mode(hgn::present_mode_khr::mailbox)
                 .surface_format(hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear)
-                .queue_families(frame.graphics_queue().family(), frame.present_queue().family())
+                .queue_families(
+                    frame.graphics_compute_queue().family(), frame.present_queue().family()
+                )
                 .create();
         if (not swapchain) return akr::throw_runtime("Failed to create swapchain.");
 
@@ -60,7 +62,9 @@ class display final {
                 .extent(width, height)
                 .present_mode(hgn::present_mode_khr::mailbox)
                 .surface_format(hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear)
-                .queue_families(frame.graphics_queue().family(), frame.present_queue().family())
+                .queue_families(
+                    frame.graphics_compute_queue().family(), frame.present_queue().family()
+                )
                 .old_swapchain(swapchain_)
                 .create();
         if (not swapchain) return akr::fail("Failed to recreate swapchain.");
