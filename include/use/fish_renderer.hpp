@@ -20,7 +20,8 @@ class fish_renderer final {
         hgn::shader_module          vert,
         hgn::shader_module          frag,
         hgn::buffer&                uniform,
-        std::array<hgn::buffer, 2>& buffers
+        std::array<hgn::buffer, 2>& buffers,
+        const hgn::format           depth_fmt
     ) noexcept -> std::expected<fish_renderer, akr::error> {
         auto shader_layout = rs.device()
                                  .get_descriptor_set_layout_creator()
@@ -88,6 +89,7 @@ class fish_renderer final {
                         .format(hgn::format::r8g8b8a8_unorm)
                         .push()
                         .color_attachment(rs.display().swapchain().image_format())
+                        .depth_attachment(depth_fmt)
                         .layout(*layout)
                         .shader(vert, hgn::shader_stage_flag_bits::vertex)
                         .shader(frag, hgn::shader_stage_flag_bits::fragment)
