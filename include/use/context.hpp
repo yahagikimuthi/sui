@@ -158,6 +158,8 @@ class vk_context final {
         };
     }
 
+    [[nodiscard]] auto device() noexcept -> hgn::device& { return dev_; }
+
   private:
     vk_context(
         hgn::instance                    instance,
