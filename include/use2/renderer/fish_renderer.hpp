@@ -1,53 +1,71 @@
 #pragma once
 
+#include <array>
 #include <expected>
-#include <utility>
 
 #include <hgn/descriptor.hpp>
+#include <hgn/rendering.hpp>
 #include "akr/akr.hpp"
 #include "hgn/enums.hpp"
-#include "hgn/rendering.hpp"
+
 #include "sui/vertex.hpp"
 #include "use/shader/shader.hpp"
-#include "use2/buffer.hpp"
-#include "use2/context.hpp"
-#include "use2/structs.hpp"
+#include "use2/renderer/buffer.hpp"
+#include "use2/renderer/descriptor_set.hpp"
+#include "use2/vk.hpp"
 
 namespace use {
-class standard_renderer final {
+class fish_renderer final {
   public:
     [[nodiscard]] static auto create(
         vk_context& ctx, shader_container& shaders, buffer_container& buffers
-    ) noexcept -> std::expected<standard_renderer, akr::error> {
+    ) noexcept -> std::expected<fish_renderer, akr::error> {
         auto shader_layout = ctx.device()
                                  .get_descriptor_set_layout_creator()
                                  .get_binding_pusher()
                                  .binding(0)
+                                 .shader_stage(hgn::shader_stage_flag_bits::vertex)
+                                 .type(hgn::descriptor_type::storage_buffer)
+                                 .push()
+                                 .get_binding_pusher()
+                                 .binding(1)
                                  .shader_stage(hgn::shader_stage_flag_bits::vertex)
                                  .type(hgn::descriptor_type::uniform_buffer)
                                  .push()
                                  .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create descriptor set layout.");
 
-        auto set = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
-        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+        auto set1 = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
+        auto set2 = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
 
-        set->get_writer()
+        set1->get_writer()
             .get_pusher()
             .binding(0)
-            .buffer(buffers.uniform())
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage2())
+            .push()
+            .get_pusher()
+            .binding(1)
             .type(hgn::descriptor_type::uniform_buffer)
+            .buffer(buffers.uniform())
             .push()
             .write();
 
-        auto layout = ctx.device()
-                          .get_pipeline_layout_creator()
-                          .add_layout(*shader_layout)
-                          .get_push_constant_adder()
-                          .size(sizeof(push_constant))
-                          .stage_flags(hgn::shader_stage_flag_bits::vertex)
-                          .push()
-                          .create();
+        set2->get_writer()
+            .get_pusher()
+            .binding(0)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage1())
+            .push()
+            .get_pusher()
+            .binding(1)
+            .type(hgn::descriptor_type::uniform_buffer)
+            .buffer(buffers.uniform())
+            .push()
+            .write();
+
+        auto layout =
+            ctx.device().get_pipeline_layout_creator().add_layout(*shader_layout).create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
         auto pipe = ctx.device()
@@ -71,31 +89,33 @@ class standard_renderer final {
                         .color_attachment(ctx.image_format())
                         .depth_attachment(ctx.depth_format())
                         .layout(*layout)
-                        .shader(shaders.standard_vert(), hgn::shader_stage_flag_bits::vertex)
+                        .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
                         .shader(shaders.frag(), hgn::shader_stage_flag_bits::fragment)
                         .create();
-        if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
+        if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
 
-        return standard_renderer{
-            std::move(*shader_layout), *set, std::move(*layout), std::move(*pipe)
+        return fish_renderer{
+            std::move(*shader_layout), {*set1, *set2}, std::move(*layout), std::move(*pipe)
         };
     }
 
   private:
-    standard_renderer(
-        hgn::descriptor_set_layout shader_layout,
-        hgn::descriptor_set        set,
-        hgn::pipeline_layout       layout,
-        hgn::graphics_pipeline     pipe
+    fish_renderer(
+        hgn::descriptor_set_layout         storage_layouts,
+        std::array<hgn::descriptor_set, 2> storage_sets,
+        hgn::pipeline_layout               layout,
+        hgn::graphics_pipeline             pipe
     ) noexcept
-        : shader_layout_{std::move(shader_layout)},
-          set_{set},
+        : storage_sets_{std::move(storage_layouts)},
           layout_{std::move(layout)},
-          pipe_{std::move(pipe)} {}
+          pipe_{std::move(pipe)} {
+        storage_sets_.push(storage_sets[0]);
+        storage_sets_.push(storage_sets[1]);
+    }
 
-    hgn::descriptor_set_layout shader_layout_;
-    hgn::descriptor_set        set_;
-    hgn::pipeline_layout       layout_;
-    hgn::graphics_pipeline     pipe_;
+    descriptor_set<2>              storage_sets_;
+    hgn::pipeline_layout           layout_;
+    hgn::graphics_pipeline         pipe_;
+    [[maybe_unused]] std::uint32_t ping_pong_{};
 };
 }  // namespace use
