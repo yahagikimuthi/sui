@@ -7,11 +7,11 @@
 #include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
 #include "use/shader/shader.hpp"
+#include "use2/renderer/boids.hpp"
 #include "use2/renderer/buffer.hpp"
-#include "use2/renderer/descriptor_set.hpp"
+#include "use2/renderer/descriptor.hpp"
 #include "use2/renderer/fish_renderer.hpp"
 #include "use2/renderer/standard_renderer.hpp"
-#include "use2/renderer/voids.hpp"
 #include "use2/vk.hpp"
 
 namespace use {
@@ -35,9 +35,18 @@ class renderer final {
                               .create();
         if (not cam_layout)
             return akr::throw_runtime("Failed to create descriptor set layout for camera.");
+        auto cam_desc = descriptor{std::move(*cam_layout)};
 
         auto cam_set = ctx.descriptor_pool().get_descriptor_set(*cam_layout);
         if (not cam_set) return akr::throw_runtime("Failed to create descriptor set for camera.");
+        cam_set->get_writer()
+            .get_pusher()
+            .binding(1)
+            .buffer(buffers->uniform())
+            .type(hgn::descriptor_type::uniform_buffer)
+            .push()
+            .write();
+        cam_desc.push(*cam_set);
 
         auto voids = boids_system::create(ctx, shaders->compute(), *buffers);
         if (not voids) return voids.error().rethrow_runtime("Failed to create voids system.");
@@ -45,15 +54,14 @@ class renderer final {
         auto fish = fish_renderer::create(ctx, *shaders, *buffers);
         if (not fish) return fish.error().rethrow_runtime("Failed to create fish renderer.");
 
-        auto standard = standard_renderer::create(ctx, *shaders, *buffers);
+        auto standard = standard_renderer::create(ctx, *shaders, *cam_layout);
         if (not standard)
             return standard.error().rethrow_runtime("Failed to create standard renderer.");
 
         return renderer{
             std::move(*shaders),
             std::move(*buffers),
-            std::move(*cam_layout),
-            *cam_set,
+            std::move(cam_desc),
             std::move(*voids),
             std::move(*fish),
             std::move(*standard)
@@ -62,26 +70,23 @@ class renderer final {
 
   private:
     renderer(
-        shader_container           shaders,
-        buffer_container           buffers,
-        hgn::descriptor_set_layout camera_layout,
-        hgn::descriptor_set        camera_set,
-        boids_system               voids,
-        fish_renderer              fish,
-        standard_renderer          standard
+        shader_container  shaders,
+        buffer_container  buffers,
+        descriptor<>      camera_desc,
+        boids_system      voids,
+        fish_renderer     fish,
+        standard_renderer standard
     ) noexcept
         : shaders_{std::move(shaders)},
           buffers_{std::move(buffers)},
-          camera_set_{std::move(camera_layout)},
+          camera_desc_{std::move(camera_desc)},
           voids_{std::move(voids)},
           fish_{std::move(fish)},
-          standard_{std::move(standard)} {
-        camera_set_.push(camera_set);
-    }
+          standard_{std::move(standard)} {}
 
     shader_container  shaders_;
     buffer_container  buffers_;
-    descriptor_set<>  camera_set_;
+    descriptor<>      camera_desc_;
     boids_system      voids_;
     fish_renderer     fish_;
     standard_renderer standard_;
