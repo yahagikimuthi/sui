@@ -8,9 +8,9 @@
 #include "akr/akr.hpp"
 #include "hgn/allocator.hpp"
 #include "hgn/compute.hpp"
-#include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/rendering.hpp"
+#include "use/shader/macro.h"
 #include "use2/renderer/buffer.hpp"
 #include "use2/renderer/descriptor.hpp"
 #include "use2/structs.hpp"
@@ -56,12 +56,12 @@ class boids_system final {
         auto shader_layout = ctx.device()
                                  .get_descriptor_set_layout_creator()
                                  .get_binding_pusher()
-                                 .binding(0)
+                                 .binding(BINDING_FISH_COMPUTE_IN)
                                  .shader_stage(hgn::shader_stage_flag_bits::compute)
                                  .type(hgn::descriptor_type::storage_buffer)
                                  .push()
                                  .get_binding_pusher()
-                                 .binding(1)
+                                 .binding(BINDING_FISH_COMPUTE_OUT)
                                  .shader_stage(hgn::shader_stage_flag_bits::compute)
                                  .type(hgn::descriptor_type::storage_buffer)
                                  .push()
@@ -76,12 +76,12 @@ class boids_system final {
 
         set1->get_writer()
             .get_pusher()
-            .binding(0)
+            .binding(BINDING_FISH_COMPUTE_IN)
             .buffer(buffers.storage1())
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .get_pusher()
-            .binding(1)
+            .binding(BINDING_FISH_COMPUTE_OUT)
             .buffer(buffers.storage2())
             .type(hgn::descriptor_type::storage_buffer)
             .push()
@@ -90,12 +90,12 @@ class boids_system final {
 
         set2->get_writer()
             .get_pusher()
-            .binding(0)
+            .binding(BINDING_FISH_COMPUTE_IN)
             .buffer(buffers.storage1())
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .get_pusher()
-            .binding(1)
+            .binding(BINDING_FISH_COMPUTE_OUT)
             .buffer(buffers.storage2())
             .type(hgn::descriptor_type::storage_buffer)
             .push()

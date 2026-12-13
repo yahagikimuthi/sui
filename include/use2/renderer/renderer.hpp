@@ -6,6 +6,7 @@
 #include "akr/akr.hpp"
 #include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
+#include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
 #include "use2/renderer/boids.hpp"
 #include "use2/renderer/buffer.hpp"
@@ -28,7 +29,7 @@ class renderer final {
         auto cam_layout = ctx.device()
                               .get_descriptor_set_layout_creator()
                               .get_binding_pusher()
-                              .binding(1)
+                              .binding(BINDING_CAMERA_UBO)
                               .shader_stage(hgn::shader_stage_flag_bits::vertex)
                               .type(hgn::descriptor_type::uniform_buffer)
                               .push()
@@ -41,7 +42,7 @@ class renderer final {
         if (not cam_set) return akr::throw_runtime("Failed to create descriptor set for camera.");
         cam_set->get_writer()
             .get_pusher()
-            .binding(1)
+            .binding(BINDING_CAMERA_UBO)
             .buffer(buffers->uniform())
             .type(hgn::descriptor_type::uniform_buffer)
             .push()

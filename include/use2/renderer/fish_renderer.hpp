@@ -8,6 +8,7 @@
 #include "hgn/enums.hpp"
 
 #include "sui/vertex.hpp"
+#include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
 #include "use2/renderer/buffer.hpp"
 #include "use2/renderer/descriptor.hpp"
@@ -19,50 +20,36 @@ class fish_renderer final {
     [[nodiscard]] static auto create(
         vk_context& ctx, shader_container& shaders, buffer_container& buffers
     ) noexcept -> std::expected<fish_renderer, akr::error> {
-        auto shader_layout = ctx.device()
-                                 .get_descriptor_set_layout_creator()
-                                 .get_binding_pusher()
-                                 .binding(0)
-                                 .shader_stage(hgn::shader_stage_flag_bits::vertex)
-                                 .type(hgn::descriptor_type::storage_buffer)
-                                 .push()
-                                 .get_binding_pusher()
-                                 .binding(1)
-                                 .shader_stage(hgn::shader_stage_flag_bits::vertex)
-                                 .type(hgn::descriptor_type::uniform_buffer)
-                                 .push()
-                                 .create();
-        if (not shader_layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+        auto storage_layout = ctx.device()
+                                  .get_descriptor_set_layout_creator()
+                                  .get_binding_pusher()
+                                  .binding(BINDING_FISH_COMPUTE_OUT)
+                                  .shader_stage(hgn::shader_stage_flag_bits::vertex)
+                                  .type(hgn::descriptor_type::storage_buffer)
+                                  .push()
+                                  .create();
+        if (not storage_layout)
+            return akr::throw_runtime("Failed to create descriptor set layout.");
 
-        auto desc = descriptor<2>{std::move(*shader_layout)};
+        auto desc = descriptor<2>{std::move(*storage_layout)};
 
         auto set1 = ctx.descriptor_pool().get_descriptor_set(desc.layout());
         auto set2 = ctx.descriptor_pool().get_descriptor_set(desc.layout());
 
         set1->get_writer()
             .get_pusher()
-            .binding(0)
+            .binding(BINDING_FISH_COMPUTE_OUT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage2())
-            .push()
-            .get_pusher()
-            .binding(1)
-            .type(hgn::descriptor_type::uniform_buffer)
-            .buffer(buffers.uniform())
             .push()
             .write();
         desc.push(*set1);
 
         set2->get_writer()
             .get_pusher()
-            .binding(0)
+            .binding(BINDING_FISH_COMPUTE_OUT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage1())
-            .push()
-            .get_pusher()
-            .binding(1)
-            .type(hgn::descriptor_type::uniform_buffer)
-            .buffer(buffers.uniform())
             .push()
             .write();
         desc.push(*set2);
