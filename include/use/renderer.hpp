@@ -22,7 +22,7 @@ class renderer final {
         auto buffers = buffer_container::create(ctx.allocator());
         if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
 
-        auto voids = voids_system::create(ctx, shaders->compute(), *buffers);
+        auto voids = boids_system::create(ctx, shaders->compute(), *buffers);
         if (not voids) return voids.error().rethrow_runtime("Failed to create voids system.");
 
         auto fish = fish_renderer::create(ctx, *shaders, *buffers);
@@ -45,7 +45,7 @@ class renderer final {
     renderer(
         shader_container  shaders,
         buffer_container  buffers,
-        voids_system      voids,
+        boids_system      voids,
         fish_renderer     fish,
         standard_renderer standard
     ) noexcept
@@ -57,7 +57,7 @@ class renderer final {
 
     shader_container  shaders_;
     buffer_container  buffers_;
-    voids_system      voids_;
+    boids_system      voids_;
     fish_renderer     fish_;
     standard_renderer standard_;
 };

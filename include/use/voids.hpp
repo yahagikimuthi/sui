@@ -17,7 +17,7 @@
 #include "use/structs.hpp"
 
 namespace use {
-class voids_system final {
+class boids_system final {
     static constexpr auto fish_count = 1000;
     static constexpr auto size       = sizeof(fish) * fish_count;
 
@@ -27,7 +27,7 @@ class voids_system final {
         hgn::shader_module&         compute,
         buffer_container&           buffers,
         const std::span<const fish> fishes = {}
-    ) noexcept -> std::expected<voids_system, akr::error> {
+    ) noexcept -> std::expected<boids_system, akr::error> {
         auto staging = ctx.allocator()
                            .get_buffer_creator()
                            .size(size)
@@ -111,13 +111,13 @@ class voids_system final {
         auto pipe = ctx.device().create_compute_pipeline(*layout, compute);
         if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
 
-        return voids_system{
+        return boids_system{
             std::move(*shader_layout), {*set1, *set2}, std::move(*layout), std::move(*pipe)
         };
     }
 
   private:
-    voids_system(
+    boids_system(
         hgn::descriptor_set_layout         shader_layout,
         std::array<hgn::descriptor_set, 2> sets,
         hgn::pipeline_layout               layout,
