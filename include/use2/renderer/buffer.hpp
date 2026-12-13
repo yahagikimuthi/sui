@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cassert>
+#include <cstddef>
 #include <expected>
 
 #include <akr/akr.hpp>
@@ -79,9 +80,9 @@ class buffer_container final {
 
     [[nodiscard]] auto uniform() noexcept -> hgn::buffer& { return uniform_; }
 
-    [[nodiscard]] auto storage1() noexcept -> hgn::buffer& { return storages_[0]; }
-
-    [[nodiscard]] auto storage2() noexcept -> hgn::buffer& { return storages_[1]; }
+    [[nodiscard]] auto storage(const std::size_t i) noexcept -> hgn::buffer& {
+        return storages_[i];
+    }
 
     void reset() noexcept {
         vertex_.reset();

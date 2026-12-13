@@ -115,16 +115,13 @@ class boids_system final {
         auto pipe = ctx.device().create_compute_pipeline(*layout, compute);
         if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
 
-        return boids_system{std::move(desc), std::move(*layout), std::move(*pipe)};
+        return boids_system{std::move(*layout), std::move(*pipe)};
     }
 
   private:
-    boids_system(
-        descriptor<2> desc, hgn::pipeline_layout layout, hgn::compute_pipeline pipe
-    ) noexcept
-        : desc_{std::move(desc)}, layout_{std::move(layout)}, pipe_{std::move(pipe)} {}
+    boids_system(hgn::pipeline_layout layout, hgn::compute_pipeline pipe) noexcept
+        : layout_{std::move(layout)}, pipe_{std::move(pipe)} {}
 
-    descriptor<2>                desc_;
     hgn::pipeline_layout         layout_;
     hgn::compute_pipeline        pipe_;
     [[maybe_unused]] std::size_t ping_pong_{};

@@ -12,49 +12,20 @@
 #include "use/shader/shader.hpp"
 #include "use2/renderer/buffer.hpp"
 #include "use2/renderer/descriptor.hpp"
+#include "use2/renderer/descriptors.hpp"
 #include "use2/vk.hpp"
 
 namespace use {
 class fish_renderer final {
   public:
     [[nodiscard]] static auto create(
-        vk_context& ctx, shader_container& shaders, buffer_container& buffers
+        vk_context& ctx, shader_container& shaders, descriptor_container& descriptors
     ) noexcept -> std::expected<fish_renderer, akr::error> {
-        auto storage_layout = ctx.device()
-                                  .get_descriptor_set_layout_creator()
-                                  .get_binding_pusher()
-                                  .binding(BINDING_FISH_COMPUTE_OUT)
-                                  .shader_stage(hgn::shader_stage_flag_bits::vertex)
-                                  .type(hgn::descriptor_type::storage_buffer)
-                                  .push()
-                                  .create();
-        if (not storage_layout)
-            return akr::throw_runtime("Failed to create descriptor set layout.");
-
-        auto desc = descriptor<2>{std::move(*storage_layout)};
-
-        auto set1 = ctx.descriptor_pool().get_descriptor_set(desc.layout());
-        auto set2 = ctx.descriptor_pool().get_descriptor_set(desc.layout());
-
-        set1->get_writer()
-            .get_pusher()
-            .binding(BINDING_FISH_COMPUTE_OUT)
-            .type(hgn::descriptor_type::storage_buffer)
-            .buffer(buffers.storage2())
-            .push()
-            .write();
-        desc.push(*set1);
-
-        set2->get_writer()
-            .get_pusher()
-            .binding(BINDING_FISH_COMPUTE_OUT)
-            .type(hgn::descriptor_type::storage_buffer)
-            .buffer(buffers.storage1())
-            .push()
-            .write();
-        desc.push(*set2);
-
-        auto layout = ctx.device().get_pipeline_layout_creator().add_layout(desc.layout()).create();
+        auto layout = ctx.device()
+                          .get_pipeline_layout_creator()
+                          .add_layout(descriptors.camera().layout())
+                          .add_layout(descriptors.fish().layout())
+                          .create();
         if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
         auto pipe = ctx.device()
@@ -83,16 +54,13 @@ class fish_renderer final {
                         .create();
         if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
 
-        return fish_renderer{std::move(desc), std::move(*layout), std::move(*pipe)};
+        return fish_renderer{std::move(*layout), std::move(*pipe)};
     }
 
   private:
-    fish_renderer(
-        descriptor<2> descriptor, hgn::pipeline_layout layout, hgn::graphics_pipeline pipe
-    ) noexcept
-        : descriptor_{std::move(descriptor)}, layout_{std::move(layout)}, pipe_{std::move(pipe)} {}
+    fish_renderer(hgn::pipeline_layout layout, hgn::graphics_pipeline pipe) noexcept
+        : layout_{std::move(layout)}, pipe_{std::move(pipe)} {}
 
-    descriptor<2>                  descriptor_;
     hgn::pipeline_layout           layout_;
     hgn::graphics_pipeline         pipe_;
     [[maybe_unused]] std::uint32_t ping_pong_{};
