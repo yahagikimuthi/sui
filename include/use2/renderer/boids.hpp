@@ -1,11 +1,10 @@
 #pragma once
 
-#include <array>
 #include <cstddef>
 #include <expected>
-#include <hgn/buffer.hpp>
 #include <span>
 
+#include <hgn/buffer.hpp>
 #include "akr/akr.hpp"
 #include "hgn/allocator.hpp"
 #include "hgn/compute.hpp"
@@ -13,6 +12,7 @@
 #include "hgn/enums.hpp"
 #include "hgn/rendering.hpp"
 #include "use2/renderer/buffer.hpp"
+#include "use2/renderer/descriptor.hpp"
 #include "use2/structs.hpp"
 #include "use2/vk.hpp"
 
@@ -68,6 +68,8 @@ class boids_system final {
                                  .create();
         if (not shader_layout) return akr::throw_runtime("Failed to create descriptor set layout.");
 
+        auto desc = descriptor<2>{std::move(*shader_layout)};
+
         auto set1 = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
         auto set2 = ctx.descriptor_pool().get_descriptor_set(*shader_layout);
         if (not set1 or not set2) return akr::throw_runtime("Failed to get descriptor set.");
@@ -84,6 +86,7 @@ class boids_system final {
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .write();
+        desc.push(*set1);
 
         set2->get_writer()
             .get_pusher()
@@ -97,10 +100,11 @@ class boids_system final {
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .write();
+        desc.push(*set2);
 
         auto layout = ctx.device()
                           .get_pipeline_layout_creator()
-                          .add_layout(*shader_layout)
+                          .add_layout(desc.layout())
                           .get_push_constant_adder()
                           .size(sizeof(push_constant_comp))
                           .stage_flags(hgn::shader_stage_flag_bits::compute)
@@ -111,27 +115,18 @@ class boids_system final {
         auto pipe = ctx.device().create_compute_pipeline(*layout, compute);
         if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
 
-        return boids_system{
-            std::move(*shader_layout), {*set1, *set2}, std::move(*layout), std::move(*pipe)
-        };
+        return boids_system{std::move(desc), std::move(*layout), std::move(*pipe)};
     }
 
   private:
     boids_system(
-        hgn::descriptor_set_layout         shader_layout,
-        std::array<hgn::descriptor_set, 2> sets,
-        hgn::pipeline_layout               layout,
-        hgn::compute_pipeline              pipe
+        descriptor<2> desc, hgn::pipeline_layout layout, hgn::compute_pipeline pipe
     ) noexcept
-        : shader_layout_{std::move(shader_layout)},
-          sets_{sets},
-          layout_{std::move(layout)},
-          pipe_{std::move(pipe)} {}
+        : desc_{std::move(desc)}, layout_{std::move(layout)}, pipe_{std::move(pipe)} {}
 
-    hgn::descriptor_set_layout         shader_layout_;
-    std::array<hgn::descriptor_set, 2> sets_;
-    hgn::pipeline_layout               layout_;
-    hgn::compute_pipeline              pipe_;
-    [[maybe_unused]] std::size_t       ping_pong_{};
+    descriptor<2>                desc_;
+    hgn::pipeline_layout         layout_;
+    hgn::compute_pipeline        pipe_;
+    [[maybe_unused]] std::size_t ping_pong_{};
 };
 }  // namespace use
