@@ -1,5 +1,9 @@
 #version 450
 
+#extension GL_GOOGLE_include_directive : require
+
+#include "macro.h"
+
 layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec4 a_color;
@@ -13,11 +17,11 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, set = 0, binding = 0) buffer readonly FishData {
+layout(std430, set = SET_FISH, binding = BINDING_FISH_COMPUTE_OUT) buffer readonly FishData {
     Fish fishes[];
 };
 
-layout(std140, set = 1, binding = 1) uniform UniformBufferObject {
+layout(std140, set = SET_CAMERA, binding = BINDING_CAMERA_UBO) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }

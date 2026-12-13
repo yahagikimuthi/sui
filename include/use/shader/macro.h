@@ -1,5 +1,5 @@
-#ifndef BINDING_H
-#define BINDING_H
+#ifndef MACRO_H
+#define MACRO_H
 
 // set
 #define SET_CAMERA 0
@@ -10,5 +10,6 @@
 
 // set1
 #define BINDING_FISH_COMPUTE_IN 0
+
 #define BINDING_FISH_COMPUTE_OUT 1
 #endif

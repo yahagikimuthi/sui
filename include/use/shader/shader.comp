@@ -1,5 +1,9 @@
 #version 450
 
+#extension GL_GOOGLE_include_directive : require
+
+#include "macro.h"
+
 layout(local_size_x = 256) in;
 
 struct Fish {
@@ -7,11 +11,11 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, binding = 0) buffer readonly inData {
+layout(std430, set = SET_FISH, binding = BINDING_FISH_COMPUTE_IN) buffer readonly inData {
     Fish inFishes[];
 };
 
-layout(std430, binding = 1) buffer writeonly outData {
+layout(std430, set = SET_FISH, binding = BINDING_FISH_COMPUTE_OUT) buffer writeonly outData {
     Fish outFishes[];
 };
 
