@@ -8,7 +8,7 @@ layout(location = 0) out vec3 v_posWS;
 layout(location = 1) out vec3 v_normalWS;
 layout(location = 2) out vec4 v_color;
 
-layout(std140, binding = 0) uniform UniformBufferObject {
+layout(std140, set = 1, binding = 0) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }

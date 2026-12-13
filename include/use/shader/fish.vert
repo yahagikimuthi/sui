@@ -13,11 +13,11 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, binding = 0) buffer readonly FishData {
+layout(std430, set = 0, binding = 0) buffer readonly FishData {
     Fish fishes[];
 };
 
-layout(std140, binding = 1) uniform UniformBufferObject {
+layout(std140, set = 1, binding = 1) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }
