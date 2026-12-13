@@ -9,7 +9,7 @@
 #include <hgn/buffer.hpp>
 #include <hgn/enums.hpp>
 
-#include "use/structs.hpp"
+#include "use2/structs.hpp"
 
 namespace use {
 class buffer_container final {

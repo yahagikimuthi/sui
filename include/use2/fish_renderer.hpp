@@ -9,9 +9,10 @@
 #include "hgn/enums.hpp"
 
 #include "sui/vertex.hpp"
-#include "use/buffer.hpp"
-#include "use/context.hpp"
 #include "use/shader/shader.hpp"
+#include "use2/buffer.hpp"
+#include "use2/context.hpp"
+#include "use2/descriptor_set.hpp"
 
 namespace use {
 class fish_renderer final {
@@ -100,20 +101,21 @@ class fish_renderer final {
 
   private:
     fish_renderer(
-        hgn::descriptor_set_layout         shader_layout,
-        std::array<hgn::descriptor_set, 2> sets,
+        hgn::descriptor_set_layout         storage_layouts,
+        std::array<hgn::descriptor_set, 2> storage_sets,
         hgn::pipeline_layout               layout,
         hgn::graphics_pipeline             pipe
     ) noexcept
-        : shader_layout_{std::move(shader_layout)},
-          sets_{sets},
+        : storage_sets_{std::move(storage_layouts)},
           layout_{std::move(layout)},
-          pipe_{std::move(pipe)} {}
+          pipe_{std::move(pipe)} {
+        storage_sets_.push(storage_sets[0]);
+        storage_sets_.push(storage_sets[1]);
+    }
 
-    hgn::descriptor_set_layout         shader_layout_;
-    std::array<hgn::descriptor_set, 2> sets_;
-    hgn::pipeline_layout               layout_;
-    hgn::graphics_pipeline             pipe_;
-    [[maybe_unused]] std::uint32_t     ping_pong_{};
+    descriptor_set<2>              storage_sets_;
+    hgn::pipeline_layout           layout_;
+    hgn::graphics_pipeline         pipe_;
+    [[maybe_unused]] std::uint32_t ping_pong_{};
 };
 }  // namespace use

@@ -12,9 +12,9 @@
 #include "hgn/descriptor.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/rendering.hpp"
-#include "use/buffer.hpp"
-#include "use/context.hpp"
-#include "use/structs.hpp"
+#include "use2/buffer.hpp"
+#include "use2/context.hpp"
+#include "use2/structs.hpp"
 
 namespace use {
 class boids_system final {

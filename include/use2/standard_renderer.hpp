@@ -8,10 +8,10 @@
 #include "hgn/enums.hpp"
 #include "hgn/rendering.hpp"
 #include "sui/vertex.hpp"
-#include "use/buffer.hpp"
-#include "use/context.hpp"
 #include "use/shader/shader.hpp"
-#include "use/structs.hpp"
+#include "use2/buffer.hpp"
+#include "use2/context.hpp"
+#include "use2/structs.hpp"
 
 namespace use {
 class standard_renderer final {
