@@ -4,13 +4,14 @@
 #include <utility>
 
 #include "akr/akr.hpp"
+#include "hgn/command.hpp"
+#include "hgn/enums.hpp"
 #include "use/shader/shader.hpp"
-#include "use2/renderer/boids.hpp"
 #include "use2/renderer/buffer.hpp"
 #include "use2/renderer/descriptor.hpp"
-#include "use2/renderer/descriptors.hpp"
 #include "use2/renderer/fish_renderer.hpp"
 #include "use2/renderer/standard_renderer.hpp"
+#include "use2/structs.hpp"
 #include "use2/vk.hpp"
 
 namespace use {
@@ -24,51 +25,71 @@ class renderer final {
         auto buffers = buffer_container::create(ctx.allocator());
         if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
 
-        auto descriptors = descriptor_container::create(ctx, *buffers);
-        if (not descriptors)
-            return descriptors.error().rethrow_runtime("Failed to create descriptors.");
+        auto global_desc_layout = ctx.device()
+                                      .get_descriptor_set_layout_creator()
+                                      .get_binding_pusher()
+                                      .binding(GLOBAL_BINDING)
+                                      .shader_stage(hgn::shader_stage_flag_bits::vertex)
+                                      .type(hgn::descriptor_type::uniform_buffer)
+                                      .push()
+                                      .create();
+        if (not global_desc_layout)
+            return akr::throw_runtime("Failed to create descriptor set layout.");
+        auto global_desc = descriptor<1>{std::move(*global_desc_layout)};
 
-        auto voids = boids_system::create(ctx, shaders->compute(), *buffers);
-        if (not voids) return voids.error().rethrow_runtime("Failed to create voids system.");
+        auto set = ctx.descriptor_pool().get_descriptor_set(global_desc.layout());
+        if (not set) return akr::throw_runtime("Failed to get global descriptor set.");
+        set->get_writer()
+            .get_pusher()
+            .binding(GLOBAL_BINDING)
+            .buffer(buffers->uniform())
+            .type(hgn::descriptor_type::uniform_buffer)
+            .push()
+            .write();
+        global_desc.push(*set);
 
-        auto fish = fish_renderer::create(ctx, *shaders, *descriptors);
+        auto fish = fish_renderer::create(ctx, *shaders, *buffers, global_desc.layout());
         if (not fish) return fish.error().rethrow_runtime("Failed to create fish renderer.");
 
-        auto standard = standard_renderer::create(ctx, *shaders, descriptors->camera().layout());
+        auto standard = standard_renderer::create(ctx, *shaders, global_desc.layout());
         if (not standard)
             return standard.error().rethrow_runtime("Failed to create standard renderer.");
 
         return renderer{
             std::move(*shaders),
             std::move(*buffers),
-            std::move(*descriptors),
-            std::move(*voids),
+            std::move(global_desc),
             std::move(*fish),
             std::move(*standard)
         };
     }
 
+    void render(hgn::command_buffer& cmd, const uniform_buffer_object& global_ubo) noexcept {
+        cmd.bind_vertex_buffer(buffers_.vertex());
+        cmd.bind_index_buffer(buffers_.index());
+
+        fish_.render_should_first(cmd, buffers_, global_desc_.get(), global_ubo);
+        standard_.render_should_second(cmd, buffers_);
+    }
+
   private:
     renderer(
-        shader_container     shaders,
-        buffer_container     buffers,
-        descriptor_container descriptors,
-        boids_system         voids,
-        fish_renderer        fish,
-        standard_renderer    standard
+        shader_container  shaders,
+        buffer_container  buffers,
+        descriptor<1>     global_desc,
+        fish_renderer     fish,
+        standard_renderer standard
     ) noexcept
         : shaders_{std::move(shaders)},
           buffers_{std::move(buffers)},
-          descriptors_{std::move(descriptors)},
-          voids_{std::move(voids)},
+          global_desc_{std::move(global_desc)},
           fish_{std::move(fish)},
           standard_{std::move(standard)} {}
 
-    shader_container     shaders_;
-    buffer_container     buffers_;
-    descriptor_container descriptors_;
-    boids_system         voids_;
-    fish_renderer        fish_;
-    standard_renderer    standard_;
+    shader_container  shaders_;
+    buffer_container  buffers_;
+    descriptor<1>     global_desc_;
+    fish_renderer     fish_;
+    standard_renderer standard_;
 };
 }  // namespace use
