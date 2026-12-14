@@ -60,7 +60,9 @@ class standard_renderer final {
         return standard_renderer{std::move(*layout), std::move(*pipe)};
     }
 
-    void render_should_second(hgn::command_buffer& cmd, buffer_container& buffers) noexcept {
+    [[nodiscard]] auto layout() noexcept -> hgn::pipeline_layout& { return layout_; }
+
+    void render(hgn::command_buffer& cmd, buffer_container& buffers) noexcept {
         cmd.bind_pipeline(pipe_);
 
         buffers.vertex().cpy(floor_.vertices.get());
