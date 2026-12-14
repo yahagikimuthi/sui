@@ -221,7 +221,8 @@ class vk_context final {
                 if (not view) akr::terminate("Failed to create color image view.");
                 views.emplace_back(std::move(*view));
             }
-            views_ = std::move(views);
+            images_ = std::move(*images);
+            views_  = std::move(views);
 
             auto depth_img = allocator_.get_image_creator()
                                  .extent(swapchain_.extent())
@@ -257,6 +258,7 @@ class vk_context final {
             if (window_resize(image_idx.error())) {
                 resize_ = true;
                 begin(width, height);
+                return;
             }
             akr::terminate("Failed to acquire next image.");
         }
@@ -287,13 +289,13 @@ class vk_context final {
     }
 
     void end() noexcept {
+        cmd_.end_rendering();
+
         cmd_.get_image_barrier_executor()
             .image(images_[image_idx_])
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
             .barrier();
-
-        cmd_.end_rendering();
 
         if (not cmd_.end()) akr::terminate("Failed to end command buffer.");
 
