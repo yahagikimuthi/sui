@@ -6,6 +6,7 @@
 #include <kgm/window.hpp>
 
 #include "use2/io/camera.hpp"
+#include "use2/io/clock.hpp"
 #include "use2/structs.hpp"
 
 namespace use {
@@ -13,8 +14,9 @@ class input final {
   public:
     input() noexcept = default;
 
-    void update(kgm::window& win, const float delta) noexcept {
-        const auto dt      = delta;
+    void update(kgm::window& win) noexcept {
+        clock_.tick();
+        const auto dt      = clock_.delta_time();
         const auto front   = camera_.front();
         const auto forward = glm::normalize(glm::vec3{front[0], 0.f, front[2]});
         const auto right = glm::normalize(glm::vec3{glm::cross(forward, glm::vec3{0.f, 1.f, 0.f})});
@@ -69,5 +71,6 @@ class input final {
   private:
     glm::vec2   last_cursor_{};
     sui::camera camera_;
+    clock       clock_;
 };
 }  // namespace use
