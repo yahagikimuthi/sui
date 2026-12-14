@@ -2,7 +2,7 @@
 
 #include <chrono>
 
-#include "use2/fps.hpp"
+#include "use2/io/fps.hpp"
 
 namespace use {
 class clock final {
