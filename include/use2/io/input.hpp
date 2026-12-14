@@ -5,8 +5,8 @@
 
 #include <kgm/window.hpp>
 
-#include "use/camera.hpp"
-#include "use/structs.hpp"
+#include "use2/io/camera.hpp"
+#include "use2/structs.hpp"
 
 namespace use {
 class input final {
