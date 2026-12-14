@@ -10,6 +10,7 @@
 #include <hgn/buffer.hpp>
 #include <hgn/enums.hpp>
 
+#include "sui/vertex.hpp"
 #include "use2/structs.hpp"
 
 namespace use {
@@ -18,7 +19,7 @@ class buffer_container final {
     [[nodiscard]] static auto create(hgn::allocator& allocator
     ) noexcept -> std::expected<buffer_container, akr::error> {
         auto vertex = allocator.get_buffer_creator()
-                          .size(10000)
+                          .size(sizeof(sui::vertex) * 1000)
                           .usage(hgn::buffer_usage_flag_bits::vertex)
                           .flags(
                               hgn::allocation_create_flag_bits::host_access_sequential_write |
