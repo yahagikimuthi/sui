@@ -66,7 +66,7 @@ class standard_renderer final {
         buffers.vertex().cpy(floor_.vertices.get());
         buffers.index().cpy(floor_.indices);
         cmd.push_constants(layout_, hgn::shader_stage_flag_bits::vertex, floor_.vertices.model());
-        cmd.draw_indexed(static_cast<std::uint32_t>(floor_.indices.size()), 1, 0, 0);
+        cmd.draw_indexed(static_cast<std::uint32_t>(floor_.indices.size()), 1, 0, 0, 0);
     }
 
   private:

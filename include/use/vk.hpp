@@ -132,11 +132,11 @@ class vk_context final {
         auto fence = dev->create_fence();
         if (not fence) return akr::throw_runtime("Failed to create fence.");
 
-        auto desc_pool = dev->create_descriptor_pool(
-            {hgn::descriptor_type::storage_buffer,
-             hgn::descriptor_type::uniform_buffer,
-             hgn::descriptor_type::storage_buffer}
-        );
+        auto desc_pool = dev->get_descriptor_pool_creator()
+                             .push_type(hgn::descriptor_type::uniform_buffer, 1)
+                             .push_type(hgn::descriptor_type::storage_buffer, 2)
+                             .max_sets(3)
+                             .create();
         if (not desc_pool) return akr::throw_runtime("Failed to create descriptor pool.");
 
         return vk_context{
