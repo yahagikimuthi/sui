@@ -29,9 +29,14 @@ class engine final {
 
     void run() noexcept {
         while (win_.is_open()) {
+            win_.poll_events();
             input_.update(win_);
             main_loop();
         }
+    }
+
+    void free() noexcept {
+        if (not vk_.device().wait_idle()) akr::terminate("Failed to wait device.");
     }
 
   private:
