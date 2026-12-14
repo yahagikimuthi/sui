@@ -7,7 +7,6 @@
 #include "kgm/kgm.hpp"
 #include "kgm/window.hpp"
 #include "use2/io/input.hpp"
-#include "use2/meshes.hpp"
 #include "use2/renderer/renderer.hpp"
 #include "use2/vk.hpp"
 
@@ -42,13 +41,14 @@ class engine2 final {
     void main_loop() noexcept {
         vk_.begin(win_.width(), win_.height());
 
+        renderer_.render(vk_.command(), input_.calc_ubo(win_));
+
         vk_.end();
     }
 
-    kgm::window    win_;
-    vk_context     vk_;
-    renderer       renderer_;
-    mesh_container meshes_;
-    input          input_;
+    kgm::window win_;
+    vk_context  vk_;
+    renderer    renderer_;
+    input       input_;
 };
 }  // namespace use
