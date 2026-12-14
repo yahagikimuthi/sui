@@ -178,6 +178,10 @@ class vk_context final {
 
     [[nodiscard]] auto descriptor_pool() noexcept -> hgn::descriptor_pool& { return desc_pool_; }
 
+    [[nodiscard]] auto empty_descriptor_set_layout() noexcept -> hgn::descriptor_set_layout& {
+        return empty_layout_;
+    }
+
     [[nodiscard]] auto image_format() const noexcept -> hgn::format {
         return swapchain_.image_format();
     }
