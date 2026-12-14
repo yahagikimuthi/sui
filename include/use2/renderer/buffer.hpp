@@ -24,7 +24,7 @@ class buffer_container final {
                               hgn::allocation_create_flag_bits::host_access_sequential_write |
                               hgn::allocation_create_flag_bits::mapped
                           )
-                          .memory_usage(hgn::memory_usage::automatic)
+                          .memory_usage(hgn::memory_usage::none)
                           .create();
         if (not vertex) return akr::throw_runtime("Failed to create vertex buffer.");
 
@@ -35,7 +35,7 @@ class buffer_container final {
                              hgn::allocation_create_flag_bits::host_access_sequential_write |
                              hgn::allocation_create_flag_bits::mapped
                          )
-                         .memory_usage(hgn::memory_usage::automatic)
+                         .memory_usage(hgn::memory_usage::none)
                          .create();
         if (not index) return akr::throw_runtime("Failed to create index buffer.");
 
@@ -46,7 +46,7 @@ class buffer_container final {
                                hgn::allocation_create_flag_bits::host_access_sequential_write |
                                hgn::allocation_create_flag_bits::mapped
                            )
-                           .memory_usage(hgn::memory_usage::automatic)
+                           .memory_usage(hgn::memory_usage::none)
                            .create();
         if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
 
@@ -54,14 +54,14 @@ class buffer_container final {
                             .size(10000)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
-                            .memory_usage(hgn::memory_usage::auto_prefer_device)
+                            .memory_usage(hgn::memory_usage::device)
                             .create();
 
         auto storage2 = allocator.get_buffer_creator()
                             .size(10000)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
-                            .memory_usage(hgn::memory_usage::auto_prefer_device)
+                            .memory_usage(hgn::memory_usage::device)
                             .create();
         if (not storage1 or not storage2)
             return akr::throw_runtime("Failed to create storage buffer.");
