@@ -4,7 +4,7 @@
 
 #include <glm/glm.hpp>
 
-namespace sui {
+namespace use {
 struct vec3 final {
     float x{};
     float y{};
@@ -75,4 +75,4 @@ struct vec3 final {
         return glm::vec3{x, y, z};
     }
 };
-}  // namespace sui
+}  // namespace use

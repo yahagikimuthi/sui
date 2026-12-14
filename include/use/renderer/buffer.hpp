@@ -10,24 +10,24 @@
 #include <hgn/buffer.hpp>
 #include <hgn/enums.hpp>
 
-#include "sui/vertex.hpp"
 #include "use/structs.hpp"
+#include "use/vertex.hpp"
 
 namespace use {
 class buffer_container final {
   public:
     [[nodiscard]] static auto create(hgn::allocator& allocator
     ) noexcept -> std::expected<buffer_container, akr::error> {
-        auto vertex = allocator.get_buffer_creator()
-                          .size(sizeof(sui::vertex) * 1000)
-                          .usage(hgn::buffer_usage_flag_bits::vertex)
-                          .flags(
-                              hgn::allocation_create_flag_bits::host_access_sequential_write |
-                              hgn::allocation_create_flag_bits::mapped
-                          )
-                          .memory_usage(hgn::memory_usage::none)
-                          .create();
-        if (not vertex) return akr::throw_runtime("Failed to create vertex buffer.");
+        auto vert = allocator.get_buffer_creator()
+                        .size(sizeof(struct vertex) * 1000)
+                        .usage(hgn::buffer_usage_flag_bits::vertex)
+                        .flags(
+                            hgn::allocation_create_flag_bits::host_access_sequential_write |
+                            hgn::allocation_create_flag_bits::mapped
+                        )
+                        .memory_usage(hgn::memory_usage::none)
+                        .create();
+        if (not vert) return akr::throw_runtime("Failed to create vertex buffer.");
 
         auto index = allocator.get_buffer_creator()
                          .size(10000)
@@ -68,7 +68,7 @@ class buffer_container final {
             return akr::throw_runtime("Failed to create storage buffer.");
 
         return buffer_container{
-            std::move(*vertex),
+            std::move(*vert),
             std::move(*index),
             std::move(*uniform),
             {std::move(*storage1), std::move(*storage2)}

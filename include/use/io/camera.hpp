@@ -5,7 +5,7 @@
 #include <glm/ext.hpp>
 #include <glm/glm.hpp>
 
-namespace sui {
+namespace use {
 class camera final {
   public:
     camera() noexcept = default;
@@ -38,4 +38,4 @@ class camera final {
     float     yaw_deg_{-90.f};
     float     pitch_deg_{};
 };
-}  // namespace sui
+}  // namespace use

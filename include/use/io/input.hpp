@@ -71,8 +71,8 @@ class input final {
     [[nodiscard]] auto delta() const noexcept -> float { return clock_.delta_time(); }
 
   private:
-    glm::vec2   last_cursor_{};
-    sui::camera camera_;
-    clock       clock_;
+    glm::vec2 last_cursor_{};
+    camera    camera_;
+    clock     clock_;
 };
 }  // namespace use

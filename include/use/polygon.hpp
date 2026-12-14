@@ -9,17 +9,17 @@
 #include <glm/ext.hpp>
 #include <glm/glm.hpp>
 
-#include "sui/vertex.hpp"
+#include "use/vertex.hpp"
 
 namespace use {
 class polygon final {
   public:
     polygon() noexcept = default;
 
-    polygon(const std::span<const sui::vertex> vertices) noexcept
+    polygon(const std::span<const vertex> vertices) noexcept
         : vertices_(vertices.begin(), vertices.end()) {}
 
-    polygon(const std::initializer_list<const sui::vertex> vertices) noexcept
+    polygon(const std::initializer_list<const vertex> vertices) noexcept
         : vertices_(vertices.begin(), vertices.end()) {}
 
     auto position(const glm::vec3& pos) noexcept -> polygon& {
@@ -45,7 +45,7 @@ class polygon final {
     void reserve(const std::size_t n) noexcept { vertices_.reserve(n); }
 
     template <typename... Args>
-        requires std::is_constructible_v<sui::vertex, Args...>
+        requires std::is_constructible_v<vertex, Args...>
     void emplace_back(Args&&... args) noexcept {
         vertices_.emplace_back(std::forward<Args>(args)...);
     }
@@ -54,7 +54,7 @@ class polygon final {
 
     [[nodiscard]] auto empty() const noexcept -> bool { return vertices_.empty(); }
 
-    [[nodiscard]] auto data() noexcept -> sui::vertex* { return vertices_.data(); }
+    [[nodiscard]] auto data() noexcept -> vertex* { return vertices_.data(); }
 
     [[nodiscard]] auto model() const noexcept -> glm::mat4 {
         auto model = glm::translate(glm::mat4{1.f}, position_);
@@ -71,13 +71,13 @@ class polygon final {
         return model;
     }
 
-    [[nodiscard]] auto get() const noexcept -> std::span<const sui::vertex> { return vertices_; }
+    [[nodiscard]] auto get() const noexcept -> std::span<const vertex> { return vertices_; }
 
   private:
-    std::vector<sui::vertex> vertices_;
-    glm::vec3                position_{};
-    glm::vec3                origin_{};
-    glm::vec3                rotate_{};
-    float                    scale_{1.f};
+    std::vector<vertex> vertices_;
+    glm::vec3           position_{};
+    glm::vec3           origin_{};
+    glm::vec3           rotate_{};
+    float               scale_{1.f};
 };
 }  // namespace use

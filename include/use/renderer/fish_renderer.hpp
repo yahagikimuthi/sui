@@ -10,13 +10,13 @@
 #include "hgn/compute.hpp"
 #include "hgn/enums.hpp"
 
-#include "sui/vertex.hpp"
 #include "use/mesh.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/renderer/descriptor.hpp"
 #include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
+#include "use/vertex.hpp"
 #include "use/vk.hpp"
 
 namespace use {
@@ -107,20 +107,20 @@ class fish_renderer final {
 
         auto graphics_pipe = vk.device()
                                  .get_graphics_pipeline_creator()
-                                 .struct_size(sizeof(sui::vertex))
+                                 .struct_size(sizeof(vertex))
                                  .get_attribute_pusher()
                                  .location(0)
-                                 .offset(offsetof(sui::vertex, position))
+                                 .offset(offsetof(vertex, position))
                                  .format(hgn::format::r32g32b32_sfloat)
                                  .push()
                                  .get_attribute_pusher()
                                  .location(1)
-                                 .offset(offsetof(sui::vertex, normal))
+                                 .offset(offsetof(vertex, normal))
                                  .format(hgn::format::r32g32b32_sfloat)
                                  .push()
                                  .get_attribute_pusher()
                                  .location(2)
-                                 .offset(offsetof(sui::vertex, color))
+                                 .offset(offsetof(vertex, color))
                                  .format(hgn::format::r8g8b8a8_unorm)
                                  .push()
                                  .color_format(vk.image_format())

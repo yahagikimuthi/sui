@@ -4,7 +4,7 @@
 
 #include <glm/glm.hpp>
 
-namespace sui {
+namespace use {
 struct rgba final {
     std::uint8_t r{};
     std::uint8_t g{};
@@ -38,4 +38,4 @@ inline constexpr auto fuchsia = rgba{.r = 255, .g = 0, .b = 255};
 inline constexpr auto purple  = rgba{.r = 128, .g = 0, .b = 128};
 
 static_assert(sizeof(rgba) == 4);
-}  // namespace sui
+}  // namespace use
