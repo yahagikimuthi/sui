@@ -178,66 +178,137 @@ class vk_context final {
 
     [[nodiscard]] auto depth_format() const noexcept -> hgn::format { return depth_view_.format(); }
 
-    [[nodiscard]] auto process_resize(
-        const std::uint32_t width, const std::uint32_t height
-    ) noexcept -> bool {
-        if (not dev_.wait_idle()) return akr::fail("Failed to wait device.");
+    void begin(const std::uint32_t width, const std::uint32_t height) noexcept {
+        if (not in_flight_.wait()) akr::terminate("Failed to wait fence.");
+        if (resize_) {
+            if (not dev_.wait_idle()) akr::terminate("Failed to wait device.");
 
-        auto swapchain =
-            dev_.get_swapchain_creator(surface_)
-                .extent(width, height)
-                .surface_format(hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear)
-                .present_mode(hgn::present_mode_khr::mailbox)
-                .queue_families(graphics_compute_family_, present_family_)
-                .old_swapchain(swapchain_)
-                .create();
-        if (not swapchain) return akr::fail("Failed to create swapchain.");
+            auto swapchain =
+                dev_.get_swapchain_creator(surface_)
+                    .extent(width, height)
+                    .surface_format(
+                        hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear
+                    )
+                    .present_mode(hgn::present_mode_khr::mailbox)
+                    .queue_families(graphics_compute_family_, present_family_)
+                    .old_swapchain(swapchain_)
+                    .create();
+            if (not swapchain) akr::terminate("Failed to create swapchain.");
 
-        swapchain_ = std::move(*swapchain);
+            swapchain_ = std::move(*swapchain);
 
-        auto images = swapchain_.get_images();
-        if (not images) return akr::fail("Failed to get images from swapchain.");
+            auto images = swapchain_.get_images();
+            if (not images) akr::terminate("Failed to get images from swapchain.");
 
-        auto views = std::vector<hgn::image_view>{};
-        views.reserve(images->size());
-        for (auto& image : *images) {
-            auto view = dev_.get_image_view_creator()
-                            .image(image)
-                            .aspect_mask(hgn::image_aspect_flag_bits::color)
-                            .format(swapchain_.image_format())
-                            .create();
-            if (not view) return akr::fail("Failed to create color image view.");
-            views.emplace_back(std::move(*view));
+            auto views = std::vector<hgn::image_view>{};
+            views.reserve(images->size());
+            for (auto& image : *images) {
+                auto view = dev_.get_image_view_creator()
+                                .image(image)
+                                .aspect_mask(hgn::image_aspect_flag_bits::color)
+                                .format(swapchain_.image_format())
+                                .create();
+                if (not view) akr::terminate("Failed to create color image view.");
+                views.emplace_back(std::move(*view));
+            }
+            views_ = std::move(views);
+
+            auto depth_img = allocator_.get_image_creator()
+                                 .extent(swapchain_.extent())
+                                 .format(depth_img_.format())
+                                 .usage(depth_img_.usage())
+                                 .create();
+            if (not depth_img) akr::terminate("Failed to create depth image.");
+            depth_img_ = std::move(*depth_img);
+
+            auto depth_view = dev_.get_image_view_creator()
+                                  .image(depth_img_)
+                                  .aspect_mask(depth_view_.aspect_mask())
+                                  .format(depth_view_.format())
+                                  .create();
+            if (not depth_view) akr::terminate("Failed to create depth view.");
+            depth_view_ = std::move(*depth_view);
+
+            auto sem1 = dev_.create_semaphore();
+            auto sem2 = dev_.create_semaphore();
+            if (not sem1 or not sem2) akr::terminate("Failed to create semaphore.");
+            image_available_ = std::move(*sem1);
+            render_finished_ = std::move(*sem2);
+
+            auto fen = dev_.create_fence();
+            if (not fen) akr::terminate("Failed to create fence.");
+            in_flight_ = std::move(*fen);
+
+            resize_ = false;
         }
-        views_ = std::move(views);
 
-        auto depth_img = allocator_.get_image_creator()
-                             .extent(swapchain_.extent())
-                             .format(depth_img_.format())
-                             .usage(depth_img_.usage())
-                             .create();
-        if (not depth_img) return akr::fail("Failed to create depth image.");
-        depth_img_ = std::move(*depth_img);
+        const auto image_idx = swapchain_.acquire_next_image(image_available_);
+        if (not image_idx) {
+            if (window_resize(image_idx.error())) {
+                resize_ = true;
+                begin(width, height);
+            }
+            akr::terminate("Failed to acquire next image.");
+        }
+        image_idx_ = *image_idx;
 
-        auto depth_view = dev_.get_image_view_creator()
-                              .image(depth_img_)
-                              .aspect_mask(depth_view_.aspect_mask())
-                              .format(depth_view_.format())
-                              .create();
-        if (not depth_view) return akr::fail("Failed to create depth view.");
-        depth_view_ = std::move(*depth_view);
+        if (not cmd_.begin()) akr::terminate("Failed to begin command buffer.");
 
-        auto sem1 = dev_.create_semaphore();
-        auto sem2 = dev_.create_semaphore();
-        if (not sem1 or not sem2) return akr::fail("Failed to create semaphore.");
-        image_available_ = std::move(*sem1);
-        render_finished_ = std::move(*sem2);
+        cmd_.get_image_barrier_executor()
+            .image(images_[image_idx_])
+            .aspect_mask(hgn::image_aspect_flag_bits::color)
+            .layout(hgn::image_layout::undefined, hgn::image_layout::color_attachment_optimal)
+            .barrier();
 
-        auto fen = dev_.create_fence();
-        if (not fen) return akr::fail("Failed to create fence.");
-        in_flight_ = std::move(*fen);
+        cmd_.get_image_barrier_executor()
+            .image(depth_img_)
+            .aspect_mask(hgn::image_aspect_flag_bits::depth)
+            .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
+            .barrier();
 
-        return true;
+        cmd_.get_begin_renderer()
+            .extent(swapchain_.extent())
+            .color_image_view(views_[image_idx_])
+            .clear_color(0.541f, 0.761f, 0.867f, 1.f)
+            .depth_image_view(depth_view_)
+            .begin();
+
+        cmd_.set_extent(swapchain_.extent());
+    }
+
+    void end() noexcept {
+        cmd_.get_image_barrier_executor()
+            .image(images_[image_idx_])
+            .aspect_mask(hgn::image_aspect_flag_bits::color)
+            .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
+            .barrier();
+
+        cmd_.end_rendering();
+
+        if (not cmd_.end()) akr::terminate("Failed to end command buffer.");
+
+        if (not in_flight_.reset()) akr::terminate("Failed to reset fence.");
+        if (not present_.get_submitter()
+                    .command_buffer(cmd_)
+                    .wait_semaphore(image_available_)
+                    .signal_semaphore(render_finished_)
+                    .wait_stage(hgn::pipeline_stage_flag_bits::color_attachment_output)
+                    .submit(in_flight_))
+            akr::terminate("Failed to submit.");
+
+        const auto result = present_.get_present_executor()
+                                .image_index(image_idx_)
+                                .semaphore(render_finished_)
+                                .swapchain(swapchain_)
+                                .present();
+
+        if (result) {
+            // Nothing
+        } else if (window_resize(result.error())) {
+            resize_ = true;
+        } else {
+            akr::terminate("Failed to present.");
+        }
     }
 
   private:
@@ -302,6 +373,11 @@ class vk_context final {
         return std::nullopt;
     }
 
+    [[nodiscard]] static auto window_resize(const hgn::result result) noexcept -> bool {
+        return result == hgn::result::error_out_of_date_khr or
+               result == hgn::result::suboptimal_khr;
+    }
+
     hgn::instance                    instance_;
     hgn::surface_khr                 surface_;
     hgn::device                      dev_;
@@ -311,6 +387,7 @@ class vk_context final {
     hgn::queue_family                present_family_;
     hgn::queue                       present_;
     hgn::swapchain_khr               swapchain_;
+    std::uint32_t                    image_idx_{};
     std::vector<hgn::borrowed_image> images_;
     std::vector<hgn::image_view>     views_;
     hgn::image                       depth_img_;
@@ -321,5 +398,6 @@ class vk_context final {
     hgn::semaphore                   render_finished_;
     hgn::fence                       in_flight_;
     hgn::descriptor_pool             desc_pool_;
+    bool                             resize_{false};
 };
 }  // namespace use
