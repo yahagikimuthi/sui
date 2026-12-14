@@ -70,13 +70,13 @@ class renderer final {
         [[maybe_unused]] const float delta
     ) noexcept {
         buffers_.reset();
-        //        fish_.compute(cmd, delta);
-
-        //        cmd.bind_vertex_buffer(buffers_.vertex());
+        cmd.bind_vertex_buffer(buffers_.vertex());
         cmd.bind_index_buffer(buffers_.index());
-
-        fish_.render_should_first(cmd, buffers_, global_desc_.get(), global_ubo);
-        standard_.render_should_second(cmd, buffers_);
+        cmd.bind_descriptor_set(
+            standard_.layout(), global_desc_.get(), hgn::pipeline_bind_point::graphics
+        );
+        buffers_.uniform().cpy(global_ubo);
+        standard_.render(cmd, buffers_);
     }
 
   private:
