@@ -100,7 +100,7 @@ class vk_context final {
             std::views::filter([&](hgn::format fmt) noexcept -> bool {
                 return physical.is_supporting_depth_format(fmt);
             });
-        if (not aligned_formats.empty())
+        if (aligned_formats.empty())
             return akr::throw_runtime("Failed to find aligned depth format.");
         const auto depth_fmt = aligned_formats.front();
         auto       depth_img = allocator->get_image_creator()
