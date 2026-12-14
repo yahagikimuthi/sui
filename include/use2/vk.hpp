@@ -164,6 +164,8 @@ class vk_context final {
 
     [[nodiscard]] auto allocator() noexcept -> hgn::allocator& { return allocator_; }
 
+    [[nodiscard]] auto compute_queue() noexcept -> hgn::queue& { return graphics_compute_; }
+
     [[nodiscard]] auto command() noexcept -> hgn::command_buffer& { return cmd_; }
 
     [[nodiscard]] auto descriptor_pool() noexcept -> hgn::descriptor_pool& { return desc_pool_; }
