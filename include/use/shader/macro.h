@@ -2,14 +2,14 @@
 #define MACRO_H
 
 // set
-#define SET_CAMERA 0
-#define SET_FISH 1
+#define GLOBAL_SET 0
+#define MATERIAL_SET 1
 
 // set0
-#define BINDING_CAMERA_UBO 0
+#define GLOBAL_BINDING 0
 
 // set1
-#define BINDING_FISH_COMPUTE_IN 0
+#define MATERIAL_BINDING_FISH_IN 0
 
-#define BINDING_FISH_COMPUTE_OUT 1
+#define MATERIAL_BINDING_FISH_OUT 1
 #endif

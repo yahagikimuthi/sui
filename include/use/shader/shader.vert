@@ -12,7 +12,7 @@ layout(location = 0) out vec3 v_posWS;
 layout(location = 1) out vec3 v_normalWS;
 layout(location = 2) out vec4 v_color;
 
-layout(std140, set = SET_CAMERA, binding = BINDING_CAMERA_UBO) uniform UniformBufferObject {
+layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }

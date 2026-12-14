@@ -11,11 +11,11 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, set = SET_FISH, binding = BINDING_FISH_COMPUTE_IN) buffer readonly inData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH__IN) buffer readonly inData {
     Fish inFishes[];
 };
 
-layout(std430, set = SET_FISH, binding = BINDING_FISH_COMPUTE_OUT) buffer writeonly outData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_OUT) buffer writeonly outData {
     Fish outFishes[];
 };
 

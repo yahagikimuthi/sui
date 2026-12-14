@@ -17,15 +17,15 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, set = SET_FISH, binding = BINDING_FISH_COMPUTE_OUT) buffer readonly FishData {
-    Fish fishes[];
-};
-
-layout(std140, set = SET_CAMERA, binding = BINDING_CAMERA_UBO) uniform UniformBufferObject {
+layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }
 ubo;
+
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_IN) buffer readonly FishData {
+    Fish fishes[];
+};
 
 mat4 translate(mat4 m, vec3 v) {
     mat4 result = m;
