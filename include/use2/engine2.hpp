@@ -45,9 +45,10 @@ class engine2 final {
         vk_.end();
     }
 
-    kgm::window win_;
-    vk_context  vk_;
-    renderer    renderer_;
-    input       input_;
+    kgm::window    win_;
+    vk_context     vk_;
+    renderer       renderer_;
+    mesh_container meshes_;
+    input          input_;
 };
 }  // namespace use
