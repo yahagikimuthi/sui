@@ -11,7 +11,7 @@
 #include <hgn/enums.hpp>
 
 #include "sui/vertex.hpp"
-#include "use2/structs.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 class buffer_container final {

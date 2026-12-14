@@ -5,9 +5,9 @@
 
 #include <kgm/window.hpp>
 
-#include "use2/io/camera.hpp"
-#include "use2/io/clock.hpp"
-#include "use2/structs.hpp"
+#include "use/io/camera.hpp"
+#include "use/io/clock.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 class input final {

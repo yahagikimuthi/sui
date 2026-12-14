@@ -11,13 +11,13 @@
 #include "hgn/enums.hpp"
 
 #include "sui/vertex.hpp"
+#include "use/mesh.hpp"
+#include "use/renderer/buffer.hpp"
+#include "use/renderer/descriptor.hpp"
 #include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
-#include "use2/mesh.hpp"
-#include "use2/renderer/buffer.hpp"
-#include "use2/renderer/descriptor.hpp"
-#include "use2/structs.hpp"
-#include "use2/vk.hpp"
+#include "use/structs.hpp"
+#include "use/vk.hpp"
 
 namespace use {
 class fish_renderer final {

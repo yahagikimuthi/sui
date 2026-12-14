@@ -6,9 +6,9 @@
 #include "akr/akr.hpp"
 #include "kgm/kgm.hpp"
 #include "kgm/window.hpp"
-#include "use2/io/input.hpp"
-#include "use2/renderer/renderer.hpp"
-#include "use2/vk.hpp"
+#include "use/io/input.hpp"
+#include "use/renderer/renderer.hpp"
+#include "use/vk.hpp"
 
 namespace use {
 class engine2 final {

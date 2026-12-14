@@ -6,13 +6,13 @@
 #include "akr/akr.hpp"
 #include "hgn/command.hpp"
 #include "hgn/enums.hpp"
+#include "use/renderer/buffer.hpp"
+#include "use/renderer/descriptor.hpp"
+#include "use/renderer/fish_renderer.hpp"
+#include "use/renderer/standard_renderer.hpp"
 #include "use/shader/shader.hpp"
-#include "use2/renderer/buffer.hpp"
-#include "use2/renderer/descriptor.hpp"
-#include "use2/renderer/fish_renderer.hpp"
-#include "use2/renderer/standard_renderer.hpp"
-#include "use2/structs.hpp"
-#include "use2/vk.hpp"
+#include "use/structs.hpp"
+#include "use/vk.hpp"
 
 namespace use {
 class renderer final {

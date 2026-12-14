@@ -5,10 +5,10 @@
 
 #include "akr/akr.hpp"
 #include "hgn/enums.hpp"
+#include "use/renderer/buffer.hpp"
+#include "use/renderer/descriptor.hpp"
 #include "use/shader/macro.h"
-#include "use2/renderer/buffer.hpp"
-#include "use2/renderer/descriptor.hpp"
-#include "use2/vk.hpp"
+#include "use/vk.hpp"
 
 namespace use {
 class descriptor_container final {
