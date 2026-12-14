@@ -142,7 +142,9 @@ class vk_context final {
             std::move(*surface),
             std::move(*dev),
             std::move(*allocator),
+            families.graphics_compute,
             graphics_compute,
+            families.present,
             present,
             std::move(*swapchain),
             std::move(*images),
@@ -176,13 +178,77 @@ class vk_context final {
 
     [[nodiscard]] auto depth_format() const noexcept -> hgn::format { return depth_view_.format(); }
 
+    [[nodiscard]] auto process_resize(
+        const std::uint32_t width, const std::uint32_t height
+    ) noexcept -> bool {
+        if (not dev_.wait_idle()) return akr::fail("Failed to wait device.");
+
+        auto swapchain =
+            dev_.get_swapchain_creator(surface_)
+                .extent(width, height)
+                .surface_format(hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear)
+                .present_mode(hgn::present_mode_khr::mailbox)
+                .queue_families(graphics_compute_family_, present_family_)
+                .old_swapchain(swapchain_)
+                .create();
+        if (not swapchain) return akr::fail("Failed to create swapchain.");
+
+        swapchain_ = std::move(*swapchain);
+
+        auto images = swapchain_.get_images();
+        if (not images) return akr::fail("Failed to get images from swapchain.");
+
+        auto views = std::vector<hgn::image_view>{};
+        views.reserve(images->size());
+        for (auto& image : *images) {
+            auto view = dev_.get_image_view_creator()
+                            .image(image)
+                            .aspect_mask(hgn::image_aspect_flag_bits::color)
+                            .format(swapchain_.image_format())
+                            .create();
+            if (not view) return akr::fail("Failed to create color image view.");
+            views.emplace_back(std::move(*view));
+        }
+        views_ = std::move(views);
+
+        auto depth_img = allocator_.get_image_creator()
+                             .extent(swapchain_.extent())
+                             .format(depth_img_.format())
+                             .usage(depth_img_.usage())
+                             .create();
+        if (not depth_img) return akr::fail("Failed to create depth image.");
+        depth_img_ = std::move(*depth_img);
+
+        auto depth_view = dev_.get_image_view_creator()
+                              .image(depth_img_)
+                              .aspect_mask(depth_view_.aspect_mask())
+                              .format(depth_view_.format())
+                              .create();
+        if (not depth_view) return akr::fail("Failed to create depth view.");
+        depth_view_ = std::move(*depth_view);
+
+        auto sem1 = dev_.create_semaphore();
+        auto sem2 = dev_.create_semaphore();
+        if (not sem1 or not sem2) return akr::fail("Failed to create semaphore.");
+        image_available_ = std::move(*sem1);
+        render_finished_ = std::move(*sem2);
+
+        auto fen = dev_.create_fence();
+        if (not fen) return akr::fail("Failed to create fence.");
+        in_flight_ = std::move(*fen);
+
+        return true;
+    }
+
   private:
     vk_context(
         hgn::instance                    instance,
         hgn::surface_khr                 surface,
         hgn::device                      dev,
         hgn::allocator                   allocator,
+        hgn::queue_family                graphics_compute_family,
         hgn::queue                       graphics_compute,
+        hgn::queue_family                present_family,
         hgn::queue                       present,
         hgn::swapchain_khr               swapchain,
         std::vector<hgn::borrowed_image> images,
@@ -200,7 +266,9 @@ class vk_context final {
           surface_{std::move(surface)},
           dev_{std::move(dev)},
           allocator_{std::move(allocator)},
+          graphics_compute_family_{graphics_compute_family},
           graphics_compute_{graphics_compute},
+          present_family_{present_family},
           present_{present},
           swapchain_{std::move(swapchain)},
           images_{std::move(images)},
@@ -238,7 +306,9 @@ class vk_context final {
     hgn::surface_khr                 surface_;
     hgn::device                      dev_;
     hgn::allocator                   allocator_;
+    hgn::queue_family                graphics_compute_family_;
     hgn::queue                       graphics_compute_;
+    hgn::queue_family                present_family_;
     hgn::queue                       present_;
     hgn::swapchain_khr               swapchain_;
     std::vector<hgn::borrowed_image> images_;
