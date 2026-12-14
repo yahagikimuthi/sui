@@ -8,6 +8,7 @@
 #include "akr/akr.hpp"
 #include "hgn/allocator.hpp"
 #include "hgn/command.hpp"
+#include "hgn/descriptor.hpp"
 #include "hgn/descriptor_pool.hpp"
 #include "hgn/device.hpp"
 #include "hgn/enums.hpp"
@@ -134,10 +135,14 @@ class vk_context final {
 
         auto desc_pool = dev->get_descriptor_pool_creator()
                              .push_type(hgn::descriptor_type::uniform_buffer, 1)
-                             .push_type(hgn::descriptor_type::storage_buffer, 2)
-                             .max_sets(3)
+                             .push_type(hgn::descriptor_type::storage_buffer, 4)
+                             .max_sets(4)
                              .create();
         if (not desc_pool) return akr::throw_runtime("Failed to create descriptor pool.");
+
+        auto empty_layout = dev->get_descriptor_set_layout_creator().create();
+        if (not empty_layout)
+            return akr::throw_runtime("Failed to create emtpy descriptor set layout.");
 
         return vk_context{
             std::move(*instance),
@@ -158,7 +163,8 @@ class vk_context final {
             std::move(*image_available),
             std::move(*render_finished),
             std::move(*fence),
-            std::move(*desc_pool)
+            std::move(*desc_pool),
+            std::move(*empty_layout)
         };
     }
 
@@ -331,7 +337,8 @@ class vk_context final {
         hgn::semaphore                   image_available,
         hgn::semaphore                   render_finished,
         hgn::fence                       in_flight,
-        hgn::descriptor_pool             desc_pool
+        hgn::descriptor_pool             desc_pool,
+        hgn::descriptor_set_layout       empty_layout
     ) noexcept
         : instance_{std::move(instance)},
           surface_{std::move(surface)},
@@ -351,7 +358,8 @@ class vk_context final {
           image_available_{std::move(image_available)},
           render_finished_{std::move(render_finished)},
           in_flight_{std::move(in_flight)},
-          desc_pool_{std::move(desc_pool)} {}
+          desc_pool_{std::move(desc_pool)},
+          empty_layout_{std::move(empty_layout)} {}
 
     [[nodiscard]] static auto find_queue_families(
         hgn::physical_device& physical, hgn::surface_khr& surface
@@ -398,6 +406,7 @@ class vk_context final {
     hgn::semaphore                   render_finished_;
     hgn::fence                       in_flight_;
     hgn::descriptor_pool             desc_pool_;
+    hgn::descriptor_set_layout       empty_layout_;
     bool                             resize_{false};
 };
 }  // namespace use
