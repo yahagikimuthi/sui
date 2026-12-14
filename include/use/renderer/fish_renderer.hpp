@@ -23,13 +23,13 @@ namespace use {
 class fish_renderer final {
   public:
     [[nodiscard]] static auto create(
-        vk_context&                 ctx,
+        vk_context&                 vk,
         shader_container&           shaders,
         buffer_container&           buffers,
         hgn::descriptor_set_layout& global_desc_layout
     ) noexcept -> std::expected<fish_renderer, akr::error> {
         auto fish_desc_layout =
-            ctx.device()
+            vk.device()
                 .get_descriptor_set_layout_creator()
                 .get_binding_pusher()
                 .binding(MATERIAL_BINDING_FISH_IN)
@@ -51,8 +51,8 @@ class fish_renderer final {
 
         auto desc = descriptor<2>{std::move(*fish_desc_layout)};
 
-        auto set1 = ctx.descriptor_pool().get_descriptor_set(desc.layout());
-        auto set2 = ctx.descriptor_pool().get_descriptor_set(desc.layout());
+        auto set1 = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
         if (not set1 or not set2) return akr::throw_runtime("Failed to get descriptor set.");
 
         set1->get_writer()
@@ -84,21 +84,24 @@ class fish_renderer final {
         desc.push(*set1);
         desc.push(*set2);
 
-        auto comp_layout =
-            ctx.device().get_pipeline_layout_creator().add_layout(desc.layout()).create();
+        auto comp_layout = vk.device()
+                               .get_pipeline_layout_creator()
+                               .add_layout(vk.empty_descriptor_set_layout())
+                               .add_layout(desc.layout())
+                               .create();
         if (not comp_layout) return akr::throw_runtime("Failed to create compute pipeline layout.");
 
-        auto comp_pipe = ctx.device().create_compute_pipeline(*comp_layout, shaders.compute());
+        auto comp_pipe = vk.device().create_compute_pipeline(*comp_layout, shaders.compute());
         if (not comp_pipe) return akr::throw_runtime("Failed to create compute pipeline.");
 
-        auto graphics_layout = ctx.device()
+        auto graphics_layout = vk.device()
                                    .get_pipeline_layout_creator()
                                    .add_layout(global_desc_layout)
                                    .add_layout(desc.layout())
                                    .create();
         if (not graphics_layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
-        auto graphics_pipe = ctx.device()
+        auto graphics_pipe = vk.device()
                                  .get_graphics_pipeline_creator()
                                  .struct_size(sizeof(sui::vertex))
                                  .get_attribute_pusher()
@@ -116,8 +119,8 @@ class fish_renderer final {
                                  .offset(offsetof(sui::vertex, color))
                                  .format(hgn::format::r8g8b8a8_unorm)
                                  .push()
-                                 .color_format(ctx.image_format())
-                                 .depth_format(ctx.depth_format())
+                                 .color_format(vk.image_format())
+                                 .depth_format(vk.depth_format())
                                  .layout(*graphics_layout)
                                  .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
                                  .shader(shaders.frag(), hgn::shader_stage_flag_bits::fragment)
