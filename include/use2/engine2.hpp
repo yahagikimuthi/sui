@@ -7,6 +7,7 @@
 #include "kgm/kgm.hpp"
 #include "kgm/window.hpp"
 #include "use2/io/input.hpp"
+#include "use2/meshes.hpp"
 #include "use2/renderer/renderer.hpp"
 #include "use2/vk.hpp"
 
@@ -27,13 +28,26 @@ class engine2 final {
         return engine2{std::move(*win), std::move(*vk), std::move(*render)};
     }
 
+    void run() noexcept {
+        while (win_.is_open()) {
+            input_.update(win_);
+            main_loop();
+        }
+    }
+
   private:
     engine2(kgm::window win, vk_context vk, renderer render) noexcept
         : win_{std::move(win)}, vk_{std::move(vk)}, renderer_{std::move(render)} {}
 
+    void main_loop() noexcept {
+        vk_.begin(win_.width(), win_.height());
+
+        vk_.end();
+    }
+
     kgm::window win_;
     vk_context  vk_;
-    input       input_;
     renderer    renderer_;
+    input       input_;
 };
 }  // namespace use
