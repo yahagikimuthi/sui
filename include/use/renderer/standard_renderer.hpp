@@ -78,6 +78,6 @@ class standard_renderer final {
 
     hgn::pipeline_layout   layout_;
     hgn::graphics_pipeline pipe_;
-    mesh                   floor_;
+    mesh                   floor_{create_floor()};
 };
 }  // namespace use
