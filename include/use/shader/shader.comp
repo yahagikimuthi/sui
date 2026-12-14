@@ -11,7 +11,7 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH__IN) buffer readonly inData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_IN) buffer readonly inData {
     Fish inFishes[];
 };
 
