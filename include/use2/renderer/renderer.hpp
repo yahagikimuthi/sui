@@ -64,11 +64,13 @@ class renderer final {
         };
     }
 
-    void render(hgn::command_buffer& cmd, const uniform_buffer_object& global_ubo) noexcept {
+    void render(
+        hgn::command_buffer& cmd, const uniform_buffer_object& global_ubo, const float delta
+    ) noexcept {
         cmd.bind_vertex_buffer(buffers_.vertex());
         cmd.bind_index_buffer(buffers_.index());
 
-        fish_.render_should_first(cmd, buffers_, global_desc_.get(), global_ubo);
+        fish_.render_should_first(cmd, buffers_, global_desc_.get(), global_ubo, delta);
         standard_.render_should_second(cmd, buffers_);
     }
 
