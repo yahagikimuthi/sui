@@ -88,6 +88,10 @@ class fish_renderer final {
                                .get_pipeline_layout_creator()
                                .add_layout(vk.empty_descriptor_set_layout())
                                .add_layout(desc.layout())
+                               .get_push_constant_adder()
+                               .size(sizeof(push_constant_comp))
+                               .stage_flags(hgn::shader_stage_flag_bits::compute)
+                               .push()
                                .create();
         if (not comp_layout) return akr::throw_runtime("Failed to create compute pipeline layout.");
 
