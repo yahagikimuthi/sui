@@ -137,13 +137,19 @@ class fish_renderer final {
         hgn::command_buffer&         cmd,
         buffer_container&            buffers,
         hgn::descriptor_set&         global_desc,
-        const uniform_buffer_object& global_ubo
+        const uniform_buffer_object& global_ubo,
+        const float                  delta
     ) noexcept {
         cmd.bind_descriptor_set(
             comp_layout_, fish_desc_.get(ping_pong_), hgn::pipeline_bind_point::compute
         );
 
         cmd.bind_pipeline(comp_pipe_);
+        cmd.push_constants(
+            comp_layout_,
+            hgn::shader_stage_flag_bits::compute,
+            push_constant_comp{.size = 1000, .delta_time = delta}
+        );
         cmd.dispatch((1000 + 255) / 256, 1, 1);
 
         cmd.bind_descriptor_set(graphics_layout_, global_desc, hgn::pipeline_bind_point::graphics);
