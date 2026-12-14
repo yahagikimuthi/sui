@@ -166,10 +166,6 @@ class vk_context final {
 
     [[nodiscard]] auto command() noexcept -> hgn::command_buffer& { return cmd_; }
 
-    [[nodiscard]] auto graphics_queue() noexcept -> hgn::queue& { return graphics_compute_; }
-
-    [[nodiscard]] auto compute_queue() noexcept -> hgn::queue& { return graphics_compute_; }
-
     [[nodiscard]] auto descriptor_pool() noexcept -> hgn::descriptor_pool& { return desc_pool_; }
 
     [[nodiscard]] auto image_format() const noexcept -> hgn::format {
