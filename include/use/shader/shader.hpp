@@ -3,6 +3,7 @@
 #include <expected>
 #include <filesystem>
 #include <fstream>
+#include <ios>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -67,7 +68,7 @@ class shader_container final {
 
     [[nodiscard]] static auto fread(const std::filesystem::path& path
     ) noexcept -> std::optional<std::vector<char>> {
-        auto file = std::ifstream{path};
+        auto file = std::ifstream{path, std::ios::ate | std::ios::binary};
 
         if (not file.is_open()) return std::nullopt;
 
