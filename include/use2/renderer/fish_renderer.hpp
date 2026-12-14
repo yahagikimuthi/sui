@@ -160,6 +160,8 @@ class fish_renderer final {
         buffers.vertex().cpy(fish_.vertices.get());
         buffers.index().cpy(fish_.indices);
         cmd.draw_indexed(static_cast<std::uint32_t>(fish_.indices.size()), 1000, 0, 0);
+
+        ping_pong_ = (ping_pong_ + 1) % 2;
     }
 
   private:
