@@ -12,7 +12,6 @@
 #include <hgn/raw/raw.hpp>
 #include <hgn/surface.hpp>
 
-#include "kgm/detail/detail.hpp"
 #include "kgm/detail/input.hpp"
 #include "kgm/enums.hpp"
 #include "kgm/raw/raw.hpp"
@@ -25,7 +24,7 @@ class window final {
     explicit window(
         raw::window& win, const std::uint32_t width, const std::uint32_t height
     ) noexcept
-        : raw_{&win, glfwDestroyWindow}, width_{width}, height_{height} {
+        : raw_{&win}, extent_{width, height} {
         glfwSetWindowUserPointer(&get(), this);
 
         glfwSetKeyCallback(
@@ -41,9 +40,9 @@ class window final {
         );
 
         glfwSetWindowSizeCallback(&get(), [](raw::window* ptr, int w, int h) noexcept -> void {
-            auto& self   = *static_cast<window*>(glfwGetWindowUserPointer(ptr));
-            self.width_  = static_cast<std::uint32_t>(w);
-            self.height_ = static_cast<std::uint32_t>(h);
+            auto& self      = *static_cast<window*>(glfwGetWindowUserPointer(ptr));
+            self.extent_[0] = static_cast<std::uint32_t>(w);
+            self.extent_[1] = static_cast<std::uint32_t>(h);
         });
 
         glfwSetCursorPosCallback(&get(), [](raw::window* ptr, double x, double y) noexcept -> void {
@@ -65,22 +64,18 @@ class window final {
     auto operator=(const window&) noexcept -> window& = delete;
 
     window(window&& other) noexcept
-        : terminate_{std::move(other.terminate_)},
-          raw_{std::move(other.raw_)},
-          input_{other.input_},
-          width_{other.width_},
-          height_{other.height_} {
+        : raw_{std::move(other.raw_)}, input_{other.input_}, extent_{other.extent_} {
         glfwSetWindowUserPointer(&get(), this);
     }
 
-    auto operator=(window&& other) noexcept -> window& {
+    auto operator=(window&&) && noexcept -> window& = delete;
+
+    auto operator=(window&& other) & noexcept -> window& {
         if (this == &other) return *this;
 
-        terminate_ = std::move(other.terminate_);
-        raw_       = std::move(other.raw_);
-        input_     = other.input_;
-        width_     = other.width_;
-        height_    = other.height_;
+        raw_    = std::move(other.raw_);
+        input_  = other.input_;
+        extent_ = other.extent_;
 
         glfwSetWindowUserPointer(&get(), this);
         return *this;
@@ -112,9 +107,9 @@ class window final {
 
     [[nodiscard]] auto is_open() noexcept -> bool { return glfwWindowShouldClose(&get()) == 0; }
 
-    [[nodiscard]] auto width() const noexcept -> std::uint32_t { return width_; }
+    [[nodiscard]] auto width() const noexcept -> std::uint32_t { return extent_[0]; }
 
-    [[nodiscard]] auto height() const noexcept -> std::uint32_t { return height_; }
+    [[nodiscard]] auto height() const noexcept -> std::uint32_t { return extent_[1]; }
 
     [[nodiscard]] auto cursor() const noexcept -> glm::vec2 { return input_.cursor_; }
 
@@ -129,10 +124,12 @@ class window final {
     [[nodiscard]] auto get() noexcept -> raw::window& { return *raw_; }
 
   private:
-    detail::terminate_handler                            terminate_;
-    std::unique_ptr<raw::window, void (*)(raw::window*)> raw_;
-    detail::input                                        input_;
-    std::uint32_t                                        width_;
-    std::uint32_t                                        height_;
+    std::unique_ptr<raw::window, decltype([](raw::window* ptr) noexcept -> void {
+                        glfwDestroyWindow(ptr);
+                        glfwTerminate();
+                    })>
+                               raw_;
+    detail::input              input_;
+    glm::vec<2, std::uint32_t> extent_;
 };
 }  // namespace kgm
