@@ -66,10 +66,10 @@ class standard_renderer final {
     void render(hgn::command_buffer& cmd, buffer_container& buffers) noexcept {
         cmd.bind_pipeline(pipe_);
 
-        buffers.vertex().cpy(floor_.vertices.get());
-        buffers.index().cpy(floor_.indices);
-        cmd.push_constants(layout_, hgn::shader_stage_flag_bits::vertex, floor_.vertices.model());
-        cmd.draw_indexed(static_cast<std::uint32_t>(floor_.indices.size()), 1, 0, 0, 0);
+        buffers.vertex().cpy(floor_.as_vector());
+        buffers.index().cpy(floor_.indices());
+        cmd.push_constants(layout_, hgn::shader_stage_flag_bits::vertex, floor_.model());
+        cmd.draw_indexed(static_cast<std::uint32_t>(floor_.indices().size()), 1, 0, 0, 0);
     }
 
   private:
@@ -78,6 +78,6 @@ class standard_renderer final {
 
     hgn::pipeline_layout   layout_;
     hgn::graphics_pipeline pipe_;
-    mesh                   floor_{create_floor()};
+    vertex_vector          floor_{create_floor()};
 };
 }  // namespace use

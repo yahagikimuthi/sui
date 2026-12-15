@@ -161,9 +161,9 @@ class fish_renderer final {
 
         cmd.bind_pipeline(graphics_pipe_);
 
-        buffers.vertex().cpy(fish_.vertices.get());
-        buffers.index().cpy(fish_.indices);
-        cmd.draw_indexed(static_cast<std::uint32_t>(fish_.indices.size()), 1000, 0, 0, 0);
+        buffers.vertex().cpy(fish_.as_vector());
+        buffers.index().cpy(fish_.indices());
+        cmd.draw_indexed(static_cast<std::uint32_t>(fish_.indices().size()), 1000, 0, 0, 0);
 
         ping_pong_ = (ping_pong_ + 1) % 2;
     }
@@ -187,7 +187,7 @@ class fish_renderer final {
     hgn::compute_pipeline  comp_pipe_;
     hgn::pipeline_layout   graphics_layout_;
     hgn::graphics_pipeline graphics_pipe_;
-    mesh                   fish_;
+    vertex_vector          fish_;
     std::uint32_t          ping_pong_{};
 };
 }  // namespace use

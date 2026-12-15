@@ -1,17 +1,19 @@
 #pragma once
 
-#include <array>
 #include <cassert>
-#include <cstddef>
+#include <concepts>
 #include <cstdint>
+#include <initializer_list>
 #include <ranges>
 #include <span>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
+#include <glm/ext.hpp>
+#include <glm/glm.hpp>
+
 #include "use/color.hpp"
-#include "use/polygon.hpp"
 #include "use/vertex.hpp"
 
 namespace use {
@@ -45,11 +47,10 @@ class indices_container final {
     std::unordered_map<std::uint32_t, std::vector<std::uint32_t>> quad_;
 };
 
-template <typename Container>
-    requires std::ranges::contiguous_range<Container> and std::ranges::sized_range<Container>
-class vertex_container final : public Container {
+class vertex_vector final : public std::vector<vertex> {
   public:
-    vertex_container() noexcept = default;
+    using std::vector<vertex>::vector;
+    vertex_vector() noexcept = default;
 
     void position(const glm::vec3& v) noexcept { position_ = v; }
 
@@ -78,6 +79,10 @@ class vertex_container final : public Container {
         return indices_.get_quads(static_cast<std::uint32_t>(std::ranges::size(*this)));
     }
 
+    [[nodiscard]] auto as_vector() noexcept -> std::vector<vertex>& { return *this; }
+
+    [[nodiscard]] auto as_vector() const noexcept -> const std::vector<vertex>& { return *this; }
+
   private:
     glm::vec3          position_{};
     glm::vec3          origin_{};
@@ -86,32 +91,22 @@ class vertex_container final : public Container {
     static inline auto indices_ = indices_container{};
 };
 
-using vertex_vector = vertex_container<std::vector<vertex>>;
-
-template <std::size_t N>
-using vertex_array = vertex_container<std::array<vertex, N>>;
-
-struct mesh final {
-    polygon                    vertices;
-    std::vector<std::uint32_t> indices;
-};
-
-[[nodiscard]] inline auto create_floor() noexcept -> mesh {
-    auto p = polygon{
-        {vertex{.position = {-1, 0, -1}, .normal = {0, 1, 0}, .color = white},
-         vertex{.position = {-1, 0, 1}, .normal = {0, 1, 0}, .color = red},
-         vertex{.position = {1, 0, 1}, .normal = {0, 1, 0}, .color = green},
-         vertex{.position = {1, 0, -1}, .normal = {0, 1, 0}, .color = blue}}
-
+[[nodiscard]] inline auto create_floor() noexcept -> vertex_vector {
+    auto p = vertex_vector{
+        vertex{.position = {-1, 0, -1}, .normal = {0, 1, 0}, .color = white},
+        vertex{.position = {-1, 0, 1}, .normal = {0, 1, 0}, .color = red},
+        vertex{.position = {1, 0, 1}, .normal = {0, 1, 0}, .color = green},
+        vertex{.position = {1, 0, -1}, .normal = {0, 1, 0}, .color = blue}
     };
+
     p.origin({0, 0, 0});
     p.scale(50);
     p.position({0, -10, 0});
 
-    return {.vertices = std::move(p), .indices = {0, 1, 2, 2, 3, 0}};
+    return p;
 }
 
-[[nodiscard]] inline auto create_box() noexcept -> std::array<mesh, 6> {
+[[nodiscard]] inline auto create_box() noexcept -> std::array<vertex_vector, 6> {
     const auto indices = std::vector<std::uint32_t>{0, 1, 2, 2, 3, 0};
 
     constexpr auto p0 = vertex{.position = {-5, 10, 5}, .color = red};
@@ -124,60 +119,46 @@ struct mesh final {
     constexpr auto p6 = vertex{.position = p2.position + glm::vec3{0, 0, 10}, .color = navy};
     constexpr auto p7 = vertex{.position = p3.position + glm::vec3{0, 0, 10}, .color = lime};
 
-    const auto front = mesh{
-        .vertices =
-            {vertex{.position = p0.position, .normal = {0, 0, -1}, .color = p0.color},
-             vertex{.position = p1.position, .normal = {0, 0, -1}, .color = p1.color},
-             vertex{.position = p2.position, .normal = {0, 0, -1}, .color = p2.color},
-             vertex{.position = p3.position, .normal = {0, 0, -1}, .color = p3.color}},
-        .indices = indices
+    const auto front = vertex_vector{
+        vertex{.position = p0.position, .normal = {0, 0, -1}, .color = p0.color},
+        vertex{.position = p1.position, .normal = {0, 0, -1}, .color = p1.color},
+        vertex{.position = p2.position, .normal = {0, 0, -1}, .color = p2.color},
+        vertex{.position = p3.position, .normal = {0, 0, -1}, .color = p3.color}
     };
 
-    const auto right = mesh{
-        .vertices{
-            vertex{.position = p1.position, .normal = {1, 0, 0}, .color = p1.color},
-            vertex{.position = p5.position, .normal = {1, 0, 0}, .color = p5.color},
-            vertex{.position = p6.position, .normal = {1, 0, 0}, .color = p6.color},
-            vertex{.position = p2.position, .normal = {1, 0, 0}, .color = p2.color}
-
-        },
-        .indices = indices
+    const auto right = vertex_vector{
+        vertex{.position = p1.position, .normal = {1, 0, 0}, .color = p1.color},
+        vertex{.position = p5.position, .normal = {1, 0, 0}, .color = p5.color},
+        vertex{.position = p6.position, .normal = {1, 0, 0}, .color = p6.color},
+        vertex{.position = p2.position, .normal = {1, 0, 0}, .color = p2.color}
     };
 
-    const auto left = mesh{
-        .vertices =
-            {vertex{.position = p4.position, .normal = {-1, 0, 0}, .color = p4.color},
-             vertex{.position = p0.position, .normal = {-1, 0, 0}, .color = p0.color},
-             vertex{.position = p3.position, .normal = {-1, 0, 0}, .color = p3.color},
-             vertex{.position = p7.position, .normal = {-1, 0, 0}, .color = p7.color}},
-        .indices = indices
+    const auto left = vertex_vector{
+        vertex{.position = p4.position, .normal = {-1, 0, 0}, .color = p4.color},
+        vertex{.position = p0.position, .normal = {-1, 0, 0}, .color = p0.color},
+        vertex{.position = p3.position, .normal = {-1, 0, 0}, .color = p3.color},
+        vertex{.position = p7.position, .normal = {-1, 0, 0}, .color = p7.color}
     };
 
-    const auto up = mesh{
-        .vertices =
-            {vertex{.position = p4.position, .normal = {0, 1, 0}, .color = p4.color},
-             vertex{.position = p5.position, .normal = {0, 1, 0}, .color = p5.color},
-             vertex{.position = p1.position, .normal = {0, 1, 0}, .color = p1.color},
-             vertex{.position = p0.position, .normal = {0, 1, 0}, .color = p0.color}},
-        .indices = indices
+    const auto up = vertex_vector{
+        vertex{.position = p4.position, .normal = {0, 1, 0}, .color = p4.color},
+        vertex{.position = p5.position, .normal = {0, 1, 0}, .color = p5.color},
+        vertex{.position = p1.position, .normal = {0, 1, 0}, .color = p1.color},
+        vertex{.position = p0.position, .normal = {0, 1, 0}, .color = p0.color}
     };
 
-    const auto bottom = mesh{
-        .vertices =
-            {vertex{.position = p7.position, .normal = {0, -1, 0}, .color = p7.color},
-             vertex{.position = p6.position, .normal = {0, -1, 0}, .color = p6.color},
-             vertex{.position = p2.position, .normal = {0, -1, 0}, .color = p2.color},
-             vertex{.position = p3.position, .normal = {0, -1, 0}, .color = p3.color}},
-        .indices = indices
+    const auto bottom = vertex_vector{
+        vertex{.position = p7.position, .normal = {0, -1, 0}, .color = p7.color},
+        vertex{.position = p6.position, .normal = {0, -1, 0}, .color = p6.color},
+        vertex{.position = p2.position, .normal = {0, -1, 0}, .color = p2.color},
+        vertex{.position = p3.position, .normal = {0, -1, 0}, .color = p3.color}
     };
 
-    const auto back = mesh{
-        .vertices =
-            {vertex{.position = p5.position, .normal = {0, 0, 1}, .color = p5.color},
-             vertex{.position = p4.position, .normal = {0, 0, 1}, .color = p4.color},
-             vertex{.position = p7.position, .normal = {0, 0, 1}, .color = p7.color},
-             vertex{.position = p6.position, .normal = {0, 0, 1}, .color = p6.color}},
-        .indices = indices
+    const auto back = vertex_vector{
+        vertex{.position = p5.position, .normal = {0, 0, 1}, .color = p5.color},
+        vertex{.position = p4.position, .normal = {0, 0, 1}, .color = p4.color},
+        vertex{.position = p7.position, .normal = {0, 0, 1}, .color = p7.color},
+        vertex{.position = p6.position, .normal = {0, 0, 1}, .color = p6.color}
     };
 
     return {front, right, left, up, bottom, back};
