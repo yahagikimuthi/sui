@@ -17,10 +17,10 @@ struct mesh final {
 
 [[nodiscard]] inline auto create_floor() noexcept -> mesh {
     auto p = polygon{
-        {vertex{.position = {.x = -1, .z = -1}, .normal = {.y = 1}, .color = white},
-         vertex{.position = {.x = -1, .z = 1}, .normal = {.y = 1}, .color = red},
-         vertex{.position = {.x = 1, .z = 1}, .normal = {.y = 1}, .color = green},
-         vertex{.position = {.x = 1, .z = -1}, .normal = {.y = 1}, .color = blue}}
+        {vertex{.position = {-1, 0, -1}, .normal = {0, 1, 0}, .color = white},
+         vertex{.position = {-1, 0, 1}, .normal = {0, 1, 0}, .color = red},
+         vertex{.position = {1, 0, 1}, .normal = {0, 1, 0}, .color = green},
+         vertex{.position = {1, 0, -1}, .normal = {0, 1, 0}, .color = blue}}
 
     };
     p.origin({0, 0, 0});
@@ -33,69 +33,69 @@ struct mesh final {
 [[nodiscard]] inline auto create_box() noexcept -> std::array<mesh, 6> {
     const auto indices = std::vector<std::uint32_t>{0, 1, 2, 2, 3, 0};
 
-    constexpr auto p0 = vertex{.position = {.x = -5, .y = 10, .z = 5}, .color = red};
-    constexpr auto p1 = vertex{.position = {.x = 5, .y = 10, .z = 5}, .color = aqua};
-    constexpr auto p2 = vertex{.position = {.x = 5, .y = 5, .z = 5}, .color = fuchsia};
-    constexpr auto p3 = vertex{.position = {.x = -5, .y = 5, .z = 5}, .color = purple};
+    constexpr auto p0 = vertex{.position = {-5, 10, 5}, .color = red};
+    constexpr auto p1 = vertex{.position = {5, 10, 5}, .color = aqua};
+    constexpr auto p2 = vertex{.position = {5, 5, 5}, .color = fuchsia};
+    constexpr auto p3 = vertex{.position = {-5, 5, 5}, .color = purple};
 
-    constexpr auto p4 = vertex{.position = p0.position + vec3{.z = 10}, .color = green};
-    constexpr auto p5 = vertex{.position = p1.position + vec3{.z = 10}, .color = maroon};
-    constexpr auto p6 = vertex{.position = p2.position + vec3{.z = 10}, .color = navy};
-    constexpr auto p7 = vertex{.position = p3.position + vec3{.z = 10}, .color = lime};
+    constexpr auto p4 = vertex{.position = p0.position + glm::vec3{0, 0, 10}, .color = green};
+    constexpr auto p5 = vertex{.position = p1.position + glm::vec3{0, 0, 10}, .color = maroon};
+    constexpr auto p6 = vertex{.position = p2.position + glm::vec3{0, 0, 10}, .color = navy};
+    constexpr auto p7 = vertex{.position = p3.position + glm::vec3{0, 0, 10}, .color = lime};
 
     const auto front = mesh{
         .vertices =
-            {vertex{.position = p0.position, .normal = {.z = -1}, .color = p0.color},
-             vertex{.position = p1.position, .normal = {.z = -1}, .color = p1.color},
-             vertex{.position = p2.position, .normal = {.z = -1}, .color = p2.color},
-             vertex{.position = p3.position, .normal = {.z = -1}, .color = p3.color}},
+            {vertex{.position = p0.position, .normal = {0, 0, -1}, .color = p0.color},
+             vertex{.position = p1.position, .normal = {0, 0, -1}, .color = p1.color},
+             vertex{.position = p2.position, .normal = {0, 0, -1}, .color = p2.color},
+             vertex{.position = p3.position, .normal = {0, 0, -1}, .color = p3.color}},
         .indices = indices
     };
 
     const auto right = mesh{
-        .vertices =
-            {vertex{.position = p1.position, .normal = {.x = 1}, .color = p1.color},
-             vertex{.position = p5.position, .normal = {.x = 1}, .color = p5.color},
-             vertex{.position = p6.position, .normal = {.x = 1}, .color = p6.color},
-             vertex{.position = p2.position, .normal = {.x = 1}, .color = p2.color}
+        .vertices{
+            vertex{.position = p1.position, .normal = {1, 0, 0}, .color = p1.color},
+            vertex{.position = p5.position, .normal = {1, 0, 0}, .color = p5.color},
+            vertex{.position = p6.position, .normal = {1, 0, 0}, .color = p6.color},
+            vertex{.position = p2.position, .normal = {1, 0, 0}, .color = p2.color}
 
-            },
+        },
         .indices = indices
     };
 
     const auto left = mesh{
         .vertices =
-            {vertex{.position = p4.position, .normal = {.x = -1}, .color = p4.color},
-             vertex{.position = p0.position, .normal = {.x = -1}, .color = p0.color},
-             vertex{.position = p3.position, .normal = {.x = -1}, .color = p3.color},
-             vertex{.position = p7.position, .normal = {.x = -1}, .color = p7.color}},
+            {vertex{.position = p4.position, .normal = {-1, 0, 0}, .color = p4.color},
+             vertex{.position = p0.position, .normal = {-1, 0, 0}, .color = p0.color},
+             vertex{.position = p3.position, .normal = {-1, 0, 0}, .color = p3.color},
+             vertex{.position = p7.position, .normal = {-1, 0, 0}, .color = p7.color}},
         .indices = indices
     };
 
     const auto up = mesh{
         .vertices =
-            {vertex{.position = p4.position, .normal = {.y = 1}, .color = p4.color},
-             vertex{.position = p5.position, .normal = {.y = 1}, .color = p5.color},
-             vertex{.position = p1.position, .normal = {.y = 1}, .color = p1.color},
-             vertex{.position = p0.position, .normal = {.y = 1}, .color = p0.color}},
+            {vertex{.position = p4.position, .normal = {0, 1, 0}, .color = p4.color},
+             vertex{.position = p5.position, .normal = {0, 1, 0}, .color = p5.color},
+             vertex{.position = p1.position, .normal = {0, 1, 0}, .color = p1.color},
+             vertex{.position = p0.position, .normal = {0, 1, 0}, .color = p0.color}},
         .indices = indices
     };
 
     const auto bottom = mesh{
         .vertices =
-            {vertex{.position = p7.position, .normal = {.y = -1}, .color = p7.color},
-             vertex{.position = p6.position, .normal = {.y = -1}, .color = p6.color},
-             vertex{.position = p2.position, .normal = {.y = -1}, .color = p2.color},
-             vertex{.position = p3.position, .normal = {.y = -1}, .color = p3.color}},
+            {vertex{.position = p7.position, .normal = {0, -1, 0}, .color = p7.color},
+             vertex{.position = p6.position, .normal = {0, -1, 0}, .color = p6.color},
+             vertex{.position = p2.position, .normal = {0, -1, 0}, .color = p2.color},
+             vertex{.position = p3.position, .normal = {0, -1, 0}, .color = p3.color}},
         .indices = indices
     };
 
     const auto back = mesh{
         .vertices =
-            {vertex{.position = p5.position, .normal = {.z = 1}, .color = p5.color},
-             vertex{.position = p4.position, .normal = {.z = 1}, .color = p4.color},
-             vertex{.position = p7.position, .normal = {.z = 1}, .color = p7.color},
-             vertex{.position = p6.position, .normal = {.z = 1}, .color = p6.color}},
+            {vertex{.position = p5.position, .normal = {0, 0, 1}, .color = p5.color},
+             vertex{.position = p4.position, .normal = {0, 0, 1}, .color = p4.color},
+             vertex{.position = p7.position, .normal = {0, 0, 1}, .color = p7.color},
+             vertex{.position = p6.position, .normal = {0, 0, 1}, .color = p6.color}},
         .indices = indices
     };
 

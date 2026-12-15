@@ -1,12 +1,13 @@
 #pragma once
 
-#include "use/color.hpp"
-#include "use/vec.hpp"
+#include <cstdint>
+
+#include <glm/glm.hpp>
 
 namespace use {
 struct vertex final {
-    vec3 position{};
-    vec3 normal{};
-    rgba color{};
+    glm::vec3                 position{};
+    glm::vec3                 normal{};
+    glm::vec<4, std::uint8_t> color{};
 };
 }  // namespace use
