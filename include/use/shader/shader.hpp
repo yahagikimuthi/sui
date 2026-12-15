@@ -17,16 +17,16 @@ class shader_container final {
   public:
     [[nodiscard]] static auto create(hgn::device& dev
     ) noexcept -> std::expected<shader_container, akr::error> {
-        const auto comp_code = fread("../include/use/shader/comp.spv");
+        const auto comp_code = fread("../include/use/shader/binary/fish_comp.spv");
         if (not comp_code) return akr::throw_logic("Failed to read compute shader code.");
 
-        const auto fish_code = fread("../include/use/shader/fish.spv");
+        const auto fish_code = fread("../include/use/shader/binary/fish_vert.spv");
         if (not fish_code) return akr::throw_logic("Failed to read fish vertex shader code.");
 
-        const auto std_code = fread("../include/use/shader/vert.spv");
+        const auto std_code = fread("../include/use/shader/binary/std_vert.spv");
         if (not std_code) return akr::throw_logic("Failed to read standard vertex shader code.");
 
-        const auto frag_code = fread("../include/use/shader/frag.spv");
+        const auto frag_code = fread("../include/use/shader/binary/common_frag.spv");
         if (not frag_code) return akr::throw_runtime("Failed to read fragment shader code.");
 
         auto comp = dev.create_shader(*comp_code);
