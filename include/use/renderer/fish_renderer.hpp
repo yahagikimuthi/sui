@@ -32,14 +32,14 @@ class fish_renderer final {
             vk.device()
                 .get_descriptor_set_layout_creator()
                 .get_binding_pusher()
-                .binding(MATERIAL_BINDING_FISH_IN)
+                .binding(MATERIAL_BINDING_FISH_COMP_IN)
                 .shader_stage(
                     hgn::shader_stage_flag_bits::compute | hgn::shader_stage_flag_bits::vertex
                 )
                 .type(hgn::descriptor_type::storage_buffer)
                 .push()
                 .get_binding_pusher()
-                .binding(MATERIAL_BINDING_FISH_OUT)
+                .binding(MATERIAL_BINDING_FISH_COMP_OUT)
                 .shader_stage(
                     hgn::shader_stage_flag_bits::compute | hgn::shader_stage_flag_bits::vertex
                 )
@@ -57,12 +57,12 @@ class fish_renderer final {
 
         set1->get_writer()
             .get_pusher()
-            .binding(MATERIAL_BINDING_FISH_IN)
+            .binding(MATERIAL_BINDING_FISH_COMP_IN)
             .buffer(buffers.storage(0))
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .get_pusher()
-            .binding(MATERIAL_BINDING_FISH_OUT)
+            .binding(MATERIAL_BINDING_FISH_COMP_OUT)
             .buffer(buffers.storage(1))
             .type(hgn::descriptor_type::storage_buffer)
             .push()
@@ -70,12 +70,12 @@ class fish_renderer final {
 
         set2->get_writer()
             .get_pusher()
-            .binding(MATERIAL_BINDING_FISH_IN)
+            .binding(MATERIAL_BINDING_FISH_COMP_IN)
             .buffer(buffers.storage(1))
             .type(hgn::descriptor_type::storage_buffer)
             .push()
             .get_pusher()
-            .binding(MATERIAL_BINDING_FISH_OUT)
+            .binding(MATERIAL_BINDING_FISH_COMP_OUT)
             .buffer(buffers.storage(0))
             .type(hgn::descriptor_type::storage_buffer)
             .push()
@@ -95,7 +95,7 @@ class fish_renderer final {
                                .create();
         if (not comp_layout) return akr::throw_runtime("Failed to create compute pipeline layout.");
 
-        auto comp_pipe = vk.device().create_compute_pipeline(*comp_layout, shaders.compute());
+        auto comp_pipe = vk.device().create_compute_pipeline(*comp_layout, shaders.fish_compute());
         if (not comp_pipe) return akr::throw_runtime("Failed to create compute pipeline.");
 
         auto graphics_layout = vk.device()
@@ -105,30 +105,31 @@ class fish_renderer final {
                                    .create();
         if (not graphics_layout) return akr::throw_runtime("Failed to create pipeline layout.");
 
-        auto graphics_pipe = vk.device()
-                                 .get_graphics_pipeline_creator()
-                                 .struct_size(sizeof(vertex))
-                                 .get_attribute_pusher()
-                                 .location(0)
-                                 .offset(offsetof(vertex, position))
-                                 .format(hgn::format::r32g32b32_sfloat)
-                                 .push()
-                                 .get_attribute_pusher()
-                                 .location(1)
-                                 .offset(offsetof(vertex, normal))
-                                 .format(hgn::format::r32g32b32_sfloat)
-                                 .push()
-                                 .get_attribute_pusher()
-                                 .location(2)
-                                 .offset(offsetof(vertex, color))
-                                 .format(hgn::format::r8g8b8a8_unorm)
-                                 .push()
-                                 .color_format(vk.image_format())
-                                 .depth_format(vk.depth_format())
-                                 .layout(*graphics_layout)
-                                 .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
-                                 .shader(shaders.frag(), hgn::shader_stage_flag_bits::fragment)
-                                 .create();
+        auto graphics_pipe =
+            vk.device()
+                .get_graphics_pipeline_creator()
+                .struct_size(sizeof(vertex))
+                .get_attribute_pusher()
+                .location(0)
+                .offset(offsetof(vertex, position))
+                .format(hgn::format::r32g32b32_sfloat)
+                .push()
+                .get_attribute_pusher()
+                .location(1)
+                .offset(offsetof(vertex, normal))
+                .format(hgn::format::r32g32b32_sfloat)
+                .push()
+                .get_attribute_pusher()
+                .location(2)
+                .offset(offsetof(vertex, color))
+                .format(hgn::format::r8g8b8a8_unorm)
+                .push()
+                .color_format(vk.image_format())
+                .depth_format(vk.depth_format())
+                .layout(*graphics_layout)
+                .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
+                .shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
+                .create();
         if (not graphics_pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
 
         return fish_renderer{
