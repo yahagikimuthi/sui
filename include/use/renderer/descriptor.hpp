@@ -7,7 +7,7 @@
 #include "hgn/descriptor.hpp"
 
 namespace use {
-template <std::size_t N = 1>
+template <std::size_t N>
     requires(N > 0)
 class descriptor final {
   public:
