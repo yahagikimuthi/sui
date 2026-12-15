@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cassert>
-#include <concepts>
 #include <cstdint>
 #include <initializer_list>
 #include <ranges>
@@ -76,7 +75,7 @@ class vertex_vector final : public std::vector<vertex> {
     }
 
     [[nodiscard]] auto indices() noexcept -> std::span<const std::uint32_t> {
-        return indices_.get_quads(static_cast<std::uint32_t>(std::ranges::size(*this)));
+        return indices_.get_quads(static_cast<std::uint32_t>(size()));
     }
 
     [[nodiscard]] auto as_vector() noexcept -> std::vector<vertex>& { return *this; }
