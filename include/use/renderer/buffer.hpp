@@ -15,8 +15,12 @@
 #include "use/structs.hpp"
 
 namespace use {
-[[nodiscard]] inline auto operator""_kb(unsigned long long s) noexcept -> std::uint64_t {
-    return s * 1024;
+[[nodiscard]] constexpr auto operator""_kb(unsigned long long n) noexcept -> std::uint64_t {
+    return n * 1024;
+}
+
+[[nodiscard]] constexpr auto operator""_mb(unsigned long long n) noexcept -> std::uint64_t {
+    return n * 1024 * 1024;
 }
 
 class buffer_container final {
