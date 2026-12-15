@@ -23,7 +23,7 @@ layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBuffer
 }
 ubo;
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_OUT) buffer readonly FishData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT) buffer readonly FishData {
     Fish fishes[];
 };
 
