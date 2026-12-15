@@ -310,7 +310,7 @@ class vk_context final {
 
         const auto result = present_.get_present_executor()
                                 .image_index(image_idx_)
-                                .semaphore(render_finished_)
+                                .wait_semaphore(render_finished_)
                                 .swapchain(swapchain_)
                                 .present();
 
