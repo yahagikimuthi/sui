@@ -18,7 +18,6 @@ struct fish final {
 };
 
 struct push_constant_comp final {
-    std::uint32_t size;
-    float         delta_time;
+    float delta_time;
 };
 }  // namespace use
