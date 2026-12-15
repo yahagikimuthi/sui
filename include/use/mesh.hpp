@@ -1,7 +1,12 @@
 #pragma once
 
 #include <array>
+#include <cassert>
+#include <cstddef>
 #include <cstdint>
+#include <ranges>
+#include <span>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -10,6 +15,82 @@
 #include "use/vertex.hpp"
 
 namespace use {
+class indices_container final {
+  public:
+    indices_container() noexcept = default;
+
+    [[nodiscard]] auto get_quads(const std::uint32_t vertex_count
+    ) noexcept -> std::span<const std::uint32_t> {
+        assert(vertex_count >= 3);
+
+        if (quad_.contains(vertex_count)) return quad_[vertex_count];
+
+        auto indices = std::vector<std::uint32_t>{};
+        for (const auto i : std::views::indices(vertex_count / 4)) {
+            const auto offset = i * 4;
+            indices.emplace_back(offset);
+            indices.emplace_back(offset + 1);
+            indices.emplace_back(offset + 2);
+
+            indices.emplace_back(offset);
+            indices.emplace_back(offset + 2);
+            indices.emplace_back(offset + 3);
+        }
+
+        quad_.emplace(vertex_count, std::move(indices));
+        return quad_[vertex_count];
+    }
+
+  private:
+    std::unordered_map<std::uint32_t, std::vector<std::uint32_t>> quad_;
+};
+
+template <typename Container>
+    requires std::ranges::contiguous_range<Container> and std::ranges::sized_range<Container>
+class vertex_container final : public Container {
+  public:
+    vertex_container() noexcept = default;
+
+    void position(const glm::vec3& v) noexcept { position_ = v; }
+
+    void origin(const glm::vec3& v) noexcept { origin_ = v; }
+
+    void rotate(const glm::vec3& v) noexcept { rotate_ = v; }
+
+    void scale(const float v) noexcept { scale_ = v; }
+
+    [[nodiscard]] auto model() const noexcept -> glm::mat4 {
+        auto model = glm::translate(glm::mat4{1.f}, position_);
+
+        if (rotate_[0] != 0.f) model = glm::rotate(model, rotate_[0], glm::vec3{1.f, 0.f, 0.f});
+        if (rotate_[1] != 0.f) model = glm::rotate(model, rotate_[1], glm::vec3{0.f, 1.f, 0.f});
+        if (rotate_[2] != 0.f) model = glm::rotate(model, rotate_[2], glm::vec3{0.f, 0.f, 1.f});
+
+        model = glm::scale(model, glm::vec3{scale_});
+
+        if (origin_[0] != 0.f or origin_[1] != 0.f or origin_[2] != 0.f)
+            model = glm::translate(model, -origin_);
+
+        return model;
+    }
+
+    [[nodiscard]] auto indices() noexcept -> std::span<const std::uint32_t> {
+        return indices_.get_quads(static_cast<std::uint32_t>(std::ranges::size(*this)));
+    }
+
+  private:
+    glm::vec3          position_{};
+    glm::vec3          origin_{};
+    glm::vec3          rotate_{};
+    float              scale_{1.f};
+    static inline auto indices_ = indices_container{};
+};
+
+using vertex_vector = vertex_container<std::vector<vertex>>;
+
+template <std::size_t N>
+using vertex_array = vertex_container<std::array<vertex, N>>;
+
 struct mesh final {
     polygon                    vertices;
     std::vector<std::uint32_t> indices;
