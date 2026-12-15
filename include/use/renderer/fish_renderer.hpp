@@ -146,9 +146,9 @@ class fish_renderer final {
             comp_layout_, fish_desc_.get(ping_pong_), hgn::pipeline_bind_point::compute
         );
         cmd.bind_pipeline(comp_pipe_);
-        const auto push = push_constant_comp{.size = 1000, .delta_time = delta};
+        const auto push = push_constant_comp{.delta_time = delta};
         cmd.push_constants(comp_layout_, hgn::shader_stage_flag_bits::compute, push);
-        cmd.dispatch((1000 + 255) / 256, 1, 1);
+        cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
     }
 
     void render_should_first(

@@ -11,6 +11,7 @@
 #include <hgn/buffer.hpp>
 #include <hgn/enums.hpp>
 
+#include "use/shader/macro.h"
 #include "use/structs.hpp"
 
 namespace use {
@@ -56,14 +57,14 @@ class buffer_container final {
         if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
 
         auto storage1 = allocator.get_buffer_creator()
-                            .size(sizeof(fish) * 1000)
+                            .size(sizeof(fish) * FISH_COUNT)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::device)
                             .create();
 
         auto storage2 = allocator.get_buffer_creator()
-                            .size(sizeof(fish) * 1000)
+                            .size(sizeof(fish) * FISH_COUNT)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::device)
