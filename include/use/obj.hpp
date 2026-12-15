@@ -23,15 +23,13 @@ namespace use {
     auto positions = ply_in.getVertexPositions();
 
     auto& vertex_elem = ply_in.getElement("vertex");
-    auto  nxs         = vertex_elem.getProperty<float>("nx");
-    auto  nys         = vertex_elem.getProperty<float>("ny");
-    auto  nzs         = vertex_elem.getProperty<float>("nz");
-
-    auto colors = ply_in.getVertexColors();
+    assert(vertex_elem.hasProperty("nx"));
+    auto nxs = vertex_elem.getProperty<float>("nx");
+    auto nys = vertex_elem.getProperty<float>("ny");
+    auto nzs = vertex_elem.getProperty<float>("nz");
 
 #ifndef NDEBUG
     const auto n = positions.size();
-    assert(colors.size() == n);
     assert(nxs.size() == n);
     assert(nys.size() == n);
     assert(nzs.size() == n);
@@ -39,7 +37,7 @@ namespace use {
 
     auto polygon = vertex_vector{};
     polygon.reserve(positions.size());
-    for (const auto& [pos, color, nx, ny, nz] : std::views::zip(positions, colors, nxs, nys, nzs)) {
+    for (const auto& [pos, nx, ny, nz] : std::views::zip(positions, nxs, nys, nzs)) {
         auto v        = vertex{};
         v.position[0] = static_cast<float>(pos[0]);
         v.position[1] = static_cast<float>(pos[1]);
@@ -49,12 +47,23 @@ namespace use {
         v.normal[1] = ny;
         v.normal[2] = nz;
 
-        v.color[0] = color[0];
-        v.color[1] = color[1];
-        v.color[2] = color[2];
-        v.color[3] = 255;
+        v.color = white;
+
         polygon.emplace_back(v);
     }
+
+    auto faces   = ply_in.getFaceIndices<std::uint32_t>();
+    auto indices = std::vector<std::uint32_t>{};
+    for (const auto& face : faces) {
+        if (face.size() < 3) continue;
+
+        for (auto i = 1uz; i + 1 < face.size(); ++i) {
+            indices.emplace_back(face[0]);
+            indices.emplace_back(face[i]);
+            indices.emplace_back(face[i + 1]);
+        }
+    }
+    polygon.indices(indices);
 
     return polygon;
 }
