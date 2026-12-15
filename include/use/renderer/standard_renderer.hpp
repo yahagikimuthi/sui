@@ -10,6 +10,7 @@
 #include "hgn/enums.hpp"
 #include "hgn/rendering.hpp"
 #include "use/mesh.hpp"
+#include "use/obj.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
@@ -69,15 +70,29 @@ class standard_renderer final {
         buffers.vertex().cpy(floor_.as_vector());
         buffers.index().cpy(floor_.indices());
         cmd.push_constants(layout_, hgn::shader_stage_flag_bits::vertex, floor_.model());
-        cmd.draw_indexed(static_cast<std::uint32_t>(floor_.indices().size()), 1, 0, 0, 0);
+        cmd.draw_indexed(static_cast<std::uint32_t>(floor_.indices().size()), 1, 0, 0);
+
+        buffers.vertex().cpy(fish_.as_vector());
+        buffers.index().cpy(fish_.indices());
+        cmd.push_constants(layout_, hgn::shader_stage_flag_bits::vertex, fish_.model());
+        cmd.draw_indexed(
+            static_cast<std::uint32_t>(fish_.indices().size()),
+            1,
+            static_cast<std::uint32_t>(floor_.indices().size()),
+            static_cast<std::uint32_t>(floor_.size())
+        );
     }
 
   private:
     standard_renderer(hgn::pipeline_layout layout, hgn::graphics_pipeline pipe) noexcept
-        : layout_{std::move(layout)}, pipe_{std::move(pipe)} {}
+        : layout_{std::move(layout)}, pipe_{std::move(pipe)} {
+        fish_.scale(2);
+        fish_.position({0, 10, 0});
+    }
 
     hgn::pipeline_layout   layout_;
     hgn::graphics_pipeline pipe_;
     vertex_vector          floor_{create_floor()};
+    vertex_vector          fish_{load_ply("../assets/fish.ply").value()};
 };
 }  // namespace use
