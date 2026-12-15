@@ -11,22 +11,21 @@ struct Fish {
     vec3 velocity;
 };
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_IN) buffer readonly inData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_IN) buffer readonly inData {
     Fish inFishes[];
 };
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_OUT) buffer writeonly outData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT) buffer writeonly outData {
     Fish outFishes[];
 };
 
 layout(std140, push_constant) uniform PushConstant {
-    uint size;
     float deltaTime;
 } push;
 
 void main() {
     uint idx = gl_GlobalInvocationID.x;
-    if (idx >= push.size) return;
+    if (idx >= FISH_COUNT) return;
 
     vec3 pos = inFishes[idx].pos;
     vec3 v = inFishes[idx].velocity;
