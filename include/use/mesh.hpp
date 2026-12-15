@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdint>
 #include <initializer_list>
+#include <optional>
 #include <ranges>
 #include <span>
 #include <unordered_map>
@@ -51,6 +52,10 @@ class vertex_vector final : public std::vector<vertex> {
     using std::vector<vertex>::vector;
     vertex_vector() noexcept = default;
 
+    void indices(const std::span<const std::uint32_t> indices) noexcept {
+        indices_.emplace(indices.begin(), indices.end());
+    }
+
     void position(const glm::vec3& v) noexcept { position_ = v; }
 
     void origin(const glm::vec3& v) noexcept { origin_ = v; }
@@ -75,7 +80,9 @@ class vertex_vector final : public std::vector<vertex> {
     }
 
     [[nodiscard]] auto indices() noexcept -> std::span<const std::uint32_t> {
-        return indices_.get_quads(static_cast<std::uint32_t>(size()));
+        if (indices_) return *indices_;
+
+        return indices_container_.get_quads(static_cast<std::uint32_t>(size()));
     }
 
     [[nodiscard]] auto as_vector() noexcept -> std::vector<vertex>& { return *this; }
@@ -83,11 +90,12 @@ class vertex_vector final : public std::vector<vertex> {
     [[nodiscard]] auto as_vector() const noexcept -> const std::vector<vertex>& { return *this; }
 
   private:
-    glm::vec3          position_{};
-    glm::vec3          origin_{};
-    glm::vec3          rotate_{};
-    float              scale_{1.f};
-    static inline auto indices_ = indices_container{};
+    std::optional<std::vector<std::uint32_t>> indices_;
+    glm::vec3                                 position_{};
+    glm::vec3                                 origin_{};
+    glm::vec3                                 rotate_{};
+    float                                     scale_{1.f};
+    static inline auto                        indices_container_ = indices_container{};
 };
 
 [[nodiscard]] inline auto create_floor() noexcept -> vertex_vector {
