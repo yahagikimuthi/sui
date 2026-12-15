@@ -3,6 +3,7 @@
 #include <array>
 #include <cassert>
 #include <cstddef>
+#include <cstdint>
 #include <expected>
 
 #include <akr/akr.hpp>
@@ -11,15 +12,18 @@
 #include <hgn/enums.hpp>
 
 #include "use/structs.hpp"
-#include "use/vertex.hpp"
 
 namespace use {
+[[nodiscard]] inline auto operator""_kb(unsigned long long s) noexcept -> std::uint64_t {
+    return s * 1024;
+}
+
 class buffer_container final {
   public:
     [[nodiscard]] static auto create(hgn::allocator& allocator
     ) noexcept -> std::expected<buffer_container, akr::error> {
         auto vert = allocator.get_buffer_creator()
-                        .size(sizeof(struct vertex) * 1000)
+                        .size(320_kb)
                         .usage(hgn::buffer_usage_flag_bits::vertex)
                         .flags(
                             hgn::allocation_create_flag_bits::host_access_sequential_write |
@@ -30,7 +34,7 @@ class buffer_container final {
         if (not vert) return akr::throw_runtime("Failed to create vertex buffer.");
 
         auto index = allocator.get_buffer_creator()
-                         .size(10000)
+                         .size(40_kb)
                          .usage(hgn::buffer_usage_flag_bits::index)
                          .flags(
                              hgn::allocation_create_flag_bits::host_access_sequential_write |
@@ -52,14 +56,14 @@ class buffer_container final {
         if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
 
         auto storage1 = allocator.get_buffer_creator()
-                            .size(10000)
+                            .size(sizeof(fish) * 1000)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::device)
                             .create();
 
         auto storage2 = allocator.get_buffer_creator()
-                            .size(10000)
+                            .size(sizeof(fish) * 1000)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::device)
