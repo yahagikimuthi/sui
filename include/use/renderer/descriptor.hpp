@@ -1,0 +1,129 @@
+#pragma once
+
+#include <expected>
+
+#include "akr/akr.hpp"
+#include "hgn/buffer.hpp"
+#include "hgn/enums.hpp"
+#include "use/renderer/buffer.hpp"
+#include "use/renderer/container.hpp"
+#include "use/shader/macro.h"
+#include "use/vk.hpp"
+
+namespace use {
+class descriptor_container final {
+  public:
+    [[nodiscard]] static auto create(vk_context& vk, buffer_container& buffers) noexcept
+        -> std::expected<descriptor_container, akr::error> {
+        auto global = create_global(vk, buffers.uniform());
+        if (not global)
+            return global.error().rethrow_runtime("Failed to create global descriptors.");
+
+        auto fish = create_fish(vk, buffers);
+        if (not fish) return fish.error().rethrow_runtime("Failed to create fish descriptors.");
+
+        return descriptor_container{std::move(*global), std::move(*fish)};
+    }
+
+    [[nodiscard]] auto global() noexcept -> descriptor<1>& { return global_; }
+
+    [[nodiscard]] auto fish() noexcept -> descriptor<2>& { return fish_; }
+
+  private:
+    descriptor_container(descriptor<1> global, descriptor<2> fish) noexcept
+        : global_{std::move(global)}, fish_{std::move(fish)} {}
+
+    [[nodiscard]] static auto create_global(vk_context& vk, hgn::buffer& uniform) noexcept
+        -> std::expected<descriptor<1>, akr::error> {
+        auto layout = vk.device()
+                          .get_descriptor_set_layout_creator()
+                          .get_binding_pusher()
+                          .binding(GLOBAL_BINDING)
+                          .shader_stage(hgn::shader_stage_flag_bits::vertex)
+                          .type(hgn::descriptor_type::uniform_buffer)
+                          .push()
+                          .create();
+        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+
+        auto desc = descriptor<1>{std::move(*layout)};
+
+        auto set = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+
+        set->get_writer()
+            .get_pusher()
+            .binding(GLOBAL_BINDING)
+            .type(hgn::descriptor_type::uniform_buffer)
+            .buffer(uniform)
+            .push()
+            .write();
+
+        desc.push(*set);
+
+        return desc;
+    }
+
+    [[nodiscard]] static auto create_fish(vk_context& vk, buffer_container& buffers) noexcept
+        -> std::expected<descriptor<2>, akr::error> {
+        auto layout =
+            vk.device()
+                .get_descriptor_set_layout_creator()
+                .get_binding_pusher()
+                .binding(MATERIAL_BINDING_FISH_COMP_IN)
+                .shader_stage(
+                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::compute
+                )
+                .type(hgn::descriptor_type::storage_buffer)
+                .push()
+                .get_binding_pusher()
+                .binding(MATERIAL_BINDING_FISH_COMP_OUT)
+                .shader_stage(
+                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::compute
+                )
+                .type(hgn::descriptor_type::storage_buffer)
+                .push()
+                .create();
+        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+
+        auto desc = descriptor<2>{std::move(*layout)};
+
+        auto set1 = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        if (not set1 or not set2) return akr::throw_runtime("Failed to get descriptor set.");
+
+        set1->get_writer()
+            .get_pusher()
+            .binding(MATERIAL_BINDING_FISH_COMP_IN)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage(0))
+            .push()
+            .get_pusher()
+            .binding(MATERIAL_BINDING_FISH_COMP_OUT)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage(1))
+            .push()
+            .write();
+
+        set2->get_writer()
+            .get_pusher()
+            .binding(MATERIAL_BINDING_FISH_COMP_IN)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage(1))
+            .push()
+            .get_pusher()
+            .binding(MATERIAL_BINDING_FISH_COMP_OUT)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage(0))
+            .push()
+            .write();
+
+        desc.push(*set1);
+        desc.push(*set2);
+
+        return desc;
+    }
+
+    descriptor<1> global_;
+    descriptor<2> fish_;
+};
+}  // namespace use
