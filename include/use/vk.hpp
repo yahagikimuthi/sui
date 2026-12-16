@@ -278,14 +278,16 @@ class vk_context final {
             .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
             .barrier();
 
+        cmd_.set_extent(swapchain_.extent());
+    }
+
+    void begin_render() noexcept {
         cmd_.get_begin_renderer()
             .extent(swapchain_.extent())
             .color_image_view(views_[image_idx_])
             .clear_color(0.541f, 0.761f, 0.867f, 1.f)
             .depth_image_view(depth_view_)
             .begin();
-
-        cmd_.set_extent(swapchain_.extent());
     }
 
     void end() noexcept {
