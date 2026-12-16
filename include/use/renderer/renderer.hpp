@@ -1,9 +1,11 @@
 #pragma once
 
 #include <expected>
+#include <random>
 #include <utility>
 
 #include "akr/akr.hpp"
+#include "hgn/buffer.hpp"
 #include "hgn/command.hpp"
 #include "hgn/enums.hpp"
 #include "use/renderer/buffer.hpp"
@@ -11,6 +13,7 @@
 #include "use/renderer/descriptor.hpp"
 #include "use/renderer/mesh_container.hpp"
 #include "use/renderer/pipeline.hpp"
+#include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
 #include "use/vk.hpp"
@@ -25,6 +28,43 @@ class renderer final {
 
         auto buffers = buffer_container::create(vk.allocator());
         if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
+
+        auto rng    = std::mt19937{42};  // NOLINT
+        auto x_dist = std::uniform_real_distribution<float>{-50, 50};
+        auto y_dist = std::uniform_real_distribution<float>{0, 10};
+        auto z_dist = std::uniform_real_distribution<float>{-50, 50};
+
+        auto fishes = std::vector<fish>(FISH_COUNT);
+        for (auto& fish : fishes) {
+            const auto x = x_dist(rng);
+            const auto y = y_dist(rng);
+            const auto z = z_dist(rng);
+            fish.pos     = {x, y, z};
+        }
+
+        auto staging = vk.allocator()
+                           .get_buffer_creator()
+                           .size(sizeof(fish) * FISH_COUNT)
+                           .flags(
+                               hgn::allocation_create_flag_bits::host_access_sequential_write |
+                               hgn::allocation_create_flag_bits::mapped
+                           )
+                           .usage(hgn::buffer_usage_flag_bits::transfer_src)
+                           .memory_usage(hgn::memory_usage::none)
+                           .create();
+        if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
+
+        staging->cpy(fishes);
+
+        auto& cmd = vk.command();
+        if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
+        cmd.cpy_buffer(*staging, buffers->storage(0));
+        if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
+
+        if (not vk.compute_queue().get_submitter().command_buffer(cmd).submit())
+            return akr::throw_runtime("Failed to submit.");
+
+        if (not vk.compute_queue().wait_idle()) return akr::throw_runtime("Failed to wait queue");
 
         auto descs = descriptor_container::create(vk, *buffers);
         if (not descs) return descs.error().rethrow_runtime("Failed to create descriptors.");
@@ -45,29 +85,70 @@ class renderer final {
     }
 
     void render(
-        hgn::command_buffer&         cmd,
-        const uniform_buffer_object& global_ubo,
-        [[maybe_unused]] const float delta
+        vk_context& vk, const uniform_buffer_object& global_ubo, [[maybe_unused]] const float delta
     ) noexcept {
+        auto& cmd = vk.command();
         buffers_.reset();
+
+        // 魚のコンピュート
+        auto set1 = std::array<hgn::descriptor_set, 1>{descs_.fish().set(ping_pong_)};
+        cmd.bind_descriptor_sets(
+            pipes_.fish_comp().layout(), std::span{set1}, hgn::pipeline_bind_point::compute, 1
+        );
+        cmd.bind_pipeline(pipes_.fish_comp().pipe());
+        cmd.push_constants(
+            pipes_.fish_comp().layout(),
+            hgn::shader_stage_flag_bits::compute,
+            push_constant_comp{.delta_time = delta}
+        );
+        cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
+
+        cmd.barrier_buffer(
+            buffers_.storage(ping_pong_),
+            hgn::pipeline_stage_flag_bits::compute_shader,
+            hgn::pipeline_stage_flag_bits::vertex_input
+        );
+
+        // 描画の開始、全体バインド
+        vk.begin_render();
         cmd.bind_vertex_buffer(buffers_.vertex());
         cmd.bind_index_buffer(buffers_.index());
-
         auto first_index   = 0u;
         auto vertex_offset = 0u;
 
-        cmd.bind_descriptor_set(
-            pipes_.standard_rendering().layout(),
-            descs_.global().set(),
-            hgn::pipeline_bind_point::graphics
+        // 魚の描画
+        auto set2 = std::array{descs_.global().set(), descs_.fish().set(ping_pong_)};
+        cmd.bind_descriptor_sets(
+            pipes_.fish_rendering().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics
         );
         buffers_.uniform().cpy(global_ubo);
 
+        cmd.bind_pipeline(pipes_.fish_rendering().pipe());
+        buffers_.vertex().cpy(meshes_.fish().as_vector());
+        buffers_.index().cpy(meshes_.fish().indices());
+        cmd.draw_indexed(
+            static_cast<std::uint32_t>(meshes_.fish().indices().size()),
+            FISH_COUNT,
+            first_index,
+            vertex_offset,
+            0
+        );
+
+        first_index += static_cast<std::uint32_t>(meshes_.fish().indices().size());
+        vertex_offset += static_cast<std::uint32_t>(meshes_.fish().size());
+
+        // 床の描画
+        set1 = std::array{descs_.global().set()};
+        cmd.bind_descriptor_sets(
+            pipes_.standard_rendering().layout(),
+            std::span{set1},
+            hgn::pipeline_bind_point::graphics
+        );
         cmd.bind_pipeline(pipes_.standard_rendering().pipe());
 
         auto& floor = meshes_.floor();
-        buffers_.vertex().cpy(meshes_.floor().as_vector());
-        buffers_.index().cpy(meshes_.floor().indices());
+        buffers_.vertex().cpy(floor.as_vector());
+        buffers_.index().cpy(floor.indices());
         cmd.push_constants(
             pipes_.standard_rendering().layout(), hgn::shader_stage_flag_bits::vertex, floor.model()
         );
@@ -77,17 +158,7 @@ class renderer final {
         first_index += static_cast<std::uint32_t>(floor.indices().size());
         vertex_offset += static_cast<std::uint32_t>(floor.size());
 
-        auto& fish = meshes_.fish();
-        buffers_.vertex().cpy(fish.as_vector());
-        buffers_.index().cpy(fish.indices());
-        cmd.push_constants(
-            pipes_.standard_rendering().layout(), hgn::shader_stage_flag_bits::vertex, fish.model()
-        );
-        cmd.draw_indexed(
-            static_cast<std::uint32_t>(fish.indices().size()), 1, first_index, vertex_offset
-        );
-        first_index += static_cast<std::uint32_t>(fish.indices().size());
-        vertex_offset += static_cast<std::uint32_t>(fish.size());
+        ping_pong_ = (1 + ping_pong_) % 2;
     }
 
   private:
@@ -109,5 +180,6 @@ class renderer final {
     descriptor_container descs_;
     pipeline_container   pipes_;
     mesh_container       meshes_;
+    std::uint32_t        ping_pong_{};
 };
 }  // namespace use
