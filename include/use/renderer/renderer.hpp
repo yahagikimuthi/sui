@@ -40,6 +40,7 @@ class renderer final {
             const auto y = y_dist(rng);
             const auto z = z_dist(rng);
             fish.pos     = {x, y, z};
+            fish.dir     = {1.f, 0.f, 0.f};
         }
 
         auto staging = vk.allocator()
