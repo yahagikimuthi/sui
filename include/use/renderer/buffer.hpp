@@ -62,7 +62,10 @@ class buffer_container final {
 
         auto storage1 = allocator.get_buffer_creator()
                             .size(sizeof(fish) * FISH_COUNT)
-                            .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                            .usage(
+                                hgn::buffer_usage_flag_bits::storage_buffer |
+                                hgn::buffer_usage_flag_bits::transfer_dst
+                            )
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::device)
                             .create();
