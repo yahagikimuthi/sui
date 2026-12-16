@@ -11,8 +11,8 @@ layout(location = 2) in vec4 a_color;
 layout(location = 0) out vec4 v_color;
 
 struct Fish {
-    vec3 pos;
-    vec3 velocity;
+    vec3 posWS;
+    vec3 dir;
 };
 
 layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBufferObject {
@@ -33,7 +33,7 @@ mat4 translate(mat4 m, vec3 v) {
 
 void main() {
     Fish self = fishes[gl_InstanceIndex];
-    mat4 model = translate(mat4(1.0), self.pos);
+    mat4 model = translate(mat4(1.0), self.posWS);
 
     vec4 posWS  = model * vec4(a_position, 1.0);
     gl_Position = ubo.proj * ubo.view * posWS;
