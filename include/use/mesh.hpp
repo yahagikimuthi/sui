@@ -101,14 +101,11 @@ class vertex_vector final : public std::vector<vertex> {
 
 [[nodiscard]] inline auto create_floor() noexcept -> vertex_vector {
     auto p = vertex_vector{
-        vertex{.position = {-0.5, 0, -0.5}, .normal = {0, 1, 0}, .color = white},
-        vertex{.position = {-0.5, 0, 0.5}, .normal = {0, 1, 0}, .color = red},
-        vertex{.position = {0.5, 0, 0.5}, .normal = {0, 1, 0}, .color = green},
-        vertex{.position = {0.5, 0, -0.5}, .normal = {0, 1, 0}, .color = blue}
+        vertex{.position = {-BOUND_XZ, 0, BOUND_XZ}, .normal = {0, 1, 0}, .color = white},
+        vertex{.position = {BOUND_XZ, 0, BOUND_XZ}, .normal = {0, 1, 0}, .color = red},
+        vertex{.position = {BOUND_XZ, 0, -BOUND_XZ}, .normal = {0, 1, 0}, .color = green},
+        vertex{.position = {-BOUND_XZ, 0, -BOUND_XZ}, .normal = {0, 1, 0}, .color = blue}
     };
-
-    p.position({BOUND_XZ / 2, 0, BOUND_XZ / 2});
-    p.scale(BOUND_XZ);
 
     return p;
 }

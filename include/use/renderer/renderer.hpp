@@ -30,9 +30,9 @@ class renderer final {
         if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
 
         auto rng    = std::mt19937{42};  // NOLINT
-        auto x_dist = std::uniform_real_distribution<float>{0, BOUND_XZ};
+        auto x_dist = std::uniform_real_distribution<float>{-BOUND_XZ, BOUND_XZ};
         auto y_dist = std::uniform_real_distribution<float>{0, BOUND_Y};
-        auto z_dist = std::uniform_real_distribution<float>{0, BOUND_XZ};
+        auto z_dist = std::uniform_real_distribution<float>{-BOUND_XZ, BOUND_XZ};
 
         auto fishes = std::vector<fish>(FISH_COUNT);
         for (auto& fish : fishes) {

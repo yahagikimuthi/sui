@@ -7,17 +7,12 @@
 
 #include "use/io/camera.hpp"
 #include "use/io/clock.hpp"
-#include "use/shader/macro.h"
 #include "use/structs.hpp"
 
 namespace use {
 class input final {
   public:
-    input() noexcept {
-        camera_.eye()[0] = BOUND_XZ / 2.f;
-        camera_.eye()[1] = BOUND_Y * 0.1f;
-        camera_.eye()[2] = BOUND_XZ / 2.f;
-    }
+    input() noexcept = default;
 
     void update(kgm::window& win) noexcept {
         clock_.tick();
