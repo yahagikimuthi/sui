@@ -9,7 +9,6 @@
 #include "use/renderer/descriptor.hpp"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
-#include "use/vertex.hpp"
 #include "use/vk.hpp"
 
 namespace use {
@@ -34,6 +33,14 @@ class pipeline_container final {
         return pipeline_container{
             std::move(*fish_comp), std::move(*fish_render), std::move(*std_render)
         };
+    }
+
+    [[nodiscard]] auto fish_comp() noexcept -> compute_pipeline<1>& { return fish_comp_; }
+
+    [[nodiscard]] auto fish_rendering() noexcept -> graphics_pipeline<1>& { return fish_render_; }
+
+    [[nodiscard]] auto standard_rendering() noexcept -> graphics_pipeline<1>& {
+        return std_render_;
     }
 
   private:
