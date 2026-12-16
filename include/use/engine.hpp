@@ -46,7 +46,7 @@ class engine final {
     void main_loop() noexcept {
         vk_.begin(win_.width(), win_.height());
 
-        renderer_.render(vk_.command(), input_.calc_ubo(win_), input_.delta());
+        renderer_.render(vk_, input_.calc_ubo(win_), input_.delta());
 
         vk_.end();
     }
