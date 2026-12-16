@@ -3,6 +3,12 @@
 #include <glm/glm.hpp>
 
 namespace use {
+struct vertex final {
+    glm::vec3                 position{};
+    glm::vec3                 normal{};
+    glm::vec<4, std::uint8_t> color{};
+};
+
 struct uniform_buffer_object final {
     alignas(16) glm::mat4 view;
     alignas(16) glm::mat4 proj;
