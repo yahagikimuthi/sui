@@ -14,7 +14,7 @@
 #include <glm/glm.hpp>
 
 #include "use/color.hpp"
-#include "use/vertex.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 class indices_container final {

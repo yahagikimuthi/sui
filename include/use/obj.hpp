@@ -9,7 +9,7 @@
 #include <happly.h>
 
 #include "use/mesh.hpp"
-#include "use/vertex.hpp"
+#include "use/structs.hpp"
 
 namespace use {
 [[nodiscard]] inline auto load_ply(const std::filesystem::path& path
