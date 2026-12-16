@@ -67,6 +67,7 @@ if(PROJECT_IS_TOP_LEVEL)
         -Wunreachable-code
         -Wimplicit-fallthrough
         -Wnoexcept
+        -Wpessimizing-move
         -fcf-protection
         -mtune=native
         -march=native
