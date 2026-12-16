@@ -93,10 +93,14 @@ class renderer final {
           fish_{std::move(fish)},
           standard_{std::move(standard)} {}
 
-    shader_container  shaders_;
-    buffer_container  buffers_;
-    descriptor<1>     global_desc_;
-    fish_renderer     fish_;
-    standard_renderer standard_;
+    shader_container     shaders_;
+    buffer_container     buffers_;
+    descriptor<1>        global_desc_;
+    descriptor<2>        fish_desc_;
+    compute_pipeline<1>  fish_comp_;
+    graphics_pipeline<1> fish_graphics_;
+    graphics_pipeline<1> std_graphics_;
+    fish_renderer        fish_;
+    standard_renderer    standard_;
 };
 }  // namespace use
