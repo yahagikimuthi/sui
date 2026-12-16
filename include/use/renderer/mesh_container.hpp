@@ -10,7 +10,7 @@ namespace use {
 class mesh_container final {
   public:
     [[nodiscard]] static auto create() noexcept -> std::expected<mesh_container, akr::error> {
-        auto fish = load_ply("../include/assets/fish.ply");
+        auto fish = load_ply("../assets/fish.ply");
         if (not fish) return akr::throw_runtime("Failed to load fish.");
 
         return mesh_container{std::move(*fish)};
