@@ -15,7 +15,7 @@ class input final {
   public:
     input() noexcept {
         camera_.eye()[0] = BOUND_XZ / 2.f;
-        camera_.eye()[1] = BOUND_Y / 2.f;
+        camera_.eye()[1] = BOUND_Y * 0.1f;
         camera_.eye()[2] = BOUND_XZ / 2.f;
     }
 
