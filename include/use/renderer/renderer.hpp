@@ -8,8 +8,9 @@
 #include "hgn/enums.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/renderer/container.hpp"
-#include "use/renderer/fish_renderer.hpp"
-#include "use/renderer/standard_renderer.hpp"
+#include "use/renderer/descriptor.hpp"
+#include "use/renderer/mesh_container.hpp"
+#include "use/renderer/pipeline.hpp"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
 #include "use/vk.hpp"
@@ -25,42 +26,21 @@ class renderer final {
         auto buffers = buffer_container::create(vk.allocator());
         if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
 
-        auto global_desc_layout = vk.device()
-                                      .get_descriptor_set_layout_creator()
-                                      .get_binding_pusher()
-                                      .binding(GLOBAL_BINDING)
-                                      .shader_stage(hgn::shader_stage_flag_bits::vertex)
-                                      .type(hgn::descriptor_type::uniform_buffer)
-                                      .push()
-                                      .create();
-        if (not global_desc_layout)
-            return akr::throw_runtime("Failed to create descriptor set layout.");
-        auto global_desc = descriptor<1>{std::move(*global_desc_layout)};
+        auto descs = descriptor_container::create(vk, *buffers);
+        if (not descs) return descs.error().rethrow_runtime("Failed to create descriptors.");
 
-        auto set = vk.descriptor_pool().get_descriptor_set(global_desc.layout());
-        if (not set) return akr::throw_runtime("Failed to get global descriptor set.");
-        set->get_writer()
-            .get_pusher()
-            .binding(GLOBAL_BINDING)
-            .buffer(buffers->uniform())
-            .type(hgn::descriptor_type::uniform_buffer)
-            .push()
-            .write();
-        global_desc.push(*set);
+        auto pipes = pipeline_container::create(vk, *descs, *shaders);
+        if (not pipes) return pipes.error().rethrow_runtime("Failed to create pipelines.");
 
-        auto fish = fish_renderer::create(vk, *shaders, *buffers, global_desc.layout());
-        if (not fish) return fish.error().rethrow_runtime("Failed to create fish renderer.");
-
-        auto standard = standard_renderer::create(vk, *shaders, global_desc.layout());
-        if (not standard)
-            return standard.error().rethrow_runtime("Failed to create standard renderer.");
+        auto meshes = mesh_container::create();
+        if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
 
         return renderer{
             std::move(*shaders),
             std::move(*buffers),
-            std::move(global_desc),
-            std::move(*fish),
-            std::move(*standard)
+            std::move(*descs),
+            std::move(*pipes),
+            std::move(*meshes)
         };
     }
 
@@ -72,35 +52,62 @@ class renderer final {
         buffers_.reset();
         cmd.bind_vertex_buffer(buffers_.vertex());
         cmd.bind_index_buffer(buffers_.index());
+
+        auto first_index   = 0u;
+        auto vertex_offset = 0u;
+
         cmd.bind_descriptor_set(
-            standard_.layout(), global_desc_.get(), hgn::pipeline_bind_point::graphics
+            pipes_.standard_rendering().layout(),
+            descs_.global().set(),
+            hgn::pipeline_bind_point::graphics
         );
         buffers_.uniform().cpy(global_ubo);
-        standard_.render(cmd, buffers_);
+
+        cmd.bind_pipeline(pipes_.standard_rendering().pipe());
+
+        auto& floor = meshes_.floor();
+        buffers_.vertex().cpy(meshes_.floor().as_vector());
+        buffers_.index().cpy(meshes_.floor().indices());
+        cmd.push_constants(
+            pipes_.standard_rendering().layout(), hgn::shader_stage_flag_bits::vertex, floor.model()
+        );
+        cmd.draw_indexed(
+            static_cast<std::uint32_t>(floor.indices().size()), 1, first_index, vertex_offset
+        );
+        first_index += static_cast<std::uint32_t>(floor.indices().size());
+        vertex_offset += static_cast<std::uint32_t>(floor.size());
+
+        auto& fish = meshes_.fish();
+        buffers_.vertex().cpy(fish.as_vector());
+        buffers_.index().cpy(fish.indices());
+        cmd.push_constants(
+            pipes_.standard_rendering().layout(), hgn::shader_stage_flag_bits::vertex, fish.model()
+        );
+        cmd.draw_indexed(
+            static_cast<std::uint32_t>(fish.indices().size()), 1, first_index, vertex_offset
+        );
+        first_index += static_cast<std::uint32_t>(fish.indices().size());
+        vertex_offset += static_cast<std::uint32_t>(fish.size());
     }
 
   private:
     renderer(
-        shader_container  shaders,
-        buffer_container  buffers,
-        descriptor<1>     global_desc,
-        fish_renderer     fish,
-        standard_renderer standard
+        shader_container     shaders,
+        buffer_container     buffers,
+        descriptor_container descs,
+        pipeline_container   pipes,
+        mesh_container       meshes
     ) noexcept
         : shaders_{std::move(shaders)},
           buffers_{std::move(buffers)},
-          global_desc_{std::move(global_desc)},
-          fish_{std::move(fish)},
-          standard_{std::move(standard)} {}
+          descs_{std::move(descs)},
+          pipes_{std::move(pipes)},
+          meshes_{std::move(meshes)} {}
 
     shader_container     shaders_;
     buffer_container     buffers_;
-    descriptor<1>        global_desc_;
-    descriptor<2>        fish_desc_;
-    compute_pipeline<1>  fish_comp_;
-    graphics_pipeline<1> fish_graphics_;
-    graphics_pipeline<1> std_graphics_;
-    fish_renderer        fish_;
-    standard_renderer    standard_;
+    descriptor_container descs_;
+    pipeline_container   pipes_;
+    mesh_container       meshes_;
 };
 }  // namespace use
