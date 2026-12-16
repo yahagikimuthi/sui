@@ -19,15 +19,13 @@ class descriptor final {
 
     [[nodiscard]] auto layout() noexcept -> hgn::descriptor_set_layout& { return layout_; }
 
-    [[nodiscard]] auto get() noexcept -> hgn::descriptor_set&
+    [[nodiscard]] auto set() noexcept -> hgn::descriptor_set&
         requires(N == 1)
     {
         return sets_.front();
     }
 
-    [[nodiscard]] auto get(const std::size_t i) noexcept -> hgn::descriptor_set&
-        requires(N != 1)
-    {
+    [[nodiscard]] auto set(const std::size_t i) noexcept -> hgn::descriptor_set& {
         return sets_[i];
     }
 
@@ -45,13 +43,13 @@ class pipeline final {
 
     [[nodiscard]] auto layout() noexcept -> hgn::pipeline_layout& { return layout_; }
 
-    [[nodiscard]] auto get() noexcept -> PipelineType&
+    [[nodiscard]] auto pipe() noexcept -> PipelineType&
         requires(N == 1)
     {
         return pipes_.front();
     }
 
-    [[nodiscard]] auto get(const std::size_t i) noexcept -> PipelineType& { return pipes_[i]; }
+    [[nodiscard]] auto pipe(const std::size_t i) noexcept -> PipelineType& { return pipes_[i]; }
 
   private:
     hgn::pipeline_layout                 layout_;
