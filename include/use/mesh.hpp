@@ -14,6 +14,7 @@
 #include <glm/glm.hpp>
 
 #include "use/color.hpp"
+#include "use/shader/macro.h"
 #include "use/structs.hpp"
 
 namespace use {
@@ -100,15 +101,14 @@ class vertex_vector final : public std::vector<vertex> {
 
 [[nodiscard]] inline auto create_floor() noexcept -> vertex_vector {
     auto p = vertex_vector{
-        vertex{.position = {-1, 0, -1}, .normal = {0, 1, 0}, .color = white},
-        vertex{.position = {-1, 0, 1}, .normal = {0, 1, 0}, .color = red},
-        vertex{.position = {1, 0, 1}, .normal = {0, 1, 0}, .color = green},
-        vertex{.position = {1, 0, -1}, .normal = {0, 1, 0}, .color = blue}
+        vertex{.position = {-0.5, 0, -0.5}, .normal = {0, 1, 0}, .color = white},
+        vertex{.position = {-0.5, 0, 0.5}, .normal = {0, 1, 0}, .color = red},
+        vertex{.position = {0.5, 0, 0.5}, .normal = {0, 1, 0}, .color = green},
+        vertex{.position = {0.5, 0, -0.5}, .normal = {0, 1, 0}, .color = blue}
     };
 
-    p.origin({0, 0, 0});
-    p.scale(50);
-    p.position({0, -10, 0});
+    p.position({BOUND_XZ / 2, 0, BOUND_XZ / 2});
+    p.scale(BOUND_XZ);
 
     return p;
 }

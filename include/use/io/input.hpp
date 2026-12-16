@@ -14,9 +14,9 @@ namespace use {
 class input final {
   public:
     input() noexcept {
-        camera_.eye()[0] = BOUND_X / 2.f;
+        camera_.eye()[0] = BOUND_XZ / 2.f;
         camera_.eye()[1] = BOUND_Y / 2.f;
-        camera_.eye()[2] = BOUND_Z / 2.f;
+        camera_.eye()[2] = BOUND_XZ / 2.f;
     }
 
     void update(kgm::window& win) noexcept {

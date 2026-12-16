@@ -15,7 +15,6 @@
 
 #define FISH_COUNT 1000
 
-#define BOUND_X 50
-#define BOUND_Y 30
-#define BOUND_Z 50
+#define BOUND_XZ 100
+#define BOUND_Y 60
 #endif
