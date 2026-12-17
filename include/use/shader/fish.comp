@@ -11,6 +11,11 @@ struct Fish {
     vec3 vel;
 };
 
+struct Adjustment {
+    float adjust;
+    float radius;
+};
+
 layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_IN) buffer readonly inData {
     Fish inFishes[];
 };
@@ -21,7 +26,23 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT) buf
 
 layout(std140, push_constant) uniform PushConstant {
     float deltaTime;
+    Adjustment separate;
 } push;
+
+vec3 calcSeparateForce(Fish self, Adjustment adjust) {
+    vec3 force = vec3(0.f);
+
+    for (uint idx = 0; idx > FISH_COUNT; ++idx) {
+        Fish other = inFishes[idx];
+        vec3 posDiff = other.pos - self.pos;
+        if (dot(posDiff, posDiff) > adjust.radius) continue;
+
+        vec3 velDiff = other.vel - self.vel;
+        force += (self.vel - other.vel) / dot(velDiff, velDiff);
+    }
+
+    return force * adjust.adjust;
+}
 
 void main() {
     uint idx = gl_GlobalInvocationID.x;
@@ -29,6 +50,11 @@ void main() {
 
     vec3 pos = inFishes[idx].pos;
     vec3 vel = inFishes[idx].vel;
+
+    vec3 separateForce = calcSeparateForce(inFishes[idx], push.separate);
+    vec3 totalForce = separateForce;
+
+    vel += totalForce;
 
     if (pos.x < -BOUND_XZ) {
         pos.x = -BOUND_XZ;

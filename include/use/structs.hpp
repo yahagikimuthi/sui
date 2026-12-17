@@ -14,7 +14,7 @@ struct uniform_buffer_object final {
     alignas(16) glm::mat4 proj;
 };
 
-struct push_constant final {
+struct push_graphics final {
     alignas(16) glm::mat4 model{1.f};
 };
 
@@ -23,7 +23,13 @@ struct fish final {
     alignas(16) glm::vec3 vel;
 };
 
-struct push_constant_comp final {
-    float delta_time;
+struct adjustment final {
+    float adjust;
+    float radius;
+};
+
+struct push_comp final {
+    float      delta_time;
+    adjustment separate;
 };
 }  // namespace use
