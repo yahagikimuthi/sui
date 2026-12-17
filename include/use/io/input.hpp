@@ -12,7 +12,7 @@
 namespace use {
 class input final {
   public:
-    input() noexcept = default;
+    input() noexcept { camera_.eye()[1] = 5.f; }
 
     void update(kgm::window& win) noexcept {
         clock_.tick();
