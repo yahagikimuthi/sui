@@ -18,7 +18,7 @@ add_library(sui INTERFACE)
 add_library(sui::sui ALIAS sui)
 
 target_include_directories(sui INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 include(FetchContent)
@@ -33,7 +33,7 @@ FetchContent_MakeAvailable(hgn)
 FetchContent_Declare(
     akr
     GIT_REPOSITORY https://github.com/yahagikimuthi/akr.git
-    GIT_TAG v2.1.0
+    GIT_TAG v2.3.0
 )
 FetchContent_MakeAvailable(akr)
 
