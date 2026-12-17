@@ -30,9 +30,9 @@ class renderer final {
         if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
 
         auto rng    = std::mt19937{42};  // NOLINT
-        auto x_dist = std::uniform_real_distribution<float>{-BOUND_XZ, BOUND_XZ};
-        auto y_dist = std::uniform_real_distribution<float>{0, BOUND_Y};
-        auto z_dist = std::uniform_real_distribution<float>{-BOUND_XZ, BOUND_XZ};
+        auto x_dist = std::uniform_real_distribution<float>{-10, 10};
+        auto y_dist = std::uniform_real_distribution<float>{0, 10};
+        auto z_dist = std::uniform_real_distribution<float>{-10, 10};
 
         auto vxz_dist = std::uniform_real_distribution<float>{-5, 5};
         auto vy_dist  = std::uniform_real_distribution<float>{-2.5, 2.5};
@@ -108,7 +108,7 @@ class renderer final {
         cmd.push_constants(
             pipes_.fish_comp().layout(),
             hgn::shader_stage_flag_bits::compute,
-            push_comp{.delta_time = delta, .separate = {.adjust = 2.0, .radius = 5.0}}
+            push_comp{.separate = {.adjust = 0.f, .radius = 1.0}, .delta_time = delta}
         );
         cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
 
