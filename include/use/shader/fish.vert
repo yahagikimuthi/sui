@@ -21,18 +21,19 @@ layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBuffer
 }
 ubo;
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT) buffer readonly FishData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
+    buffer readonly FishData {
     Fish fishes[];
 };
 
 mat4 translate(mat4 m, vec3 v) {
     mat4 result = m;
-    result[3] = m[0] * v.x + m[1] * v.y + m[2] * v.z + m[3];
+    result[3]   = m[0] * v.x + m[1] * v.y + m[2] * v.z + m[3];
     return result;
 }
 
 void main() {
-    Fish self = fishes[gl_InstanceIndex];
+    Fish self  = fishes[gl_InstanceIndex];
     mat4 model = translate(mat4(1.0), self.posWS);
 
     vec4 posWS  = model * vec4(a_position, 1.0);
