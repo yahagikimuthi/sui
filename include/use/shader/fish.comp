@@ -41,7 +41,7 @@ void main() {
     if (pos.y < -BOUND_Y) {
         pos.y = -BOUND_Y;
         vel.y = -vel.y;
-    } else if (pos.x > BOUND_Y) {
+    } else if (pos.y > BOUND_Y) {
         pos.y = BOUND_Y;
         vel.y = -vel.y;
     }
