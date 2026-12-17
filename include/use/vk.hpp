@@ -285,7 +285,7 @@ class vk_context final {
         cmd_.get_begin_renderer()
             .extent(swapchain_.extent())
             .color_image_view(views_[image_idx_])
-            .clear_color(0.541f, 0.761f, 0.867f, 1.f)
+            .clear_color(0.f, 0.f, 0.5f, 1.f)
             .depth_image_view(depth_view_)
             .begin();
     }
