@@ -61,7 +61,7 @@ class pipeline_container final {
                           .add_layout(vk.empty_descriptor_set_layout())
                           .add_layout(descriptors.fish().layout())
                           .get_push_constant_adder()
-                          .size(sizeof(push_constant_comp))
+                          .size(sizeof(push_comp))
                           .stage_flags(hgn::shader_stage_flag_bits::compute)
                           .push()
                           .create();
@@ -123,7 +123,7 @@ class pipeline_container final {
                           .get_pipeline_layout_creator()
                           .add_layout(descriptors.global().layout())
                           .get_push_constant_adder()
-                          .size(sizeof(push_constant))
+                          .size(sizeof(push_graphics))
                           .stage_flags(hgn::shader_stage_flag_bits::vertex)
                           .push()
                           .create();
