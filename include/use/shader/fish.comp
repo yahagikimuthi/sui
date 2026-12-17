@@ -30,13 +30,27 @@ void main() {
     vec3 pos = inFishes[idx].pos;
     vec3 vel = inFishes[idx].vel;
 
-    if (pos.x < -BOUND_XZ || pos.x > BOUND_XZ) {
+    if (pos.x < -BOUND_XZ) {
+        pos.x = -BOUND_XZ;
+        vel.x = -vel.x;
+    } else if (pos.x > BOUND_XZ) {
+        pos.x = BOUND_XZ;
         vel.x = -vel.x;
     }
-    if (pos.y < -BOUND_Y || pos.y > BOUND_Y) {
+
+    if (pos.y < -BOUND_Y) {
+        pos.y = -BOUND_Y;
+        vel.y = -vel.y;
+    } else if (pos.x > BOUND_Y) {
+        pos.y = BOUND_Y;
         vel.y = -vel.y;
     }
-    if (pos.z < -BOUND_XZ || pos.z > BOUND_XZ) {
+    
+    if (pos.z < -BOUND_XZ) {
+        pos.z = -BOUND_XZ;
+        vel.z = -vel.z;
+    } else if (pos.x > BOUND_XZ) {
+        pos.z = BOUND_XZ;
         vel.z = -vel.z;
     }
 
