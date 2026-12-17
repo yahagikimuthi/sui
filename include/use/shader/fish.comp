@@ -45,11 +45,11 @@ void main() {
         pos.y = BOUND_Y;
         vel.y = -vel.y;
     }
-    
+
     if (pos.z < -BOUND_XZ) {
         pos.z = -BOUND_XZ;
         vel.z = -vel.z;
-    } else if (pos.x > BOUND_XZ) {
+    } else if (pos.z > BOUND_XZ) {
         pos.z = BOUND_XZ;
         vel.z = -vel.z;
     }
