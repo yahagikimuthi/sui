@@ -23,32 +23,6 @@ layout(std140, push_constant) uniform PushConstant {
     float deltaTime;
 } push;
 
-vec3 steerBounds(vec3 pos) {
-    vec3 force = vec3(0.0);
-    const float margin = 10;
-    const float turnFactor = 2;
-
-    if (pos.x > BOUND_XZ - margin) {
-        force.x -= turnFactor * ((pos.x - (BOUND_XZ - margin)) / margin);
-    } else if (pos.x < -BOUND_XZ + margin) {
-        force.x += turnFactor * (((-BOUND_XZ + margin) - pos.x) / margin);
-    }
-
-    if (pos.y > BOUND_Y - margin) {
-        force.y -= turnFactor * ((pos.y - (BOUND_Y - margin)) / margin);
-    } else if (pos.y < -BOUND_Y + margin) {
-        force.y += turnFactor * (((-BOUND_Y + margin) - pos.y) / margin);
-    }
-
-    if (pos.z > BOUND_XZ - margin) {
-        force.z -= turnFactor * ((pos.z - (BOUND_XZ - margin)) / margin);
-    } else if (pos.z < -BOUND_XZ + margin) {
-        force.z += turnFactor * (((-BOUND_XZ + margin) - pos.z) / margin);
-    }
-
-    return force;
-}
-
 void main() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx >= FISH_COUNT) return;
@@ -58,13 +32,8 @@ void main() {
     vec3 pos = inFishes[idx].pos;
     vec3 dir = inFishes[idx].dir;
 
-    vec3 boundForce = steerBounds(pos);
-    vec3 totalForce = boundForce;
-
-    dir = normalize(dir + totalForce * push.deltaTime);
     pos += dir * speed * push.deltaTime;
 
     Fish next = {pos, dir};
-
     outFishes[idx] = next;
 }
