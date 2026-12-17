@@ -52,6 +52,6 @@ struct input final {
 
     button_input<key::last>          keys;
     button_input<mouse_button::last> mouse_buttons;
-    glm::vec2                        cursor_{};
+    glm::vec2                        cursor{};
 };
 }  // namespace kgm::detail

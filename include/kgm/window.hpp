@@ -46,14 +46,14 @@ class window final {
         });
 
         glfwSetCursorPosCallback(&get(), [](raw::window* ptr, double x, double y) noexcept -> void {
-            auto& self          = *static_cast<window*>(glfwGetWindowUserPointer(ptr));
-            self.input_.cursor_ = {x, y};
+            auto& self         = *static_cast<window*>(glfwGetWindowUserPointer(ptr));
+            self.input_.cursor = {x, y};
         });
 
         auto cursor_x = 0.0;
         auto cursor_y = 0.0;
         glfwGetCursorPos(&get(), &cursor_x, &cursor_y);
-        input_.cursor_ = {cursor_x, cursor_y};
+        input_.cursor = {cursor_x, cursor_y};
 
         static constinit auto flag = true;
         assert(flag);
@@ -111,7 +111,7 @@ class window final {
 
     [[nodiscard]] auto height() const noexcept -> std::uint32_t { return extent_[1]; }
 
-    [[nodiscard]] auto cursor() const noexcept -> glm::vec2 { return input_.cursor_; }
+    [[nodiscard]] auto cursor() const noexcept -> glm::vec2 { return input_.cursor; }
 
     [[nodiscard]] auto cursor_input_mode() noexcept -> enum cursor {
         return static_cast<enum cursor>(glfwGetInputMode(&get(), GLFW_CURSOR));
