@@ -29,7 +29,10 @@ struct adjustment final {
 };
 
 struct push_comp final {
-    float      delta_time;
     adjustment separate;
+    float      delta_time;
 };
+
+static_assert(sizeof(push_graphics) < 128);
+static_assert(sizeof(push_comp) < 128);
 }  // namespace use
