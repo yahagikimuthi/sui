@@ -8,7 +8,7 @@ layout(local_size_x = 256) in;
 
 struct Fish {
     vec3 pos;
-    vec3 dir;
+    vec3 vel;
 };
 
 layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_IN) buffer readonly inData {
@@ -27,13 +27,21 @@ void main() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx >= FISH_COUNT) return;
 
-    const float speed = 10;
-
     vec3 pos = inFishes[idx].pos;
-    vec3 dir = inFishes[idx].dir;
+    vec3 vel = inFishes[idx].vel;
 
-    pos += dir * speed * push.deltaTime;
+    if (pos.x < -BOUND_XZ || pos.x > BOUND_XZ) {
+        vel.x = -vel.x;
+    }
+    if (pos.y < -BOUND_Y || pos.y > BOUND_Y) {
+        vel.y = -vel.y;
+    }
+    if (pos.z < -BOUND_XZ || pos.z > BOUND_XZ) {
+        vel.z = -vel.z;
+    }
 
-    Fish next = {pos, dir};
+    pos += vel * push.deltaTime;
+
+    Fish next = {pos, vel};
     outFishes[idx] = next;
 }

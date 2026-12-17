@@ -12,7 +12,7 @@ layout(location = 0) out vec4 v_color;
 
 struct Fish {
     vec3 posWS;
-    vec3 dir;
+    vec3 vel;
 };
 
 layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBufferObject {
