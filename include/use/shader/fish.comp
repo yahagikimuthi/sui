@@ -20,29 +20,16 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_IN) buff
     Fish inFishes[];
 };
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT) buffer writeonly outData {
+layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
+    buffer writeonly outData {
     Fish outFishes[];
 };
 
-layout(std140, push_constant) uniform PushConstant {
-    float deltaTime;
+layout(std430, push_constant) uniform PushConstant {
     Adjustment separate;
-} push;
-
-vec3 calcSeparateForce(Fish self, Adjustment adjust) {
-    vec3 force = vec3(0.f);
-
-    for (uint idx = 0; idx > FISH_COUNT; ++idx) {
-        Fish other = inFishes[idx];
-        vec3 posDiff = other.pos - self.pos;
-        if (dot(posDiff, posDiff) > adjust.radius) continue;
-
-        vec3 velDiff = other.vel - self.vel;
-        force += (self.vel - other.vel) / dot(velDiff, velDiff);
-    }
-
-    return force * adjust.adjust;
+    float      deltaTime;
 }
+push;
 
 void main() {
     uint idx = gl_GlobalInvocationID.x;
@@ -51,10 +38,43 @@ void main() {
     vec3 pos = inFishes[idx].pos;
     vec3 vel = inFishes[idx].vel;
 
-    vec3 separateForce = calcSeparateForce(inFishes[idx], push.separate);
-    vec3 totalForce = separateForce;
+    vec3  sepForce    = vec3(0.0);
+    int   sepCount    = 0;
+    float sepRadiusSq = push.separate.radius * push.separate.radius;
 
-    vel += totalForce;
+    for (uint i = 0; i < FISH_COUNT; ++i) {
+        if (i == idx) continue;
+
+        vec3  diff   = pos - inFishes[i].pos;
+        float distSq = dot(diff, diff);
+
+        if (distSq > 0.001 && distSq < sepRadiusSq) {
+            sepForce += diff / distSq;
+            ++sepCount;
+        }
+    }
+
+    vec3        acceleration = vec3(0.0);
+    const float maxSpeed     = 10.0;
+    const float minSpeed     = 2.0;
+    const float maxForce     = 10.0;
+    if (sepCount > 0) {
+        sepForce /= float(sepCount);
+        float len = length(sepForce);
+        if (len > 0.0001) {
+            vec3 desired = (sepForce / len) * maxSpeed;
+            vec3 steer   = desired - vel;
+
+            float steerLen = length(steer);
+            if (steerLen > maxForce) {
+                steer = (steer / steerLen) * maxForce;
+            }
+
+            acceleration += steer * 1.0;
+        }
+    }
+
+    vel += acceleration * push.deltaTime;
 
     if (pos.x < -BOUND_XZ) {
         pos.x = -BOUND_XZ;
@@ -64,8 +84,8 @@ void main() {
         vel.x = -vel.x;
     }
 
-    if (pos.y < -BOUND_Y) {
-        pos.y = -BOUND_Y;
+    if (pos.y < 0) {
+        pos.y = 0;
         vel.y = -vel.y;
     } else if (pos.y > BOUND_Y) {
         pos.y = BOUND_Y;
@@ -82,6 +102,6 @@ void main() {
 
     pos += vel * push.deltaTime;
 
-    Fish next = {pos, vel};
+    Fish next      = {pos, vel};
     outFishes[idx] = next;
 }
