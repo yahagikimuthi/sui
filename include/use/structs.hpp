@@ -20,7 +20,7 @@ struct push_constant final {
 
 struct fish final {
     alignas(16) glm::vec3 pos;
-    alignas(16) glm::vec3 dir;
+    alignas(16) glm::vec3 vel;
 };
 
 struct push_constant_comp final {
