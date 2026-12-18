@@ -27,6 +27,7 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
 
 layout(std430, push_constant) uniform PushConstant {
     Adjustment separate;
+    Adjustment alignment;
     float      deltaTime;
 }
 push;
@@ -53,6 +54,10 @@ vec3 forceToSteer(vec3 currentVel, vec3 force) {
     return steer;
 }
 
+float square(float n) {
+    return n * n;
+}
+
 void main() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx >= FISH_COUNT) return;
@@ -60,19 +65,27 @@ void main() {
     vec3 pos = inFishes[idx].pos;
     vec3 vel = inFishes[idx].vel;
 
-    vec3  sepForce    = vec3(0.0);
-    int   sepCount    = 0;
-    float sepRadiusSq = push.separate.radius * push.separate.radius;
+    vec3  sepForce = vec3(0.0);
+    vec3  alignSumVel;
+    uint  alignCount    = 0;
+    uint  sepCount      = 0;
+    float sepRadiusSq   = square(push.separate.radius);
+    float alignRadiusSq = square(push.alignment.radius);
 
     for (uint i = 0; i < FISH_COUNT; ++i) {
         if (i == idx) continue;
 
         vec3  diff   = pos - inFishes[i].pos;
         float distSq = dot(diff, diff);
+        if (distSq < epsilon) continue;
 
-        if (distSq > epsilon && distSq < sepRadiusSq) {
+        if (distSq < sepRadiusSq) {
             sepForce += diff / distSq;
             ++sepCount;
+        }
+
+        if (distSq < alignRadiusSq) {
+            alignSumVel += inFishes[i].vel;
         }
     }
 
@@ -81,6 +94,12 @@ void main() {
         sepForce /= float(sepCount);
         vec3 sepSteer = forceToSteer(vel, sepForce);
         acceleration += sepSteer * push.separate.weight;
+    }
+
+    if (alignCount != 0) {
+        vec3 alignForce = alignSumVel / float(alignCount);
+        vec3 alignSteer = forceToSteer(vel, sepForce);
+        acceleration += alignSteer * push.alignment.weight;
     }
 
     vel += acceleration * push.deltaTime;
