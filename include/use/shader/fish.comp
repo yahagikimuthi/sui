@@ -34,35 +34,15 @@ push;
 const float maxSpeed = 10.0;
 const float minSpeed = 2.0;
 const float maxForce = 10.0;
+const float epsilon  = 0.001;
 
-vec3 calcSeparateSteering(uint idx) {
-    vec3 pos = inFishes[idx].pos;
-    vec3 vel = inFishes[idx].vel;
-
-    float radiusSq = push.separate.radius * push.separate.radius;
-    vec3  force    = vec3(0.0);
-    uint  sepCount = 0;
-    for (uint i = 0; i < FISH_COUNT; ++i) {
-        if (i == idx) continue;
-
-        vec3  diff   = pos - inFishes[i].pos;
-        float distSq = dot(diff, diff);
-
-        if (distSq > 0.001 && distSq < radiusSq) {
-            force += diff / distSq;
-            ++sepCount;
-        }
-    }
-    if (sepCount == 0) return vec3(0.0);
-
-    force /= float(sepCount);
-
+vec3 forceToSteer(vec3 currentVel, vec3 force) {
     float forceLen = length(force);
-    if (forceLen < 0.001) return vec3(0.0);
+    if (forceLen < epsilon) return vec3(0.0);
 
     vec3 forceNorm = force / forceLen;
     vec3 desired   = forceNorm * maxSpeed;
-    vec3 steer     = desired - vel;
+    vec3 steer     = desired - currentVel;
 
     float steerLen = length(steer);
     if (steerLen > maxForce) {
@@ -80,8 +60,28 @@ void main() {
     vec3 pos = inFishes[idx].pos;
     vec3 vel = inFishes[idx].vel;
 
-    vec3 sepSteer     = calcSeparateSteering(idx);
-    vec3 acceleration = sepSteer * push.separate.weight;
+    vec3  sepForce    = vec3(0.0);
+    int   sepCount    = 0;
+    float sepRadiusSq = push.separate.radius * push.separate.radius;
+
+    for (uint i = 0; i < FISH_COUNT; ++i) {
+        if (i == idx) continue;
+
+        vec3  diff   = pos - inFishes[i].pos;
+        float distSq = dot(diff, diff);
+
+        if (distSq > epsilon && distSq < sepRadiusSq) {
+            sepForce += diff / distSq;
+            ++sepCount;
+        }
+    }
+
+    vec3 acceleration = vec3(0.0);
+    if (sepCount != 0) {
+        sepForce /= float(sepCount);
+        vec3 sepSteer = forceToSteer(vel, sepForce);
+        acceleration += sepSteer * push.separate.weight;
+    }
 
     vel += acceleration * push.deltaTime;
 
