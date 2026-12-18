@@ -11,7 +11,7 @@ struct Fish {
     vec3 vel;
 };
 
-struct Adjustment {
+struct Parameter {
     float weight;
     float radius;
 };
@@ -26,9 +26,9 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
 };
 
 layout(std430, push_constant) uniform PushConstant {
-    Adjustment separate;
-    Adjustment alignment;
-    float      deltaTime;
+    Parameter separate;
+    Parameter alignment;
+    float     deltaTime;
 }
 push;
 
@@ -86,6 +86,7 @@ void main() {
 
         if (distSq < alignRadiusSq) {
             alignSumVel += inFishes[i].vel;
+            alignCount += 1;
         }
     }
 
