@@ -112,11 +112,7 @@ class renderer final {
         cmd.push_constants(
             pipes_.fish_comp().layout(),
             hgn::shader_stage_flag_bits::compute,
-            push_comp{
-                .separate   = {.weight = 0.f, .radius = 1.f},
-                .alignment  = {.weight = 1.f, .radius = 2.f},
-                .delta_time = delta
-            }
+            push_comp{.delta_time = delta}
         );
         cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
 
