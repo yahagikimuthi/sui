@@ -29,26 +29,27 @@ layout(std430, push_constant) uniform PushConstant {
     Parameter separate;
     Parameter alignment;
     Parameter cohesion;
+    float     maxSpeed;
+    float     minSpeed;
+    float     maxForce;
     float     deltaTime;
 }
 push;
 
-const float maxSpeed = 10.0;
-const float maxForce = 10.0;
-const float epsilon  = 0.001;
+const float epsilon = 0.001;
 
 vec3 forceToSteer(vec3 currentVel, vec3 force) {
     float forceLen = length(force);
     if (forceLen < epsilon) return vec3(0.0);
 
     vec3 forceNorm = force / forceLen;
-    vec3 desired   = forceNorm * maxSpeed;
+    vec3 desired   = forceNorm * push.maxSpeed;
     vec3 steer     = desired - currentVel;
 
     float steerLen = length(steer);
-    if (steerLen > maxForce) {
+    if (steerLen > push.maxForce) {
         vec3 steerNorm = steer / steerLen;
-        steer          = steerNorm * maxForce;
+        steer          = steerNorm * push.maxForce;
     }
 
     return steer;
@@ -56,6 +57,16 @@ vec3 forceToSteer(vec3 currentVel, vec3 force) {
 
 float square(float n) {
     return n * n;
+}
+
+vec3 clampVel(vec3 vel) {
+    float len = length(vel);
+    if (len < push.minSpeed) {
+        return vel / len * push.minSpeed;
+    } else if (len > push.maxSpeed) {
+        return vel / len * push.maxSpeed;
+    }
+    return vel;
 }
 
 void main() {
