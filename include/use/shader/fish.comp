@@ -154,6 +154,7 @@ void main() {
         vel.z = -vel.z;
     }
 
+    vel = clampVel(vel);
     pos += vel * push.deltaTime;
 
     Fish next      = {pos, vel};
