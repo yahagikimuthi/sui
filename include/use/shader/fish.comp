@@ -62,7 +62,7 @@ float square(float n) {
 vec3 clampVel(vec3 vel) {
     float len = length(vel);
     if (len < push.minSpeed) {
-        return vel / len * push.minSpeed;
+        return vel / epsilon * push.minSpeed;
     } else if (len > push.maxSpeed) {
         return vel / len * push.maxSpeed;
     }
