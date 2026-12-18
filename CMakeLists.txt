@@ -46,6 +46,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(tracy)
 
+FetchContent_Declare(
+    sbwi
+    GIT_REPOSITORY https://github.com/yahagikimuthi/sbwi.git
+    GIT_TAG v1.0.0
+)
+FetchContent_MakeAvailable(sbwi)
+
 target_link_libraries(sui INTERFACE
     Vulkan::Vulkan
     glfw
@@ -53,6 +60,7 @@ target_link_libraries(sui INTERFACE
     hgn::hgn
     akr::akr
     Tracy::TracyClient
+    sbwi::sbwi
 )
 
 if(PROJECT_IS_TOP_LEVEL)
