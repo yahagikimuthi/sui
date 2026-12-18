@@ -30,6 +30,7 @@ struct adjustment final {
 
 struct push_comp final {
     adjustment separate;
+    adjustment alignment;
     float      delta_time;
 };
 

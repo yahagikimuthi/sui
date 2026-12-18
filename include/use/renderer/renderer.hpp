@@ -34,21 +34,25 @@ class renderer final {
         auto y_dist = std::uniform_real_distribution<float>{0, 10};
         auto z_dist = std::uniform_real_distribution<float>{-10, 10};
 
-        auto vxz_dist = std::uniform_real_distribution<float>{-5, 5};
-        auto vy_dist  = std::uniform_real_distribution<float>{-2.5, 2.5};
+        auto vxz_dist = std::uniform_real_distribution<float>{-10, 10};
+        auto vy_dist  = std::uniform_real_distribution<float>{-5, 5};
 
         auto fishes = std::vector<fish>(FISH_COUNT);
-        for (auto& fish : fishes) {
+        for (auto [i, fish] : std::views::enumerate(fishes)) {
             const auto x = x_dist(rng);
             const auto y = y_dist(rng);
             const auto z = z_dist(rng);
+            fish.pos     = {x, y, z};
 
             const auto vx = vxz_dist(rng);
             const auto vy = vy_dist(rng);
             const auto vz = vxz_dist(rng);
-
-            fish.pos = {x, y, z};
-            fish.vel = {vx, vy, vz};
+            fish.vel      = {vx, vy, vz};
+            if (i % 2 == 0) {
+                fish.pos[0] += 20;
+            } else {
+                fish.pos[0] -= 20;
+            }
         }
 
         auto staging = vk.allocator()
@@ -108,7 +112,11 @@ class renderer final {
         cmd.push_constants(
             pipes_.fish_comp().layout(),
             hgn::shader_stage_flag_bits::compute,
-            push_comp{.separate = {.weight = 1.f, .radius = 1.0}, .delta_time = delta}
+            push_comp{
+                .separate   = {.weight = 0.f, .radius = 1.f},
+                .alignment  = {.weight = 1.f, .radius = 2.f},
+                .delta_time = delta
+            }
         );
         cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
 
