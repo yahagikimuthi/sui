@@ -26,28 +26,24 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
     Fish fishes[];
 };
 
-mat4 translate(mat4 m, vec3 v) {
-    mat4 result = m;
-    result[3]   = m[0] * v.x + m[1] * v.y + m[2] * v.z + m[3];
-    return result;
-}
+mat4 buildModelMatrix(vec3 pos, vec3 vel) {
+    float speedSq = dot(vel, vel);
 
-mat4 buildModelMatrix(vec3 pos, vec3 dir) {
-    float lenSq = dot(dir, dir);
-    mat3  rot   = mat3(1.0);
-
-    if (lenSq > 1e-8) {
-        vec3 fwd   = dir * inversesqrt(lenSq);
+    vec3 right, up, fwd;
+    if (speedSq < 1e-8) {
+        right = vec3(1.0, 0.0, 0.0);
+        up    = vec3(0.0, 1.0, 0.0);
+        fwd   = vec3(0.0, 0.0, 1.0);
+    } else {
+        fwd        = vel * inversesqrt(speedSq);
         vec3 refUp = (abs(fwd.y) > 0.999) ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
-
-        vec3 right = normalize(cross(refUp, fwd));
-        vec3 up    = cross(fwd, right);
-
-        rot = mat3(right, up, fwd);
+        right      = normalize(cross(refUp, fwd));
+        up         = cross(fwd, right);
     }
 
-    // スケールを各軸に掛けてから回転・平行移動をまとめる
-    return mat4(vec4(rot[0], 0.0), vec4(rot[1], 0.0), vec4(rot[2], 0.0), vec4(pos, 1.0));
+    // スケールを各軸に適用（SRT: Scale -> Rotate -> Translate）
+    mat4 model = mat4(vec4(right, 0.0), vec4(up, 0.0), vec4(fwd, 0.0), vec4(pos, 1.0));
+    return model;
 }
 
 void main() {
