@@ -29,9 +29,12 @@ struct parameter final {
 };
 
 struct push_comp final {
-    parameter separate{.weight = 0.3f, .radius = 10.f};
-    parameter alignment{.weight = 0.4f, .radius = 30.f};
-    parameter cohesion{.weight = 0.3f, .radius = 30.f};
+    parameter separate{.weight = 2.f, .radius = 3.f};
+    parameter alignment{.weight = 1.2f, .radius = 8.f};
+    parameter cohesion{.weight = 1.f, .radius = 12.f};
+    float     max_speed{15.f};
+    float     min_speed{5.f};
+    float     max_force{20.f};
     float     delta_time{};
 };
 
