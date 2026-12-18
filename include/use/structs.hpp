@@ -29,8 +29,8 @@ struct parameter final {
 };
 
 struct push_comp final {
-    parameter separate{.weight = 0.5, .radius = 10.0};
-    parameter alignment{.weight = 0.5, .radius = 30.0};
+    parameter separate{.weight = 0.1f, .radius = 10.0};
+    parameter alignment{.weight = 0.9f, .radius = 30.0};
     float     delta_time{};
 };
 
