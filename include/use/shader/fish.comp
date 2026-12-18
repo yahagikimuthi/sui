@@ -28,6 +28,7 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
 layout(std430, push_constant) uniform PushConstant {
     Parameter separate;
     Parameter alignment;
+    Parameter cohesion;
     float     deltaTime;
 }
 push;
@@ -67,10 +68,13 @@ void main() {
 
     vec3  sepForce = vec3(0.0);
     vec3  aliSumVel;
+    vec3  cohSumPos;
     uint  aliCount      = 0;
     uint  sepCount      = 0;
+    uint  cohCount      = 0;
     float sepRadiusSq   = square(push.separate.radius);
     float alignRadiusSq = square(push.alignment.radius);
+    float cohRadiusSq   = square(push.cohesion.radius);
 
     for (uint i = 0; i < FISH_COUNT; ++i) {
         if (i == idx) continue;
@@ -86,7 +90,12 @@ void main() {
 
         if (distSq < alignRadiusSq) {
             aliSumVel += inFishes[i].vel;
-            aliCount += 1;
+            ++aliCount;
+        }
+
+        if (distSq < cohRadiusSq) {
+            cohSumPos += inFishes[i].pos;
+            ++cohCount;
         }
     }
 
@@ -101,6 +110,12 @@ void main() {
         vec3 aliForce   = aliSumVel / float(aliCount);
         vec3 alignSteer = forceToSteer(vel, aliForce);
         acceleration += alignSteer * push.alignment.weight;
+    }
+
+    if (cohCount != 0) {
+        vec3 cohForce = cohSumPos / float(cohCount) - pos;
+        vec3 cohSteer = forceToSteer(vel, cohForce);
+        acceleration += cohSteer * push.cohesion.weight;
     }
 
     vel += acceleration * push.deltaTime;
