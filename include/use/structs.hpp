@@ -24,7 +24,7 @@ struct fish final {
 };
 
 struct adjustment final {
-    float adjust;
+    float weight;
     float radius;
 };
 
