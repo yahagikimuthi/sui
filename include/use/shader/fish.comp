@@ -38,7 +38,7 @@ push;
 
 const float epsilon = 0.001;
 
-vec3 forceToSteer(vec3 currentVel, vec3 force) {
+vec3 forceToSteer(const in vec3 currentVel, const in vec3 force) {
     float forceLen = length(force);
     if (forceLen < epsilon) return vec3(0.0);
 
@@ -55,11 +55,11 @@ vec3 forceToSteer(vec3 currentVel, vec3 force) {
     return steer;
 }
 
-float square(float n) {
+float square(const in float n) {
     return n * n;
 }
 
-vec3 clampVel(vec3 vel) {
+vec3 clampVel(const in vec3 vel) {
     float len = length(vel);
     if (len < push.minSpeed) {
         return vel / epsilon * push.minSpeed;

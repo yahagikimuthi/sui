@@ -26,7 +26,7 @@ layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
     Fish fishes[];
 };
 
-mat4 buildModelMatrix(vec3 pos, vec3 vel) {
+mat4 buildModelMatrix(const in vec3 pos, const in vec3 vel) {
     float speedSq = dot(vel, vel);
 
     vec3 right, up, fwd;
