@@ -66,8 +66,8 @@ void main() {
     vec3 vel = inFishes[idx].vel;
 
     vec3  sepForce = vec3(0.0);
-    vec3  alignSumVel;
-    uint  alignCount    = 0;
+    vec3  aliSumVel;
+    uint  aliCount      = 0;
     uint  sepCount      = 0;
     float sepRadiusSq   = square(push.separate.radius);
     float alignRadiusSq = square(push.alignment.radius);
@@ -85,8 +85,8 @@ void main() {
         }
 
         if (distSq < alignRadiusSq) {
-            alignSumVel += inFishes[i].vel;
-            alignCount += 1;
+            aliSumVel += inFishes[i].vel;
+            aliCount += 1;
         }
     }
 
@@ -97,9 +97,9 @@ void main() {
         acceleration += sepSteer * push.separate.weight;
     }
 
-    if (alignCount != 0) {
-        vec3 alignForce = alignSumVel / float(alignCount);
-        vec3 alignSteer = forceToSteer(vel, sepForce);
+    if (aliCount != 0) {
+        vec3 aliForce   = aliSumVel / float(aliCount);
+        vec3 alignSteer = forceToSteer(vel, aliForce);
         acceleration += alignSteer * push.alignment.weight;
     }
 
