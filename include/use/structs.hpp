@@ -23,15 +23,15 @@ struct fish final {
     alignas(16) glm::vec3 vel;
 };
 
-struct adjustment final {
+struct parameter final {
     float weight;
     float radius;
 };
 
 struct push_comp final {
-    adjustment separate;
-    adjustment alignment;
-    float      delta_time;
+    parameter separate;
+    parameter alignment;
+    float     delta_time;
 };
 
 static_assert(sizeof(push_graphics) < 128);
