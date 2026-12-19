@@ -160,9 +160,9 @@ class renderer final {
         // 床の描画
         cmd.bind_pipeline(pipes_.standard_graphics().pipe());
 
-        set1 = std::array{descs_.global().set()};
+        set2 = std::array{descs_.global().set(), descs_.floor().set()};
         cmd.bind_descriptor_sets(
-            pipes_.standard_graphics().layout(), std::span{set1}, hgn::pipeline_bind_point::graphics
+            pipes_.standard_graphics().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics
         );
 
         auto& floor = meshes_.floor();
