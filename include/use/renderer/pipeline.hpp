@@ -15,7 +15,7 @@ class pipeline_container final {
         vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept
         : fish_comp_{create_fish_comp(vk, descs, shaders)},
-          fish_graphics_{create_fish_render(vk, descs, shaders)},
+          fish_graphics_{create_fish_graphics(vk, descs, shaders)},
           std_graphics_{create_standard_graphics(vk, descs, shaders)} {}
 
     [[nodiscard]] auto fish_comp() noexcept -> compute_pipeline<1>& { return fish_comp_; }
@@ -28,12 +28,12 @@ class pipeline_container final {
 
   private:
     [[nodiscard]] static auto create_fish_comp(
-        vk_context& vk, descriptor_container& descriptors, shader_container& shaders
+        vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept -> compute_pipeline<1> {
         auto layout = vk.device()
                           .get_pipeline_layout_creator()
                           .add_layout(vk.empty_descriptor_set_layout())
-                          .add_layout(descriptors.fish_comp().layout())
+                          .add_layout(descs.fish_comp().layout())
                           .get_push_constant_adder()
                           .size(sizeof(push_comp))
                           .stage_flags(hgn::shader_stage_flag_bits::compute)
@@ -49,13 +49,13 @@ class pipeline_container final {
         return out;
     }
 
-    [[nodiscard]] static auto create_fish_render(
-        vk_context& vk, descriptor_container& descriptors, shader_container& shaders
+    [[nodiscard]] static auto create_fish_graphics(
+        vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept -> graphics_pipeline<1> {
         auto layout = vk.device()
                           .get_pipeline_layout_creator()
-                          .add_layout(descriptors.global().layout())
-                          .add_layout(descriptors.fish_graphics().layout())
+                          .add_layout(descs.global().layout())
+                          .add_layout(descs.fish_graphics().layout())
                           .create();
         assert(layout);
 
