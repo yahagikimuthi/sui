@@ -20,12 +20,10 @@ class mesh_container final {
 
         auto fish_pixel = sbwi::create_image("../assets/fish.png", sbwi::format::rgb_alpha);
         if (not fish_pixel) return akr::throw_runtime("Failed to create fish pixel.");
-        const auto size = static_cast<std::uint64_t>(fish_pixel->width()) * fish_pixel->height() *
-                          fish_pixel->channels();
 
         auto staging = vk.allocator()
                            .get_buffer_creator()
-                           .size(size)
+                           .size(20000000)
                            .flags(
                                hgn::allocation_create_flag_bits::host_access_sequential_write |
                                hgn::allocation_create_flag_bits::mapped
@@ -35,7 +33,11 @@ class mesh_container final {
                            .create();
         if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
 
-        staging->cpy(std::span<std::byte>{fish_pixel->data(), size});
+        staging->cpy(std::span<std::byte>{
+            fish_pixel->data(),
+            static_cast<std::uint64_t>(fish_pixel->width()) * fish_pixel->height() *
+                fish_pixel->channels()
+        });
 
         auto fish_img =
             vk.allocator()
