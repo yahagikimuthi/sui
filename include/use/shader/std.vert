@@ -28,6 +28,7 @@ void main() {
     vec4 posWS  = push.model * vec4(a_position, 1.0);
     gl_Position = ubo.proj * ubo.view * posWS;
 
+    v_posWS    = posWS.xyz;
     v_normalWS = mat3(push.model) * a_normal;
     v_texCoord = a_texCoord;
 }
