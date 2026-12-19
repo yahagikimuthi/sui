@@ -29,9 +29,9 @@ class renderer final {
         auto buffers = buffer_container{vk.allocator()};
 
         auto rng    = std::mt19937{42};  // NOLINT
-        auto x_dist = std::uniform_real_distribution<float>{-10, 10};
+        auto x_dist = std::uniform_real_distribution<float>{-50, 50};
         auto y_dist = std::uniform_real_distribution<float>{0, 10};
-        auto z_dist = std::uniform_real_distribution<float>{-10, 10};
+        auto z_dist = std::uniform_real_distribution<float>{-50, 50};
 
         auto vxz_dist = std::uniform_real_distribution<float>{-10, 10};
         auto vy_dist  = std::uniform_real_distribution<float>{-5, 5};
