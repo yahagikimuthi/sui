@@ -57,9 +57,9 @@ namespace use {
         vert.position[1] = static_cast<float>(pos[1]);
         vert.position[2] = static_cast<float>(pos[2]);
 
-        vert.normal[0] = nx;
-        vert.normal[1] = ny;
-        vert.normal[2] = nz;
+        vert.normal[0] = -nx;
+        vert.normal[1] = -ny;
+        vert.normal[2] = -nz;
 
         vert.uv[0] = u;
         vert.uv[1] = v;
