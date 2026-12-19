@@ -135,8 +135,10 @@ class vk_context final {
 
         auto desc_pool = dev->get_descriptor_pool_creator()
                              .push_type(hgn::descriptor_type::uniform_buffer, 1)
-                             .push_type(hgn::descriptor_type::storage_buffer, 4)
-                             .max_sets(4)
+                             .push_type(hgn::descriptor_type::storage_buffer, 6)
+                             .push_type(hgn::descriptor_type::sampled_image, 2)
+                             .push_type(hgn::descriptor_type::sampler, 2)
+                             .max_sets(5)
                              .create();
         if (not desc_pool) return akr::throw_runtime("Failed to create descriptor pool.");
 
