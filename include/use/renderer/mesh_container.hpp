@@ -16,7 +16,7 @@ class mesh_container final {
     [[nodiscard]] static auto create(vk_context& vk
     ) noexcept -> std::expected<mesh_container, akr::error> {
         auto fish = load_ply("../assets/fish.ply");
-        if (not fish) return akr::throw_runtime("Failed to load fish.");
+        if (not fish) return fish.error().rethrow_runtime("Failed to load fish object from file.");
 
         auto fish_pixel = sbwi::create_image("../assets/fish.png", sbwi::format::rgb_alpha);
         if (not fish_pixel) return akr::throw_runtime("Failed to create fish pixel.");
@@ -101,7 +101,7 @@ class mesh_container final {
 
     [[nodiscard]] auto floor() noexcept -> vertex_vector& { return floor_; }
 
-    [[nodiscard]] auto fish() noexcept -> vertex_vector& { return fish_; }
+    [[nodiscard]] auto fish() noexcept -> uv_vertex_vector& { return fish_; }
 
     [[nodiscard]] auto fish_image() noexcept -> hgn::image& { return fish_img_; }
 
@@ -111,17 +111,17 @@ class mesh_container final {
 
   private:
     explicit mesh_container(
-        vertex_vector fish, hgn::image fish_img, hgn::image_view fish_view, hgn::sampler sampler
+        uv_vertex_vector fish, hgn::image fish_img, hgn::image_view fish_view, hgn::sampler sampler
     ) noexcept
         : fish_{std::move(fish)},
           fish_img_{std::move(fish_img)},
           fish_view_{std::move(fish_view)},
           sampler_{std::move(sampler)} {}
 
-    vertex_vector   floor_{create_floor()};
-    vertex_vector   fish_;
-    hgn::image      fish_img_;
-    hgn::image_view fish_view_;
-    hgn::sampler    sampler_;
+    vertex_vector    floor_{create_floor()};
+    uv_vertex_vector fish_;
+    hgn::image       fish_img_;
+    hgn::image_view  fish_view_;
+    hgn::sampler     sampler_;
 };
 }  // namespace use
