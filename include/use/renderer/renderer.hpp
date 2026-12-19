@@ -59,12 +59,13 @@ class renderer final {
                            .usage(hgn::buffer_usage_flag_bits::transfer_src)
                            .memory_usage(hgn::memory_usage::none)
                            .create();
-        if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
+        assert(staging and "Failed to create staging buffer.");
 
         staging->cpy(fishes);
 
-        auto& cmd = vk.command();
-        if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
+        auto&                 cmd    = vk.command();
+        [[maybe_unused]] auto result = cmd.begin();
+        assert(result and "Failed to begin command buffer.");
 
         cmd.cpy_buffer(*staging, buffers.storage(0));
         cmd.get_buffer_barrier_executor()
@@ -75,12 +76,14 @@ class renderer final {
                 hgn::pipeline_stage_flag_bits::compute_shader
             );
 
-        if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
+        result = cmd.end();
+        assert(result and "Failed to end command buffer.");
 
-        if (not vk.compute_queue().get_submitter().command_buffer(cmd).submit())
-            return akr::throw_runtime("Failed to submit.");
+        result = vk.compute_queue().get_submitter().command_buffer(cmd).submit();
+        assert(result and "Failed to submit.");
 
-        if (not vk.compute_queue().wait_idle()) return akr::throw_runtime("Failed to wait queue");
+        result = vk.compute_queue().wait_idle();
+        assert(result and "Failed to wait queue.");
 
         auto meshes = mesh_container::create(vk);
         if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
