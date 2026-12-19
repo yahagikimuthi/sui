@@ -60,8 +60,12 @@ float square(const in float n) {
 
 vec3 clampVel(const in vec3 vel) {
     float len = length(vel);
+    if (len < epsilon) {
+        return vec3(push.minSpeed, 0.0, 0.0);
+    }
+
     if (len < push.minSpeed) {
-        return vel / epsilon * push.minSpeed;
+        return vel / len * push.minSpeed;
     } else if (len > push.maxSpeed) {
         return vel / len * push.maxSpeed;
     }
@@ -77,7 +81,7 @@ void main() {
 
     vec3  sepForce      = vec3(0.0);
     vec3  aliForce      = vec3(0.0);
-    vec3  cohSumPos     = vec3(0.0);
+    vec3  cohForce      = vec3(0.0);
     uint  aliCount      = 0;
     uint  sepCount      = 0;
     uint  cohCount      = 0;
@@ -103,7 +107,7 @@ void main() {
         }
 
         if (distSq < cohRadiusSq) {
-            cohSumPos += inFishes[i].pos;
+            cohForce += inFishes[i].pos - pos;
             ++cohCount;
         }
     }
@@ -122,7 +126,7 @@ void main() {
     }
 
     if (cohCount != 0) {
-        vec3 cohForce = cohSumPos / float(cohCount) - pos;
+        cohForce /= float(cohCount);
         vec3 cohSteer = forceToSteer(vel, cohForce);
         acceleration += cohSteer * push.cohesion.weight;
     }
