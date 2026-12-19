@@ -13,7 +13,7 @@
 
 namespace use {
 [[nodiscard]] inline auto load_ply(const std::filesystem::path& path
-) noexcept -> std::expected<uv_vertex_vector, akr::error> {
+) noexcept -> std::expected<vertex_vector, akr::error> {
     auto ec = std::error_code{};
     if (not std::filesystem::exists(path, ec) or not std::filesystem::is_regular_file(path, ec))
         return akr::throw_logic("Failed to open file.");
@@ -49,22 +49,22 @@ namespace use {
     assert(nzs.size() == n);
 #endif
 
-    auto polygon = uv_vertex_vector{};
+    auto polygon = vertex_vector{};
     polygon.reserve(positions.size());
     for (const auto& [pos, nx, ny, nz, u, v] : std::views::zip(positions, nxs, nys, nzs, us, vs)) {
-        auto vertex        = uv_vertex{};
-        vertex.position[0] = static_cast<float>(pos[0]);
-        vertex.position[1] = static_cast<float>(pos[1]);
-        vertex.position[2] = static_cast<float>(pos[2]);
+        auto vert        = vertex{};
+        vert.position[0] = static_cast<float>(pos[0]);
+        vert.position[1] = static_cast<float>(pos[1]);
+        vert.position[2] = static_cast<float>(pos[2]);
 
-        vertex.normal[0] = nx;
-        vertex.normal[1] = ny;
-        vertex.normal[2] = nz;
+        vert.normal[0] = nx;
+        vert.normal[1] = ny;
+        vert.normal[2] = nz;
 
-        vertex.uv[0] = u;
-        vertex.uv[1] = v;
+        vert.uv[0] = u;
+        vert.uv[1] = v;
 
-        polygon.emplace_back(vertex);
+        polygon.emplace_back(vert);
     }
 
     auto faces   = ply_in.getFaceIndices<std::uint32_t>();

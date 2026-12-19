@@ -36,7 +36,7 @@ class mesh_container final {
 
     [[nodiscard]] auto floor() noexcept -> vertex_vector& { return floor_; }
 
-    [[nodiscard]] auto fish() noexcept -> uv_vertex_vector& { return fish_; }
+    [[nodiscard]] auto fish() noexcept -> vertex_vector& { return fish_; }
 
     [[nodiscard]] auto fish_image() noexcept -> image<1>& { return fish_img_; }
 
@@ -46,7 +46,7 @@ class mesh_container final {
 
   private:
     explicit mesh_container(
-        uv_vertex_vector fish, image<1> fish_img, image<1> white_img, hgn::sampler sampler
+        vertex_vector fish, image<1> fish_img, image<1> white_img, hgn::sampler sampler
     ) noexcept
         : fish_{std::move(fish)},
           fish_img_{std::move(fish_img)},
@@ -211,10 +211,10 @@ class mesh_container final {
         return img;
     }
 
-    vertex_vector    floor_{create_floor()};
-    uv_vertex_vector fish_;
-    image<1>         fish_img_;
-    image<1>         white_;
-    hgn::sampler     sampler_;
+    vertex_vector floor_{create_floor()};
+    vertex_vector fish_;
+    image<1>      fish_img_;
+    image<1>      white_;
+    hgn::sampler  sampler_;
 };
 }  // namespace use
