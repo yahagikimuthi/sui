@@ -48,10 +48,11 @@ class indices_container final {
     std::unordered_map<std::uint32_t, std::vector<std::uint32_t>> quad_;
 };
 
-class vertex_vector final : public std::vector<vertex> {
+template <typename Vertex>
+class base_vertex_vector final : public std::vector<Vertex> {
   public:
-    using std::vector<vertex>::vector;
-    vertex_vector() noexcept = default;
+    using std::vector<Vertex>::vector;
+    base_vertex_vector() noexcept = default;
 
     void indices(const std::span<const std::uint32_t> indices) noexcept {
         indices_.emplace(indices.begin(), indices.end());
@@ -83,7 +84,8 @@ class vertex_vector final : public std::vector<vertex> {
     [[nodiscard]] auto indices() noexcept -> std::span<const std::uint32_t> {
         if (indices_) return *indices_;
 
-        return indices_container_.get_quads(static_cast<std::uint32_t>(size()));
+        return indices_container_.get_quads(static_cast<std::uint32_t>(std::vector<Vertex>::size())
+        );
     }
 
     [[nodiscard]] auto as_vector() noexcept -> std::vector<vertex>& { return *this; }
@@ -98,6 +100,9 @@ class vertex_vector final : public std::vector<vertex> {
     float                                     scale_{1.f};
     static inline auto                        indices_container_ = indices_container{};
 };
+
+using vertex_vector    = base_vertex_vector<vertex>;
+using uv_vertex_vector = base_vertex_vector<uv_vertex>;
 
 [[nodiscard]] inline auto create_floor() noexcept -> vertex_vector {
     auto p = vertex_vector{
