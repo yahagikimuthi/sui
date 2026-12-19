@@ -38,7 +38,9 @@ class descriptor_container final {
 
     [[nodiscard]] auto global() noexcept -> descriptor<1>& { return global_; }
 
-    [[nodiscard]] auto fish() noexcept -> descriptor<2>& { return fish_comp_; }
+    [[nodiscard]] auto fish_comp() noexcept -> descriptor<2>& { return fish_comp_; }
+
+    [[nodiscard]] auto fish_graphics() noexcept -> descriptor<2>& { return fish_graphics_; }
 
   private:
     descriptor_container(
