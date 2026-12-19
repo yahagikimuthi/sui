@@ -23,14 +23,12 @@ class mesh_container final {
         if (not fish_img) return fish_img.error().rethrow_runtime("Failed to create fish images.");
 
         auto white_img = create_white_image(vk);
-        if (not white_img)
-            return white_img.error().rethrow_runtime("Failed to create white images.");
 
         auto sampler = vk.device().create_sampler();
-        if (not sampler) return akr::throw_runtime("Failed to create sampler.");
+        assert(sampler);
 
         return mesh_container{
-            std::move(*fish), std::move(*fish_img), std::move(*white_img), std::move(*sampler)
+            std::move(*fish), std::move(*fish_img), std::move(white_img), std::move(*sampler)
         };
     }
 
@@ -68,7 +66,7 @@ class mesh_container final {
                            .usage(hgn::buffer_usage_flag_bits::transfer_src)
                            .memory_usage(hgn::memory_usage::none)
                            .create();
-        if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
+        assert(staging);
 
         staging->cpy(std::span<std::byte>{
             pixel->data(),
@@ -84,10 +82,11 @@ class mesh_container final {
                     hgn::image_usage_flag_bits::sampled | hgn::image_usage_flag_bits::transfer_dst
                 )
                 .create();
-        if (not img) return akr::throw_runtime("Failed to create fish image.");
+        assert(img);
 
-        auto& cmd = vk.command();
-        if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
+        auto&                 cmd    = vk.command();
+        [[maybe_unused]] auto result = cmd.begin();
+        assert(result);
 
         cmd.get_image_barrier_executor()
             .image(*img)
@@ -112,12 +111,14 @@ class mesh_container final {
                 hgn::pipeline_stage_flag_bits::fragment_shader
             );
 
-        if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
+        result = cmd.end();
+        assert(result);
 
-        if (not vk.graphics_queue().get_submitter().command_buffer(cmd).submit())
-            return akr::throw_runtime("Failed to submit.");
+        result = vk.graphics_queue().get_submitter().command_buffer(cmd).submit();
+        assert(result);
 
-        if (not vk.graphics_queue().wait_idle()) return akr::throw_runtime("Failed to wait queue.");
+        result = vk.graphics_queue().wait_idle();
+        assert(result);
 
         auto view = vk.device()
                         .get_image_view_creator()
@@ -125,7 +126,7 @@ class mesh_container final {
                         .aspect_mask(hgn::image_aspect_flag_bits::color)
                         .format(hgn::format::b8g8r8a8_srgb)
                         .create();
-        if (not view) return akr::throw_runtime("Failed to create image view.");
+        assert(view);
 
         auto out = image<1>{std::move(*img)};
         out.push(std::move(*view));
@@ -133,8 +134,7 @@ class mesh_container final {
         return out;
     }
 
-    [[nodiscard]] static auto create_white_image(vk_context& vk
-    ) noexcept -> std::expected<image<1>, akr::error> {
+    [[nodiscard]] static auto create_white_image(vk_context& vk) noexcept -> image<1> {
         constexpr auto white_pixel = 0xFFFFFFFFu;
 
         auto raw =
@@ -146,7 +146,7 @@ class mesh_container final {
                     hgn::image_usage_flag_bits::sampled | hgn::image_usage_flag_bits::transfer_dst
                 )
                 .create();
-        if (not raw) return akr::throw_runtime("Failed to create image.");
+        assert(raw);
 
         auto img = image<1>{std::move(*raw)};
 
@@ -160,13 +160,14 @@ class mesh_container final {
                            )
                            .memory_usage(hgn::memory_usage::none)
                            .create();
-        if (not staging) return akr::throw_runtime("Failed to create staging buffer.");
+        assert(staging);
 
         staging->cpy(white_pixel);
 
         auto& cmd = vk.command();
 
-        if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
+        [[maybe_unused]] auto result = cmd.begin();
+        assert(result);
 
         cmd.get_image_barrier_executor()
             .image(img.img())
@@ -191,12 +192,14 @@ class mesh_container final {
                 hgn::pipeline_stage_flag_bits::fragment_shader
             );
 
-        if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
+        result = cmd.end();
+        assert(result);
 
-        if (not vk.graphics_queue().get_submitter().command_buffer(cmd).submit())
-            return akr::throw_runtime("Failed to submit.");
+        result = vk.graphics_queue().get_submitter().command_buffer(cmd).submit();
+        assert(result);
 
-        if (not vk.graphics_queue().wait_idle()) return akr::throw_runtime("Failed to wait.");
+        result = vk.graphics_queue().wait_idle();
+        assert(result);
 
         auto view = vk.device()
                         .get_image_view_creator()
@@ -204,7 +207,7 @@ class mesh_container final {
                         .aspect_mask(hgn::image_aspect_flag_bits::color)
                         .format(hgn::format::r8g8b8a8_unorm)
                         .create();
-        if (not view) return akr::throw_runtime("Failed to create image view.");
+        assert(view);
 
         img.push(std::move(*view));
 
