@@ -38,9 +38,7 @@ class mesh_container final {
 
     [[nodiscard]] auto fish() noexcept -> uv_vertex_vector& { return fish_; }
 
-    [[nodiscard]] auto fish_image() noexcept -> hgn::image& { return fish_img_.img(); }
-
-    [[nodiscard]] auto fish_view() noexcept -> hgn::image_view& { return fish_img_.view(); }
+    [[nodiscard]] auto fish_image() noexcept -> image<1>& { return fish_img_; }
 
     [[nodiscard]] auto sampler() noexcept -> hgn::sampler& { return sampler_; }
 

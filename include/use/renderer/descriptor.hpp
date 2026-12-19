@@ -5,6 +5,7 @@
 #include "akr/akr.hpp"
 #include "hgn/buffer.hpp"
 #include "hgn/enums.hpp"
+#include "hgn/image.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/renderer/container.hpp"
 #include "use/renderer/mesh_container.hpp"
@@ -25,7 +26,7 @@ class descriptor_container final {
         if (not fish_comp)
             return fish_comp.error().rethrow_runtime("Failed to create fish compute descriptors.");
 
-        auto fish_graphics = create_fish_render(vk, buffers, meshes);
+        auto fish_graphics = create_fish_render(vk, buffers, meshes.fish_image().view());
         if (not fish_graphics)
             return fish_graphics.error().rethrow_runtime(
                 "Failed to create fish graphics descriptors."
@@ -147,7 +148,7 @@ class descriptor_container final {
     }
 
     [[nodiscard]] static auto create_fish_render(
-        vk_context& vk, buffer_container& buffers, mesh_container& meshes
+        vk_context& vk, buffer_container& buffers, hgn::image_view& fish_view
     ) noexcept -> std::expected<descriptor<2>, akr::error> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
@@ -179,7 +180,7 @@ class descriptor_container final {
             .get_pusher()
             .binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
-            .image(meshes.fish_view())
+            .image(fish_view)
             .push()
             .write();
         desc.push(*set1);
@@ -193,7 +194,7 @@ class descriptor_container final {
             .get_pusher()
             .binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
-            .image(meshes.fish_view())
+            .image(fish_view)
             .push()
             .write();
         desc.push(*set2);
