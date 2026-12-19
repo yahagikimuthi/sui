@@ -88,9 +88,9 @@ class base_vertex_vector final : public std::vector<Vertex> {
         );
     }
 
-    [[nodiscard]] auto as_vector() noexcept -> std::vector<vertex>& { return *this; }
+    [[nodiscard]] auto as_vector() noexcept -> std::vector<Vertex>& { return *this; }
 
-    [[nodiscard]] auto as_vector() const noexcept -> const std::vector<vertex>& { return *this; }
+    [[nodiscard]] auto as_vector() const noexcept -> const std::vector<Vertex>& { return *this; }
 
   private:
     std::optional<std::vector<std::uint32_t>> indices_;
