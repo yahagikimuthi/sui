@@ -104,7 +104,7 @@ class renderer final {
         buffers_.reset();
 
         // 魚のコンピュート
-        auto set1 = std::array<hgn::descriptor_set, 1>{descs_.fish().set(ping_pong_)};
+        auto set1 = std::array<hgn::descriptor_set, 1>{descs_.fish_comp().set(ping_pong_)};
         cmd.bind_descriptor_sets(
             pipes_.fish_comp().layout(), std::span{set1}, hgn::pipeline_bind_point::compute, 1
         );
@@ -130,7 +130,7 @@ class renderer final {
         auto vertex_offset = 0u;
 
         // 魚の描画
-        auto set2 = std::array{descs_.global().set(), descs_.fish().set(ping_pong_)};
+        auto set2 = std::array{descs_.global().set(), descs_.fish_comp().set(ping_pong_)};
         cmd.bind_descriptor_sets(
             pipes_.fish_rendering().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics
         );
