@@ -12,6 +12,7 @@ struct vertex final {
 struct uniform_buffer_object final {
     alignas(16) glm::mat4 view;
     alignas(16) glm::mat4 proj;
+    alignas(16) glm::vec3 camera_pos;
 };
 
 struct push_graphics final {

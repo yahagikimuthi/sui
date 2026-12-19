@@ -63,8 +63,9 @@ class input final {
     [[nodiscard]] auto calc_ubo(const kgm::window& win) const noexcept -> uniform_buffer_object {
         const auto aspect = static_cast<float>(win.width()) / static_cast<float>(win.height());
         return {
-            .view = camera_.calc_view(),
-            .proj = glm::perspective(glm::radians(45.f), aspect, 0.1f, 300.f)
+            .view       = camera_.calc_view(),
+            .proj       = glm::perspective(glm::radians(45.f), aspect, 0.1f, 300.f),
+            .camera_pos = camera_.eye()
         };
     }
 
