@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <expected>
 #include <filesystem>
 #include <fstream>
@@ -32,17 +33,16 @@ class shader_container final {
             return akr::throw_runtime("Failed to read standard fragment shader code.");
 
         auto fish_comp = dev.create_shader(*fish_comp_code);
-        if (not fish_comp) return akr::throw_runtime("Failed to create compute shader.");
+        assert(fish_comp and "Failed to create fish compute shader.");
 
         auto fish_vert = dev.create_shader(*fish_vert_code);
-        if (not fish_vert) return akr::throw_runtime("Failed to create fish vertex shader.");
+        assert(fish_vert and "Failed to create fish vertex shader.");
 
         auto std_vert = dev.create_shader(*std_vert_code);
-        if (not std_vert) return akr::throw_runtime("Failed to create standard vertex shader.");
+        assert(std_vert and "Failed to create standard vertex shader.");
 
         auto common_frag = dev.create_shader(*common_frag_code);
-        if (not common_frag)
-            return akr::throw_runtime("Failed to create standard fragment shader.");
+        assert(common_frag and "Failed to create common fragment shader.");
 
         return shader_container{
             std::move(*fish_comp),
