@@ -79,14 +79,14 @@ class renderer final {
 
         if (not vk.compute_queue().wait_idle()) return akr::throw_runtime("Failed to wait queue");
 
-        auto descs = descriptor_container::create(vk, *buffers);
+        auto meshes = mesh_container::create(vk);
+        if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
+
+        auto descs = descriptor_container::create(vk, *buffers, *meshes);
         if (not descs) return descs.error().rethrow_runtime("Failed to create descriptors.");
 
         auto pipes = pipeline_container::create(vk, *descs, *shaders);
         if (not pipes) return pipes.error().rethrow_runtime("Failed to create pipelines.");
-
-        auto meshes = mesh_container::create();
-        if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
 
         return renderer{
             std::move(*shaders),
@@ -184,15 +184,15 @@ class renderer final {
     ) noexcept
         : shaders_{std::move(shaders)},
           buffers_{std::move(buffers)},
+          meshes_{std::move(meshes)},
           descs_{std::move(descs)},
-          pipes_{std::move(pipes)},
-          meshes_{std::move(meshes)} {}
+          pipes_{std::move(pipes)} {}
 
     shader_container     shaders_;
     buffer_container     buffers_;
+    mesh_container       meshes_;
     descriptor_container descs_;
     pipeline_container   pipes_;
-    mesh_container       meshes_;
     std::uint32_t        ping_pong_{};
 };
 }  // namespace use
