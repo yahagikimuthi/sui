@@ -18,7 +18,7 @@ class mesh_container final {
         auto fish = load_ply("../assets/fish.ply");
         if (not fish) return akr::throw_runtime("Failed to load fish.");
 
-        auto fish_pixel = sbwi::create_image("../include/assets/fish.png", sbwi::format::rgb_alpha);
+        auto fish_pixel = sbwi::create_image("../assets/fish.png", sbwi::format::rgb_alpha);
         if (not fish_pixel) return akr::throw_runtime("Failed to create fish pixel.");
         const auto size = static_cast<std::uint64_t>(fish_pixel->width()) * fish_pixel->height() *
                           fish_pixel->channels();
