@@ -272,13 +272,23 @@ class vk_context final {
             .image(images_[image_idx_])
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::undefined, hgn::image_layout::color_attachment_optimal)
-            .barrier();
+            .access_mask(hgn::access_flag_bits::none, hgn::access_flag_bits::color_attachment_write)
+            .barrier(
+                hgn::pipeline_stage_flag_bits::top_of_pipe,
+                hgn::pipeline_stage_flag_bits::color_attachment_output
+            );
 
         cmd_.get_image_barrier_executor()
             .image(depth_img_)
             .aspect_mask(hgn::image_aspect_flag_bits::depth)
             .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
-            .barrier();
+            .access_mask(
+                hgn::access_flag_bits::none, hgn::access_flag_bits::depth_stencil_attachment_write
+            )
+            .barrier(
+                hgn::pipeline_stage_flag_bits::top_of_pipe,
+                hgn::pipeline_stage_flag_bits::early_fragment_tests
+            );
 
         cmd_.set_extent(swapchain_.extent());
     }
@@ -299,7 +309,11 @@ class vk_context final {
             .image(images_[image_idx_])
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
-            .barrier();
+            .access_mask(hgn::access_flag_bits::color_attachment_write, hgn::access_flag_bits::none)
+            .barrier(
+                hgn::pipeline_stage_flag_bits::color_attachment_output,
+                hgn::pipeline_stage_flag_bits::bottom_of_pipe
+            );
 
         if (not cmd_.end()) akr::terminate("Failed to end command buffer.");
 
