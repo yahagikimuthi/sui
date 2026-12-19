@@ -48,11 +48,6 @@ class renderer final {
             const auto vy = vy_dist(rng);
             const auto vz = vxz_dist(rng);
             fish.vel      = {vx, vy, vz};
-            if (i % 2 == 0) {
-                fish.pos[0] += 20;
-            } else {
-                fish.pos[0] -= 20;
-            }
         }
 
         auto staging = vk.allocator()
@@ -71,7 +66,16 @@ class renderer final {
 
         auto& cmd = vk.command();
         if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
+
         cmd.cpy_buffer(*staging, buffers->storage(0));
+        cmd.get_buffer_barrier_executor()
+            .buffer(buffers->storage(0))
+            .access_mask(hgn::access_flag_bits::transfer_write, hgn::access_flag_bits::shader_read)
+            .barrier(
+                hgn::pipeline_stage_flag_bits::transfer,
+                hgn::pipeline_stage_flag_bits::compute_shader
+            );
+
         if (not cmd.end()) return akr::throw_runtime("Failed to end command buffer.");
 
         if (not vk.compute_queue().get_submitter().command_buffer(cmd).submit())
@@ -116,11 +120,13 @@ class renderer final {
         );
         cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
 
-        cmd.barrier_buffer(
-            buffers_.storage(ping_pong_),
-            hgn::pipeline_stage_flag_bits::compute_shader,
-            hgn::pipeline_stage_flag_bits::vertex_shader
-        );
+        cmd.get_buffer_barrier_executor()
+            .buffer(buffers_.storage(1 - ping_pong_))
+            .access_mask(hgn::access_flag_bits::shader_write, hgn::access_flag_bits::shader_read)
+            .barrier(
+                hgn::pipeline_stage_flag_bits::compute_shader,
+                hgn::pipeline_stage_flag_bits::vertex_shader
+            );
 
         // 描画の開始、全体バインド
         vk.begin_render();
