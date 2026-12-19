@@ -25,7 +25,7 @@ class pipeline_container final {
         if (not fish_render)
             return fish_render.error().rethrow_runtime("Failed to create fish graphics pipeline.");
 
-        auto std_render = create_standard_renderer(vk, descriptors, shaders);
+        auto std_render = create_standard_graphics(vk, descriptors, shaders);
         if (not std_render)
             return std_render.error().rethrow_runtime("Failed to create standard graphics pipeline."
             );
@@ -37,19 +37,21 @@ class pipeline_container final {
 
     [[nodiscard]] auto fish_comp() noexcept -> compute_pipeline<1>& { return fish_comp_; }
 
-    [[nodiscard]] auto fish_rendering() noexcept -> graphics_pipeline<1>& { return fish_render_; }
+    [[nodiscard]] auto fish_rendering() noexcept -> graphics_pipeline<1>& { return fish_graphics_; }
 
-    [[nodiscard]] auto standard_graphics() noexcept -> graphics_pipeline<1>& { return std_render_; }
+    [[nodiscard]] auto standard_graphics() noexcept -> graphics_pipeline<1>& {
+        return std_graphics_;
+    }
 
   private:
     pipeline_container(
         compute_pipeline<1>  fish_comp,
-        graphics_pipeline<1> fish_render,
-        graphics_pipeline<1> std_render
+        graphics_pipeline<1> fish_graphics,
+        graphics_pipeline<1> std_graphics
     ) noexcept
         : fish_comp_{std::move(fish_comp)},
-          fish_render_{std::move(fish_render)},
-          std_render_{std::move(std_render)} {}
+          fish_graphics_{std::move(fish_graphics)},
+          std_graphics_{std::move(std_graphics)} {}
 
     [[nodiscard]] static auto create_fish_comp(
         vk_context& vk, descriptor_container& descriptors, shader_container& shaders
@@ -114,7 +116,7 @@ class pipeline_container final {
         return out;
     }
 
-    [[nodiscard]] static auto create_standard_renderer(
+    [[nodiscard]] static auto create_standard_graphics(
         vk_context& vk, descriptor_container& descriptors, shader_container& shaders
     ) noexcept -> std::expected<graphics_pipeline<1>, akr::error> {
         auto layout = vk.device()
@@ -159,7 +161,7 @@ class pipeline_container final {
     }
 
     compute_pipeline<1>  fish_comp_;
-    graphics_pipeline<1> fish_render_;
-    graphics_pipeline<1> std_render_;
+    graphics_pipeline<1> fish_graphics_;
+    graphics_pipeline<1> std_graphics_;
 };
 }  // namespace use
