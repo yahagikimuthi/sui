@@ -17,7 +17,7 @@ class descriptor_container final {
     [[nodiscard]] static auto create(
         vk_context& vk, buffer_container& buffers, mesh_container& meshes
     ) noexcept -> std::expected<descriptor_container, akr::error> {
-        auto global = create_global(vk, buffers.uniform());
+        auto global = create_global(vk, buffers.uniform(), meshes.sampler());
         if (not global)
             return global.error().rethrow_runtime("Failed to create global descriptors.");
 
@@ -50,14 +50,20 @@ class descriptor_container final {
           fish_comp_{std::move(fish_comp)},
           fish_graphics_{std::move(fish_graphics)} {}
 
-    [[nodiscard]] static auto create_global(vk_context& vk, hgn::buffer& uniform) noexcept
-        -> std::expected<descriptor<1>, akr::error> {
+    [[nodiscard]] static auto create_global(
+        vk_context& vk, hgn::buffer& uniform, hgn::sampler& sampler
+    ) noexcept -> std::expected<descriptor<1>, akr::error> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
                           .binding(BINDING_GLOBAL_CAMERA)
                           .shader_stage(hgn::shader_stage_flag_bits::vertex)
                           .type(hgn::descriptor_type::uniform_buffer)
+                          .push()
+                          .get_binding_pusher()
+                          .binding(BINDING_GLOBAL_SAMPLER)
+                          .shader_stage(hgn::shader_stage_flag_bits::fragment)
+                          .type(hgn::descriptor_type::sampler)
                           .push()
                           .create();
         if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
@@ -73,6 +79,11 @@ class descriptor_container final {
             .type(hgn::descriptor_type::uniform_buffer)
             .buffer(uniform)
             .push()
+            .get_pusher()
+            .binding(BINDING_GLOBAL_SAMPLER)
+            .type(hgn::descriptor_type::sampler)
+            .sampler(sampler)
+            .push()
             .write();
 
         desc.push(*set);
@@ -85,12 +96,12 @@ class descriptor_container final {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
-                          .binding(BINDING_FISH_COMP_IN)
+                          .binding(BINDING_MATERIAL_COMP_IN)
                           .shader_stage(hgn::shader_stage_flag_bits::compute)
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
                           .get_binding_pusher()
-                          .binding(BINDING_FISH_COMP_OUT)
+                          .binding(BINDING_MATERIAL_COMP_OUT)
                           .shader_stage(hgn::shader_stage_flag_bits::compute)
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
@@ -105,12 +116,12 @@ class descriptor_container final {
 
         set1->get_writer()
             .get_pusher()
-            .binding(BINDING_FISH_COMP_IN)
+            .binding(BINDING_MATERIAL_COMP_IN)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(0))
             .push()
             .get_pusher()
-            .binding(BINDING_FISH_COMP_OUT)
+            .binding(BINDING_MATERIAL_COMP_OUT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(1))
             .push()
@@ -118,12 +129,12 @@ class descriptor_container final {
 
         set2->get_writer()
             .get_pusher()
-            .binding(BINDING_FISH_COMP_IN)
+            .binding(BINDING_MATERIAL_COMP_IN)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(1))
             .push()
             .get_pusher()
-            .binding(BINDING_FISH_COMP_OUT)
+            .binding(BINDING_MATERIAL_COMP_OUT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(0))
             .push()
@@ -141,18 +152,13 @@ class descriptor_container final {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
-                          .binding(BINDING_FISH_GRAPHICS_COMP_RESULT)
+                          .binding(BINDING_MATERIAL_COMP_RESULT)
                           .shader_stage(hgn::shader_stage_flag_bits::vertex)
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
                           .get_binding_pusher()
-                          .binding(BINDING_FISH_GRAPHICS_TEXTURE)
+                          .binding(BINDING_MATERIAL_TEXTURE)
                           .type(hgn::descriptor_type::sampled_image)
-                          .shader_stage(hgn::shader_stage_flag_bits::fragment)
-                          .push()
-                          .get_binding_pusher()
-                          .binding(BINDING_FISH_GRAPHICS_SAMPLER)
-                          .type(hgn::descriptor_type::sampler)
                           .shader_stage(hgn::shader_stage_flag_bits::fragment)
                           .push()
                           .create();
@@ -166,38 +172,28 @@ class descriptor_container final {
 
         set1->get_writer()
             .get_pusher()
-            .binding(BINDING_FISH_GRAPHICS_COMP_RESULT)
+            .binding(BINDING_MATERIAL_COMP_RESULT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(1))
             .push()
             .get_pusher()
-            .binding(BINDING_FISH_GRAPHICS_TEXTURE)
+            .binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
             .image(meshes.fish_view())
-            .push()
-            .get_pusher()
-            .binding(BINDING_FISH_GRAPHICS_SAMPLER)
-            .type(hgn::descriptor_type::sampler)
-            .sampler(meshes.sampler())
             .push()
             .write();
         desc.push(*set1);
 
         set2->get_writer()
             .get_pusher()
-            .binding(BINDING_FISH_GRAPHICS_COMP_RESULT)
+            .binding(BINDING_MATERIAL_COMP_RESULT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(0))
             .push()
             .get_pusher()
-            .binding(BINDING_FISH_GRAPHICS_TEXTURE)
+            .binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
             .image(meshes.fish_view())
-            .push()
-            .get_pusher()
-            .binding(BINDING_FISH_GRAPHICS_SAMPLER)
-            .type(hgn::descriptor_type::sampler)
-            .sampler(meshes.sampler())
             .push()
             .write();
         desc.push(*set2);
