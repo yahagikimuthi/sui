@@ -22,6 +22,7 @@
 #include "hgn/sync.hpp"
 #include "kgm/kgm.hpp"
 #include "kgm/window.hpp"
+#include "use/shader/macro.h"
 
 namespace use {
 class vk_context final {
@@ -162,7 +163,7 @@ class vk_context final {
         cmd_.get_begin_renderer()
             .extent(swapchain_.extent())
             .color_image_view(views_[image_idx_])
-            .clear_color(0.f, 0.f, 0.5f, 1.f)
+            .clear_color(CLEAR_COLOR_R, CLEAR_COLOR_G, CLEAR_COLOR_B, 1.f)
             .depth_image_view(depth_view_)
             .begin();
     }
