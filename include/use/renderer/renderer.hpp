@@ -88,16 +88,15 @@ class renderer final {
         auto meshes = mesh_container::create(vk);
         if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
 
-        auto descs = descriptor_container::create(vk, buffers, *meshes);
-        if (not descs) return descs.error().rethrow_runtime("Failed to create descriptors.");
+        auto descs = descriptor_container{vk, buffers, *meshes};
 
-        auto pipes = pipeline_container::create(vk, *descs, *shaders);
+        auto pipes = pipeline_container::create(vk, descs, *shaders);
         if (not pipes) return pipes.error().rethrow_runtime("Failed to create pipelines.");
 
         return renderer{
             std::move(*shaders),
             std::move(buffers),
-            std::move(*descs),
+            std::move(descs),
             std::move(*pipes),
             std::move(*meshes)
         };

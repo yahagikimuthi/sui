@@ -6,6 +6,7 @@
 #include "hgn/buffer.hpp"
 #include "hgn/enums.hpp"
 #include "hgn/image.hpp"
+#include "use/mesh.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/renderer/container.hpp"
 #include "use/renderer/mesh_container.hpp"
@@ -15,30 +16,11 @@
 namespace use {
 class descriptor_container final {
   public:
-    [[nodiscard]] static auto create(
-        vk_context& vk, buffer_container& buffers, mesh_container& meshes
-    ) noexcept -> std::expected<descriptor_container, akr::error> {
-        auto global = create_global(vk, buffers.uniform(), meshes.sampler());
-        if (not global)
-            return global.error().rethrow_runtime("Failed to create global descriptors.");
-
-        auto floor = create_floor(vk, meshes.white_image().view());
-        if (not floor) return floor.error().rethrow_runtime("Failed to create floor descriptors.");
-
-        auto fish_comp = create_fish_comp(vk, buffers);
-        if (not fish_comp)
-            return fish_comp.error().rethrow_runtime("Failed to create fish compute descriptors.");
-
-        auto fish_graphics = create_fish_render(vk, buffers, meshes.fish_image().view());
-        if (not fish_graphics)
-            return fish_graphics.error().rethrow_runtime(
-                "Failed to create fish graphics descriptors."
-            );
-
-        return descriptor_container{
-            std::move(*global), std::move(*floor), std::move(*fish_comp), std::move(*fish_graphics)
-        };
-    }
+    descriptor_container(vk_context& vk, buffer_container& buffers, mesh_container& meshes)
+        : global_{create_global(vk, buffers.uniform(), meshes.sampler())},
+          floor_{create_floor(vk, meshes.white_image().view())},
+          fish_comp_{create_fish_comp(vk, buffers)},
+          fish_graphics_{create_fish_render(vk, buffers, meshes.fish_image().view())} {}
 
     [[nodiscard]] auto global() noexcept -> descriptor<1>& { return global_; }
 
@@ -49,20 +31,9 @@ class descriptor_container final {
     [[nodiscard]] auto fish_graphics() noexcept -> descriptor<2>& { return fish_graphics_; }
 
   private:
-    descriptor_container(
-        descriptor<1> global,
-        descriptor<1> floor,
-        descriptor<2> fish_comp,
-        descriptor<2> fish_graphics
-    ) noexcept
-        : global_{std::move(global)},
-          floor_{std::move(floor)},
-          fish_comp_{std::move(fish_comp)},
-          fish_graphics_{std::move(fish_graphics)} {}
-
     [[nodiscard]] static auto create_global(
         vk_context& vk, hgn::buffer& uniform, hgn::sampler& sampler
-    ) noexcept -> std::expected<descriptor<1>, akr::error> {
+    ) noexcept -> descriptor<1> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
@@ -76,12 +47,12 @@ class descriptor_container final {
                           .type(hgn::descriptor_type::sampler)
                           .push()
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+        assert(layout);
 
         auto desc = descriptor<1>{std::move(*layout)};
 
         auto set = vk.descriptor_pool().get_descriptor_set(desc.layout());
-        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+        assert(set);
 
         set->get_writer()
             .get_pusher()
@@ -102,7 +73,7 @@ class descriptor_container final {
     }
 
     [[nodiscard]] static auto create_fish_comp(vk_context& vk, buffer_container& buffers) noexcept
-        -> std::expected<descriptor<2>, akr::error> {
+        -> descriptor<2> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
@@ -116,13 +87,13 @@ class descriptor_container final {
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+        assert(layout);
 
         auto desc = descriptor<2>{std::move(*layout)};
 
         auto set1 = vk.descriptor_pool().get_descriptor_set(desc.layout());
         auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
-        if (not set1 or not set2) return akr::throw_runtime("Failed to get descriptor set.");
+        assert(set1 and set2);
 
         set1->get_writer()
             .get_pusher()
@@ -158,7 +129,7 @@ class descriptor_container final {
 
     [[nodiscard]] static auto create_fish_render(
         vk_context& vk, buffer_container& buffers, hgn::image_view& fish_view
-    ) noexcept -> std::expected<descriptor<2>, akr::error> {
+    ) noexcept -> descriptor<2> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
@@ -172,13 +143,13 @@ class descriptor_container final {
                           .shader_stage(hgn::shader_stage_flag_bits::fragment)
                           .push()
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+        assert(layout);
 
         auto desc = descriptor<2>{std::move(*layout)};
 
         auto set1 = vk.descriptor_pool().get_descriptor_set(desc.layout());
         auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
-        if (not set1 or not set2) return akr::throw_runtime("Failed to get descriptor set.");
+        assert(set1 and set2);
 
         set1->get_writer()
             .get_pusher()
@@ -212,7 +183,7 @@ class descriptor_container final {
     }
 
     [[nodiscard]] static auto create_floor(vk_context& vk, hgn::image_view& white_img) noexcept
-        -> std::expected<descriptor<1>, akr::error> {
+        -> descriptor<1> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
                           .get_binding_pusher()
@@ -221,11 +192,12 @@ class descriptor_container final {
                           .shader_stage(hgn::shader_stage_flag_bits::fragment)
                           .push()
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout");
+        assert(layout);
+
         auto desc = descriptor<1>{std::move(*layout)};
 
         auto set = vk.descriptor_pool().get_descriptor_set(desc.layout());
-        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+        assert(set);
 
         set->get_writer()
             .get_pusher()
