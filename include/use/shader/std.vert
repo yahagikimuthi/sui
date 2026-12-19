@@ -8,7 +8,8 @@ layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec2 a_texCoord;
 
-layout(location = 0) out vec2 v_texCoord;
+layout(location = 0) out vec3 v_normalWS;
+layout(location = 1) out vec2 v_texCoord;
 
 layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform UniformBufferObject {
     mat4 view;
@@ -25,5 +26,6 @@ void main() {
     vec4 posWS  = push.model * vec4(a_position, 1.0);
     gl_Position = ubo.proj * ubo.view * posWS;
 
+    v_normalWS = mat3(push.model) * a_normal;
     v_texCoord = a_texCoord;
 }
