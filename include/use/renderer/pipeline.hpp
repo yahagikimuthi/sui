@@ -107,7 +107,7 @@ class pipeline_container final {
                         .depth_format(vk.depth_format())
                         .layout(*layout)
                         .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
-                        .shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
+                        .shader(shaders.std_frag(), hgn::shader_stage_flag_bits::fragment)
                         .create();
         if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
 
@@ -151,7 +151,7 @@ class pipeline_container final {
                         .depth_format(vk.depth_format())
                         .layout(*layout)
                         .shader(shaders.standard_vert(), hgn::shader_stage_flag_bits::vertex)
-                        .shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
+                        .shader(shaders.std_frag(), hgn::shader_stage_flag_bits::fragment)
                         .create();
         if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
 
