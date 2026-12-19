@@ -21,7 +21,8 @@ layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform Camera
 }
 ubo;
 
-layout(std430, set = SET_MATERIAL, binding = BINDING_FISH_COMP_OUT) buffer readonly FishData {
+layout(std430, set = SET_MATERIAL, binding = BINDING_FISH_GRAPHICS_COMP_RESULT)
+    buffer readonly FishData {
     Fish fishes[];
 };
 
