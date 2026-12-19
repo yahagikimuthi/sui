@@ -15,16 +15,14 @@ class engine final {
   public:
     [[nodiscard]] static auto create() noexcept -> std::expected<engine, akr::error> {
         auto win = kgm::window_creator{}.extent(800, 600).title("No Title.").create();
-
         if (not win) return win.error().rethrow_runtime("Failed to create window.");
 
-        auto vk = vk_context::create(*win);
-        if (not vk) return vk.error().rethrow_runtime("Failed to create vulkan context.");
+        auto vk = vk_context{*win};
 
-        auto render = renderer::create(*vk);
+        auto render = renderer::create(vk);
         if (not render) return render.error().rethrow_runtime("Failed to create renderer.");
 
-        return engine{std::move(*win), std::move(*vk), std::move(*render)};
+        return engine{std::move(*win), std::move(vk), std::move(*render)};
     }
 
     void run() noexcept {

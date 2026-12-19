@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <expected>
 #include <ranges>
 #include <vector>
@@ -30,145 +31,7 @@ class vk_context final {
     };
 
   public:
-    [[nodiscard]] static auto create(kgm::window& win
-    ) noexcept -> std::expected<vk_context, akr::error> {
-        auto instance = hgn::instance_creator{}
-                            .app_name("use")
-                            .app_version(1, 0, 0)
-                            .engine_name("No Engine")
-                            .engine_version(1, 0, 0)
-#ifndef NDEBUG
-                            .debug(true)
-#endif
-                            .extensions(kgm::get_required_instance_extensions())
-                            .create();
-        if (not instance) return akr::throw_runtime("Failed to create instance.");
-
-        auto surface = win.create_surface(*instance);
-        if (not surface) return akr::throw_runtime("Failed to create surface.");
-
-        auto physicals = instance->get_physicals();
-        if (not physicals) return akr::throw_runtime("Failed to get physical devices.");
-
-        auto suitable_physicals =
-            *physicals | std::views::filter([&](hgn::physical_device& physical) noexcept -> bool {
-                return find_queue_families(physical, *surface).has_value();
-            });
-        if (suitable_physicals.empty()) return akr::throw_runtime("Failed to find queue families.");
-
-        auto& physical = suitable_physicals.front();
-        auto  families = *find_queue_families(physical, *surface);
-
-        auto dev = physical.create_device(families.graphics_compute, true);
-        if (not dev) return akr::throw_runtime("Failed to create device.");
-
-        auto allocator = hgn::allocator_creator{}.instance(*instance).device(*dev).create();
-        if (not allocator) return akr::throw_runtime("Failed to create allocator.");
-
-        auto graphics_compute = dev->get_queue(families.graphics_compute);
-        auto present          = dev->get_queue(families.present);
-
-        auto swapchain =
-            dev->get_swapchain_creator(*surface)
-                .extent(800, 600)
-                .surface_format(hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear)
-                .present_mode(hgn::present_mode_khr::mailbox)
-                .queue_families(families.graphics_compute, families.present)
-                .create();
-        if (not swapchain) return akr::throw_runtime("Failed to create swapchain.");
-
-        auto images = swapchain->get_images();
-        if (not images) return akr::throw_runtime("Failed to get images from swapchain.");
-
-        auto views = std::vector<hgn::image_view>{};
-        views.reserve(images->size());
-        for (auto& image : *images) {
-            auto view = dev->get_image_view_creator()
-                            .image(image)
-                            .aspect_mask(hgn::image_aspect_flag_bits::color)
-                            .format(swapchain->image_format())
-                            .create();
-            if (not view) return akr::throw_runtime("Failed to create image view.");
-            views.emplace_back(std::move(*view));
-        }
-
-        auto aligned_formats =
-            std::array{
-                hgn::format::d32_sfloat,
-                hgn::format::d24_unorm_s8_uint,
-                hgn::format::d32_sfloat_s8_uint
-            } |
-            std::views::filter([&](hgn::format fmt) noexcept -> bool {
-                return physical.is_supporting_depth_format(fmt);
-            });
-        if (aligned_formats.empty())
-            return akr::throw_runtime("Failed to find aligned depth format.");
-        const auto depth_fmt = aligned_formats.front();
-        auto       depth_img = allocator->get_image_creator()
-                             .format(depth_fmt)
-                             .extent(swapchain->extent())
-                             .format(depth_fmt)
-                             .usage(hgn::image_usage_flag_bits::depth_stencil_attachment)
-                             .create();
-        if (not depth_img) return akr::throw_runtime("Failed to create depth image.");
-
-        auto depth_view = dev->get_image_view_creator()
-                              .image(*depth_img)
-                              .aspect_mask(hgn::image_aspect_flag_bits::depth)
-                              .format(depth_fmt)
-                              .create();
-        if (not depth_view) return akr::throw_runtime("Failed to create depth view.");
-
-        auto cmd_pool = dev->create_command_pool(families.graphics_compute);
-        if (not cmd_pool) return akr::throw_runtime("Failed to create command pool.");
-
-        auto cmd = cmd_pool->get_buffer();
-        if (not cmd) return akr::throw_runtime("Failed to create command pool.");
-
-        auto image_available = dev->create_semaphore();
-        auto render_finished = dev->create_semaphore();
-        if (not image_available or not render_finished)
-            return akr::throw_runtime("Failed to create semaphore.");
-
-        auto fence = dev->create_fence();
-        if (not fence) return akr::throw_runtime("Failed to create fence.");
-
-        auto desc_pool = dev->get_descriptor_pool_creator()
-                             .push_type(hgn::descriptor_type::uniform_buffer, 1)
-                             .push_type(hgn::descriptor_type::storage_buffer, 6)
-                             .push_type(hgn::descriptor_type::sampled_image, 2)
-                             .push_type(hgn::descriptor_type::sampler, 2)
-                             .max_sets(5)
-                             .create();
-        if (not desc_pool) return akr::throw_runtime("Failed to create descriptor pool.");
-
-        auto empty_layout = dev->get_descriptor_set_layout_creator().create();
-        if (not empty_layout)
-            return akr::throw_runtime("Failed to create emtpy descriptor set layout.");
-
-        return vk_context{
-            std::move(*instance),
-            std::move(*surface),
-            std::move(*dev),
-            std::move(*allocator),
-            families.graphics_compute,
-            graphics_compute,
-            families.present,
-            present,
-            std::move(*swapchain),
-            std::move(*images),
-            std::move(views),
-            std::move(*depth_img),
-            std::move(*depth_view),
-            std::move(*cmd_pool),
-            *cmd,
-            std::move(*image_available),
-            std::move(*render_finished),
-            std::move(*fence),
-            std::move(*desc_pool),
-            std::move(*empty_layout)
-        };
-    }
+    explicit vk_context(kgm::window& win) noexcept : vk_context(create(win)) {}
 
     [[nodiscard]] auto device() noexcept -> hgn::device& { return dev_; }
 
@@ -386,6 +249,143 @@ class vk_context final {
           in_flight_{std::move(in_flight)},
           desc_pool_{std::move(desc_pool)},
           empty_layout_{std::move(empty_layout)} {}
+
+    [[nodiscard]] static auto create(kgm::window& win) noexcept -> vk_context {
+        auto instance = hgn::instance_creator{}
+                            .app_name("use")
+                            .app_version(1, 0, 0)
+                            .engine_name("No Engine")
+                            .engine_version(1, 0, 0)
+#ifndef NDEBUG
+                            .debug(true)
+#endif
+                            .extensions(kgm::get_required_instance_extensions())
+                            .create();
+        assert(instance and "Failed to create instance.");
+
+        auto surface = win.create_surface(*instance);
+        assert(surface and "Failed to create surface.");
+
+        auto physicals = instance->get_physicals();
+        assert(physicals and "Failed to get physical devices.");
+
+        auto suitable_physicals =
+            *physicals | std::views::filter([&](hgn::physical_device& physical) noexcept -> bool {
+                return find_queue_families(physical, *surface).has_value();
+            });
+        assert(not suitable_physicals.empty() and "Failed to find suitable queue families.");
+
+        auto& physical = suitable_physicals.front();
+        auto  families = *find_queue_families(physical, *surface);
+
+        auto dev = physical.create_device(families.graphics_compute, true);
+        assert(dev and "Failed to create device.");
+
+        auto allocator = hgn::allocator_creator{}.instance(*instance).device(*dev).create();
+        assert(allocator and "Failed to create allocator");
+
+        auto graphics_compute = dev->get_queue(families.graphics_compute);
+        auto present          = dev->get_queue(families.present);
+
+        auto swapchain =
+            dev->get_swapchain_creator(*surface)
+                .extent(800, 600)
+                .surface_format(hgn::format::b8g8r8a8_srgb, hgn::color_space_khr::srgb_nonlinear)
+                .present_mode(hgn::present_mode_khr::mailbox)
+                .queue_families(families.graphics_compute, families.present)
+                .create();
+        assert(swapchain and "Failed to create swapchain.");
+
+        auto images = swapchain->get_images();
+        assert(images and "Failed to get images from swapchain.");
+
+        auto views = std::vector<hgn::image_view>{};
+        views.reserve(images->size());
+        for (auto& image : *images) {
+            auto view = dev->get_image_view_creator()
+                            .image(image)
+                            .aspect_mask(hgn::image_aspect_flag_bits::color)
+                            .format(swapchain->image_format())
+                            .create();
+            assert(view and "Failed to create image view.");
+            views.emplace_back(std::move(*view));
+        }
+
+        auto aligned_formats =
+            std::array{
+                hgn::format::d32_sfloat,
+                hgn::format::d24_unorm_s8_uint,
+                hgn::format::d32_sfloat_s8_uint
+            } |
+            std::views::filter([&](hgn::format fmt) noexcept -> bool {
+                return physical.is_supporting_depth_format(fmt);
+            });
+
+        assert(not aligned_formats.empty() and "Failed to find aligned depth format.");
+        const auto depth_fmt = aligned_formats.front();
+        auto       depth_img = allocator->get_image_creator()
+                             .format(depth_fmt)
+                             .extent(swapchain->extent())
+                             .format(depth_fmt)
+                             .usage(hgn::image_usage_flag_bits::depth_stencil_attachment)
+                             .create();
+        assert(depth_img and "Failed to create depth image.");
+
+        auto depth_view = dev->get_image_view_creator()
+                              .image(*depth_img)
+                              .aspect_mask(hgn::image_aspect_flag_bits::depth)
+                              .format(depth_fmt)
+                              .create();
+        assert(depth_view and "Failed to create depth view.");
+
+        auto cmd_pool = dev->create_command_pool(families.graphics_compute);
+        assert(cmd_pool and "Failed to create command pool.");
+
+        auto cmd = cmd_pool->get_buffer();
+        assert(cmd and "Failed to get command buffer.");
+
+        auto image_available = dev->create_semaphore();
+        auto render_finished = dev->create_semaphore();
+        assert(image_available and render_finished and "Failed to create semaphores.");
+
+        auto fence = dev->create_fence();
+        assert(fence and "Failed to create fence.");
+
+        auto desc_pool = dev->get_descriptor_pool_creator()
+                             .push_type(hgn::descriptor_type::uniform_buffer, 1)
+                             .push_type(hgn::descriptor_type::storage_buffer, 6)
+                             .push_type(hgn::descriptor_type::sampled_image, 2)
+                             .push_type(hgn::descriptor_type::sampler, 2)
+                             .max_sets(5)
+                             .create();
+        assert(desc_pool and "Failed to create descriptor pool.");
+
+        auto empty_layout = dev->get_descriptor_set_layout_creator().create();
+        assert(empty_layout and "Failed to create empty descriptor set layout.");
+
+        return vk_context{
+            std::move(*instance),
+            std::move(*surface),
+            std::move(*dev),
+            std::move(*allocator),
+            families.graphics_compute,
+            graphics_compute,
+            families.present,
+            present,
+            std::move(*swapchain),
+            std::move(*images),
+            std::move(views),
+            std::move(*depth_img),
+            std::move(*depth_view),
+            std::move(*cmd_pool),
+            *cmd,
+            std::move(*image_available),
+            std::move(*render_finished),
+            std::move(*fence),
+            std::move(*desc_pool),
+            std::move(*empty_layout)
+        };
+    }
 
     [[nodiscard]] static auto find_queue_families(
         hgn::physical_device& physical, hgn::surface_khr& surface
