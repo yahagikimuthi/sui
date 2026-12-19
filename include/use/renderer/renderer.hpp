@@ -98,7 +98,7 @@ class renderer final {
     }
 
     void render(
-        vk_context& vk, const uniform_buffer_object& global_ubo, [[maybe_unused]] const float delta
+        vk_context& vk, const uniform_buffer_object& global_ubo, const float delta
     ) noexcept {
         auto& cmd = vk.command();
         buffers_.reset();
@@ -152,13 +152,14 @@ class renderer final {
         vertex_offset += static_cast<std::uint32_t>(meshes_.fish().size());
 
         // 床の描画
+        cmd.bind_pipeline(pipes_.standard_rendering().pipe());
+
         set1 = std::array{descs_.global().set()};
         cmd.bind_descriptor_sets(
             pipes_.standard_rendering().layout(),
             std::span{set1},
             hgn::pipeline_bind_point::graphics
         );
-        cmd.bind_pipeline(pipes_.standard_rendering().pipe());
 
         auto& floor = meshes_.floor();
         buffers_.vertex().cpy(floor.as_vector());
