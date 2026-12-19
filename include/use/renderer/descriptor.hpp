@@ -22,6 +22,9 @@ class descriptor_container final {
         if (not global)
             return global.error().rethrow_runtime("Failed to create global descriptors.");
 
+        auto floor = create_floor(vk, meshes.white_image().view());
+        if (not floor) return floor.error().rethrow_runtime("Failed to create floor descriptors.");
+
         auto fish_comp = create_fish_comp(vk, buffers);
         if (not fish_comp)
             return fish_comp.error().rethrow_runtime("Failed to create fish compute descriptors.");
@@ -33,11 +36,13 @@ class descriptor_container final {
             );
 
         return descriptor_container{
-            std::move(*global), std::move(*fish_comp), std::move(*fish_graphics)
+            std::move(*global), std::move(*floor), std::move(*fish_comp), std::move(*fish_graphics)
         };
     }
 
     [[nodiscard]] auto global() noexcept -> descriptor<1>& { return global_; }
+
+    [[nodiscard]] auto floor() noexcept -> descriptor<1>& { return floor_; }
 
     [[nodiscard]] auto fish_comp() noexcept -> descriptor<2>& { return fish_comp_; }
 
@@ -45,9 +50,13 @@ class descriptor_container final {
 
   private:
     descriptor_container(
-        descriptor<1> global, descriptor<2> fish_comp, descriptor<2> fish_graphics
+        descriptor<1> global,
+        descriptor<1> floor,
+        descriptor<2> fish_comp,
+        descriptor<2> fish_graphics
     ) noexcept
         : global_{std::move(global)},
+          floor_{std::move(floor)},
           fish_comp_{std::move(fish_comp)},
           fish_graphics_{std::move(fish_graphics)} {}
 
@@ -232,6 +241,7 @@ class descriptor_container final {
     }
 
     descriptor<1> global_;
+    descriptor<1> floor_;
     descriptor<2> fish_comp_;
     descriptor<2> fish_graphics_;
 };
