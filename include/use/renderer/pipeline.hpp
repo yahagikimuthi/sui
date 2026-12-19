@@ -1,8 +1,5 @@
 #pragma once
 
-#include <expected>
-
-#include "akr/akr.hpp"
 #include "hgn/device.hpp"
 #include "hgn/enums.hpp"
 #include "use/renderer/container.hpp"
@@ -14,26 +11,12 @@
 namespace use {
 class pipeline_container final {
   public:
-    [[nodiscard]] static auto create(
-        vk_context& vk, descriptor_container& descriptors, shader_container& shaders
-    ) noexcept -> std::expected<pipeline_container, akr::error> {
-        auto fish_comp = create_fish_comp(vk, descriptors, shaders);
-        if (not fish_comp)
-            return fish_comp.error().rethrow_runtime("Failed to create fish compute pipeline.");
-
-        auto fish_render = create_fish_render(vk, descriptors, shaders);
-        if (not fish_render)
-            return fish_render.error().rethrow_runtime("Failed to create fish graphics pipeline.");
-
-        auto std_render = create_standard_graphics(vk, descriptors, shaders);
-        if (not std_render)
-            return std_render.error().rethrow_runtime("Failed to create standard graphics pipeline."
-            );
-
-        return pipeline_container{
-            std::move(*fish_comp), std::move(*fish_render), std::move(*std_render)
-        };
-    }
+    pipeline_container(
+        vk_context& vk, descriptor_container& descs, shader_container& shaders
+    ) noexcept
+        : fish_comp_{create_fish_comp(vk, descs, shaders)},
+          fish_graphics_{create_fish_render(vk, descs, shaders)},
+          std_graphics_{create_standard_graphics(vk, descs, shaders)} {}
 
     [[nodiscard]] auto fish_comp() noexcept -> compute_pipeline<1>& { return fish_comp_; }
 
@@ -44,18 +27,9 @@ class pipeline_container final {
     }
 
   private:
-    pipeline_container(
-        compute_pipeline<1>  fish_comp,
-        graphics_pipeline<1> fish_graphics,
-        graphics_pipeline<1> std_graphics
-    ) noexcept
-        : fish_comp_{std::move(fish_comp)},
-          fish_graphics_{std::move(fish_graphics)},
-          std_graphics_{std::move(std_graphics)} {}
-
     [[nodiscard]] static auto create_fish_comp(
         vk_context& vk, descriptor_container& descriptors, shader_container& shaders
-    ) noexcept -> std::expected<compute_pipeline<1>, akr::error> {
+    ) noexcept -> compute_pipeline<1> {
         auto layout = vk.device()
                           .get_pipeline_layout_creator()
                           .add_layout(vk.empty_descriptor_set_layout())
@@ -65,10 +39,10 @@ class pipeline_container final {
                           .stage_flags(hgn::shader_stage_flag_bits::compute)
                           .push()
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
+        assert(layout);
 
         auto pipe = vk.device().create_compute_pipeline(*layout, shaders.fish_compute());
-        if (not pipe) return akr::throw_runtime("Failed to create pipeline.");
+        assert(pipe);
 
         auto out = compute_pipeline<1>{std::move(*layout)};
         out.push(std::move(*pipe));
@@ -77,13 +51,13 @@ class pipeline_container final {
 
     [[nodiscard]] static auto create_fish_render(
         vk_context& vk, descriptor_container& descriptors, shader_container& shaders
-    ) noexcept -> std::expected<graphics_pipeline<1>, akr::error> {
+    ) noexcept -> graphics_pipeline<1> {
         auto layout = vk.device()
                           .get_pipeline_layout_creator()
                           .add_layout(descriptors.global().layout())
                           .add_layout(descriptors.fish_graphics().layout())
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
+        assert(layout);
 
         auto pipe = vk.device()
                         .get_graphics_pipeline_creator()
@@ -109,7 +83,7 @@ class pipeline_container final {
                         .shader(shaders.fish_vert(), hgn::shader_stage_flag_bits::vertex)
                         .shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
                         .create();
-        if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
+        assert(pipe);
 
         auto out = graphics_pipeline<1>{std::move(*layout)};
         out.push(std::move(*pipe));
@@ -118,7 +92,7 @@ class pipeline_container final {
 
     [[nodiscard]] static auto create_standard_graphics(
         vk_context& vk, descriptor_container& descriptors, shader_container& shaders
-    ) noexcept -> std::expected<graphics_pipeline<1>, akr::error> {
+    ) noexcept -> graphics_pipeline<1> {
         auto layout = vk.device()
                           .get_pipeline_layout_creator()
                           .add_layout(descriptors.global().layout())
@@ -127,7 +101,7 @@ class pipeline_container final {
                           .stage_flags(hgn::shader_stage_flag_bits::vertex)
                           .push()
                           .create();
-        if (not layout) return akr::throw_runtime("Failed to create pipeline layout.");
+        assert(layout);
 
         auto pipe = vk.device()
                         .get_graphics_pipeline_creator()
@@ -153,7 +127,7 @@ class pipeline_container final {
                         .shader(shaders.standard_vert(), hgn::shader_stage_flag_bits::vertex)
                         .shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
                         .create();
-        if (not pipe) return akr::throw_runtime("Failed to create graphics pipeline.");
+        assert(pipe);
 
         auto out = graphics_pipeline<1>{std::move(*layout)};
         out.push(std::move(*pipe));
