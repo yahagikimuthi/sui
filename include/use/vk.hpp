@@ -354,9 +354,9 @@ class vk_context final {
         auto desc_pool = dev->get_descriptor_pool_creator()
                              .push_type(hgn::descriptor_type::uniform_buffer, 1)
                              .push_type(hgn::descriptor_type::storage_buffer, 6)
-                             .push_type(hgn::descriptor_type::sampled_image, 2)
-                             .push_type(hgn::descriptor_type::sampler, 2)
-                             .max_sets(5)
+                             .push_type(hgn::descriptor_type::sampled_image, 3)
+                             .push_type(hgn::descriptor_type::sampler, 1)
+                             .max_sets(6)
                              .create();
         assert(desc_pool and "Failed to create descriptor pool.");
 
