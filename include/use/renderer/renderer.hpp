@@ -26,8 +26,7 @@ class renderer final {
         auto shaders = shader_container::create(vk.device());
         if (not shaders) return shaders.error().rethrow_runtime("Failed to create shaders.");
 
-        auto buffers = buffer_container::create(vk.allocator());
-        if (not buffers) return buffers.error().rethrow_runtime("Failed to create buffers.");
+        auto buffers = buffer_container{vk.allocator()};
 
         auto rng    = std::mt19937{42};  // NOLINT
         auto x_dist = std::uniform_real_distribution<float>{-10, 10};
@@ -67,9 +66,9 @@ class renderer final {
         auto& cmd = vk.command();
         if (not cmd.begin()) return akr::throw_runtime("Failed to begin command buffer.");
 
-        cmd.cpy_buffer(*staging, buffers->storage(0));
+        cmd.cpy_buffer(*staging, buffers.storage(0));
         cmd.get_buffer_barrier_executor()
-            .buffer(buffers->storage(0))
+            .buffer(buffers.storage(0))
             .access_mask(hgn::access_flag_bits::transfer_write, hgn::access_flag_bits::shader_read)
             .barrier(
                 hgn::pipeline_stage_flag_bits::transfer,
@@ -86,7 +85,7 @@ class renderer final {
         auto meshes = mesh_container::create(vk);
         if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
 
-        auto descs = descriptor_container::create(vk, *buffers, *meshes);
+        auto descs = descriptor_container::create(vk, buffers, *meshes);
         if (not descs) return descs.error().rethrow_runtime("Failed to create descriptors.");
 
         auto pipes = pipeline_container::create(vk, *descs, *shaders);
@@ -94,7 +93,7 @@ class renderer final {
 
         return renderer{
             std::move(*shaders),
-            std::move(*buffers),
+            std::move(buffers),
             std::move(*descs),
             std::move(*pipes),
             std::move(*meshes)

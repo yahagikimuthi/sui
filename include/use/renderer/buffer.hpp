@@ -25,67 +25,8 @@ namespace use {
 
 class buffer_container final {
   public:
-    [[nodiscard]] static auto create(hgn::allocator& allocator
-    ) noexcept -> std::expected<buffer_container, akr::error> {
-        auto vert = allocator.get_buffer_creator()
-                        .size(320_kb)
-                        .usage(hgn::buffer_usage_flag_bits::vertex)
-                        .flags(
-                            hgn::allocation_create_flag_bits::host_access_sequential_write |
-                            hgn::allocation_create_flag_bits::mapped
-                        )
-                        .memory_usage(hgn::memory_usage::none)
-                        .create();
-        if (not vert) return akr::throw_runtime("Failed to create vertex buffer.");
-
-        auto index = allocator.get_buffer_creator()
-                         .size(40_kb)
-                         .usage(hgn::buffer_usage_flag_bits::index)
-                         .flags(
-                             hgn::allocation_create_flag_bits::host_access_sequential_write |
-                             hgn::allocation_create_flag_bits::mapped
-                         )
-                         .memory_usage(hgn::memory_usage::none)
-                         .create();
-        if (not index) return akr::throw_runtime("Failed to create index buffer.");
-
-        auto uniform = allocator.get_buffer_creator()
-                           .size(sizeof(uniform_buffer_object))
-                           .usage(hgn::buffer_usage_flag_bits::uniform)
-                           .flags(
-                               hgn::allocation_create_flag_bits::host_access_sequential_write |
-                               hgn::allocation_create_flag_bits::mapped
-                           )
-                           .memory_usage(hgn::memory_usage::none)
-                           .create();
-        if (not uniform) return akr::throw_runtime("Failed to create uniform buffer.");
-
-        auto storage1 = allocator.get_buffer_creator()
-                            .size(sizeof(fish) * FISH_COUNT)
-                            .usage(
-                                hgn::buffer_usage_flag_bits::storage_buffer |
-                                hgn::buffer_usage_flag_bits::transfer_dst
-                            )
-                            .flags(hgn::allocation_create_flag_bits::none)
-                            .memory_usage(hgn::memory_usage::device)
-                            .create();
-
-        auto storage2 = allocator.get_buffer_creator()
-                            .size(sizeof(fish) * FISH_COUNT)
-                            .usage(hgn::buffer_usage_flag_bits::storage_buffer)
-                            .flags(hgn::allocation_create_flag_bits::none)
-                            .memory_usage(hgn::memory_usage::device)
-                            .create();
-        if (not storage1 or not storage2)
-            return akr::throw_runtime("Failed to create storage buffer.");
-
-        return buffer_container{
-            std::move(*vert),
-            std::move(*index),
-            std::move(*uniform),
-            {std::move(*storage1), std::move(*storage2)}
-        };
-    }
+    explicit buffer_container(hgn::allocator& allocator) noexcept
+        : buffer_container(create(allocator)) {}
 
     [[nodiscard]] auto vertex() noexcept -> hgn::buffer& { return vertex_; }
 
@@ -104,6 +45,66 @@ class buffer_container final {
     }
 
   private:
+    [[nodiscard]] static auto create(hgn::allocator& allocator) noexcept -> buffer_container {
+        auto vert = allocator.get_buffer_creator()
+                        .size(320_kb)
+                        .usage(hgn::buffer_usage_flag_bits::vertex)
+                        .flags(
+                            hgn::allocation_create_flag_bits::host_access_sequential_write |
+                            hgn::allocation_create_flag_bits::mapped
+                        )
+                        .memory_usage(hgn::memory_usage::none)
+                        .create();
+        assert(vert and "Failed to create vertex buffer.");
+
+        auto index = allocator.get_buffer_creator()
+                         .size(40_kb)
+                         .usage(hgn::buffer_usage_flag_bits::index)
+                         .flags(
+                             hgn::allocation_create_flag_bits::host_access_sequential_write |
+                             hgn::allocation_create_flag_bits::mapped
+                         )
+                         .memory_usage(hgn::memory_usage::none)
+                         .create();
+        assert(index and "Failed to create index buffer.");
+
+        auto uniform = allocator.get_buffer_creator()
+                           .size(sizeof(uniform_buffer_object))
+                           .usage(hgn::buffer_usage_flag_bits::uniform)
+                           .flags(
+                               hgn::allocation_create_flag_bits::host_access_sequential_write |
+                               hgn::allocation_create_flag_bits::mapped
+                           )
+                           .memory_usage(hgn::memory_usage::none)
+                           .create();
+        assert(uniform and "Failed to create uniform buffer.");
+
+        auto storage1 = allocator.get_buffer_creator()
+                            .size(sizeof(fish) * FISH_COUNT)
+                            .usage(
+                                hgn::buffer_usage_flag_bits::storage_buffer |
+                                hgn::buffer_usage_flag_bits::transfer_dst
+                            )
+                            .flags(hgn::allocation_create_flag_bits::none)
+                            .memory_usage(hgn::memory_usage::device)
+                            .create();
+
+        auto storage2 = allocator.get_buffer_creator()
+                            .size(sizeof(fish) * FISH_COUNT)
+                            .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                            .flags(hgn::allocation_create_flag_bits::none)
+                            .memory_usage(hgn::memory_usage::device)
+                            .create();
+        assert(storage1 and storage2 and "Failed to create storage buffers.");
+
+        return buffer_container{
+            std::move(*vert),
+            std::move(*index),
+            std::move(*uniform),
+            {std::move(*storage1), std::move(*storage2)}
+        };
+    }
+
     buffer_container(
         hgn::buffer                vertex,
         hgn::buffer                index,
