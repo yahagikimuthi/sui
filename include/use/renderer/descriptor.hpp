@@ -32,19 +32,22 @@ class descriptor_container final {
     [[nodiscard]] static auto create_global(
         vk_context& vk, hgn::buffer& uniform, hgn::sampler& sampler
     ) noexcept -> descriptor<1> {
-        auto layout = vk.device()
-                          .get_descriptor_set_layout_creator()
-                          .get_binding_pusher()
-                          .binding(BINDING_GLOBAL_CAMERA)
-                          .shader_stage(hgn::shader_stage_flag_bits::vertex)
-                          .type(hgn::descriptor_type::uniform_buffer)
-                          .push()
-                          .get_binding_pusher()
-                          .binding(BINDING_GLOBAL_SAMPLER)
-                          .shader_stage(hgn::shader_stage_flag_bits::fragment)
-                          .type(hgn::descriptor_type::sampler)
-                          .push()
-                          .create();
+        auto layout =
+            vk.device()
+                .get_descriptor_set_layout_creator()
+                .get_binding_pusher()
+                .binding(BINDING_GLOBAL_CAMERA)
+                .shader_stage(
+                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::fragment
+                )
+                .type(hgn::descriptor_type::uniform_buffer)
+                .push()
+                .get_binding_pusher()
+                .binding(BINDING_GLOBAL_SAMPLER)
+                .shader_stage(hgn::shader_stage_flag_bits::fragment)
+                .type(hgn::descriptor_type::sampler)
+                .push()
+                .create();
         assert(layout);
 
         auto desc = descriptor<1>{std::move(*layout)};
