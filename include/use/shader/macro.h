@@ -22,4 +22,8 @@
 
 #define BOUND_XZ 100
 #define BOUND_Y 60
+
+#define CLEAR_COLOR_R 0.02
+#define CLEAR_COLOR_G 0.12
+#define CLEAR_COLOR_B 0.22
 #endif
