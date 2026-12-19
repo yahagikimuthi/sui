@@ -7,6 +7,7 @@
 #include "hgn/enums.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/renderer/container.hpp"
+#include "use/renderer/mesh_container.hpp"
 #include "use/shader/macro.h"
 #include "use/vk.hpp"
 
@@ -19,7 +20,7 @@ class descriptor_container final {
         if (not global)
             return global.error().rethrow_runtime("Failed to create global descriptors.");
 
-        auto fish = create_fish(vk, buffers);
+        auto fish = create_fish_comp(vk, buffers);
         if (not fish) return fish.error().rethrow_runtime("Failed to create fish descriptors.");
 
         return descriptor_container{std::move(*global), std::move(*fish)};
@@ -63,7 +64,7 @@ class descriptor_container final {
         return desc;
     }
 
-    [[nodiscard]] static auto create_fish(vk_context& vk, buffer_container& buffers) noexcept
+    [[nodiscard]] static auto create_fish_comp(vk_context& vk, buffer_container& buffers) noexcept
         -> std::expected<descriptor<2>, akr::error> {
         auto layout =
             vk.device()
@@ -118,6 +119,76 @@ class descriptor_container final {
             .write();
 
         desc.push(*set1);
+        desc.push(*set2);
+
+        return desc;
+    }
+
+    [[nodiscard]] static auto create_fish_render(
+        vk_context& vk, buffer_container& buffers, mesh_container& meshes
+    ) noexcept -> std::expected<descriptor<2>, akr::error> {
+        auto layout = vk.device()
+                          .get_descriptor_set_layout_creator()
+                          .get_binding_pusher()
+                          .binding(BINDING_FISH_GRAPHICS_COMP_RESULT)
+                          .shader_stage(hgn::shader_stage_flag_bits::vertex)
+                          .type(hgn::descriptor_type::storage_buffer)
+                          .push()
+                          .get_binding_pusher()
+                          .binding(BINDING_FISH_GRAPHICS_TEXTURE)
+                          .type(hgn::descriptor_type::sampled_image)
+                          .shader_stage(hgn::shader_stage_flag_bits::fragment)
+                          .push()
+                          .get_binding_pusher()
+                          .binding(BINDING_FISH_GRAPHICS_SAMPLER)
+                          .type(hgn::descriptor_type::sampler)
+                          .shader_stage(hgn::shader_stage_flag_bits::fragment)
+                          .push()
+                          .create();
+        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
+
+        auto desc = descriptor<2>{std::move(*layout)};
+
+        auto set1 = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        if (not set1 or not set2) return akr::throw_runtime("Failed to get descriptor set.");
+
+        set1->get_writer()
+            .get_pusher()
+            .binding(BINDING_FISH_GRAPHICS_COMP_RESULT)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage(1))
+            .push()
+            .get_pusher()
+            .binding(BINDING_FISH_GRAPHICS_TEXTURE)
+            .type(hgn::descriptor_type::sampled_image)
+            .image(meshes.fish_view())
+            .push()
+            .get_pusher()
+            .binding(BINDING_FISH_GRAPHICS_SAMPLER)
+            .type(hgn::descriptor_type::sampler)
+            .sampler(meshes.sampler())
+            .push()
+            .write();
+        desc.push(*set1);
+
+        set2->get_writer()
+            .get_pusher()
+            .binding(BINDING_FISH_GRAPHICS_COMP_RESULT)
+            .type(hgn::descriptor_type::storage_buffer)
+            .buffer(buffers.storage(0))
+            .push()
+            .get_pusher()
+            .binding(BINDING_FISH_GRAPHICS_TEXTURE)
+            .type(hgn::descriptor_type::sampled_image)
+            .image(meshes.fish_view())
+            .push()
+            .get_pusher()
+            .binding(BINDING_FISH_GRAPHICS_SAMPLER)
+            .type(hgn::descriptor_type::sampler)
+            .sampler(meshes.sampler())
+            .push()
+            .write();
         desc.push(*set2);
 
         return desc;
