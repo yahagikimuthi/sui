@@ -130,13 +130,14 @@ class renderer final {
         auto vertex_offset = 0u;
 
         // 魚の描画
-        auto set2 = std::array{descs_.global().set(), descs_.fish_comp().set(ping_pong_)};
+        cmd.bind_pipeline(pipes_.fish_rendering().pipe());
+
+        auto set2 = std::array{descs_.global().set(), descs_.fish_graphics().set(ping_pong_)};
         cmd.bind_descriptor_sets(
             pipes_.fish_rendering().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics
         );
         buffers_.uniform().cpy(global_ubo);
 
-        cmd.bind_pipeline(pipes_.fish_rendering().pipe());
         buffers_.vertex().cpy(meshes_.fish().as_vector());
         buffers_.index().cpy(meshes_.fish().indices());
         cmd.draw_indexed(
