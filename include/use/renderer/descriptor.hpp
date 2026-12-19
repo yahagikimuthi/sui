@@ -202,6 +202,35 @@ class descriptor_container final {
         return desc;
     }
 
+    [[nodiscard]] static auto create_floor(vk_context& vk, hgn::image_view& white_img) noexcept
+        -> std::expected<descriptor<1>, akr::error> {
+        auto layout = vk.device()
+                          .get_descriptor_set_layout_creator()
+                          .get_binding_pusher()
+                          .binding(BINDING_MATERIAL_TEXTURE)
+                          .type(hgn::descriptor_type::sampled_image)
+                          .shader_stage(hgn::shader_stage_flag_bits::fragment)
+                          .push()
+                          .create();
+        if (not layout) return akr::throw_runtime("Failed to create descriptor set layout");
+        auto desc = descriptor<1>{std::move(*layout)};
+
+        auto set = vk.descriptor_pool().get_descriptor_set(desc.layout());
+        if (not set) return akr::throw_runtime("Failed to get descriptor set.");
+
+        set->get_writer()
+            .get_pusher()
+            .binding(BINDING_MATERIAL_TEXTURE)
+            .type(hgn::descriptor_type::sampled_image)
+            .image(white_img)
+            .push()
+            .write();
+
+        desc.push(*set);
+
+        return desc;
+    }
+
     descriptor<1> global_;
     descriptor<2> fish_comp_;
     descriptor<2> fish_graphics_;
