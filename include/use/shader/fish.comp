@@ -16,12 +16,11 @@ struct Parameter {
     float radius;
 };
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_IN) buffer readonly inData {
+layout(std430, set = SET_MATERIAL, binding = BINDING_FISH_COMP_IN) buffer readonly inData {
     Fish inFishes[];
 };
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
-    buffer writeonly outData {
+layout(std430, set = SET_MATERIAL, binding = BINDING_FISH_COMP_OUT) buffer writeonly outData {
     Fish outFishes[];
 };
 

@@ -10,7 +10,7 @@ layout(location = 2) in vec4 a_color;
 
 layout(location = 0) out vec4 v_color;
 
-layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBufferObject {
+layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform UniformBufferObject {
     mat4 view;
     mat4 proj;
 }

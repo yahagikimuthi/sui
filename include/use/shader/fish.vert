@@ -15,14 +15,13 @@ struct Fish {
     vec3 vel;
 };
 
-layout(std140, set = GLOBAL_SET, binding = GLOBAL_BINDING) uniform UniformBufferObject {
+layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform Camera {
     mat4 view;
     mat4 proj;
 }
 ubo;
 
-layout(std430, set = MATERIAL_SET, binding = MATERIAL_BINDING_FISH_COMP_OUT)
-    buffer readonly FishData {
+layout(std430, set = SET_MATERIAL, binding = BINDING_FISH_COMP_OUT) buffer readonly FishData {
     Fish fishes[];
 };
 
