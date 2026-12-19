@@ -23,16 +23,12 @@ class shader_container final {
         const auto fish_vert_code = fread("../include/use/shader/binary/fish_vert.spv");
         if (not fish_vert_code) return akr::throw_logic("Failed to read fish vertex shader code.");
 
-        const auto fish_frag_code = fread("../include/use/shader/binary/fish_frag.spv");
-        if (not fish_frag_code)
-            return akr::throw_logic("Failed to read fish fragment shader code.");
-
         const auto std_vert_code = fread("../include/use/shader/binary/std_vert.spv");
         if (not std_vert_code)
             return akr::throw_logic("Failed to read standard vertex shader code.");
 
-        const auto std_frag_code = fread("../include/use/shader/binary/std_frag.spv");
-        if (not std_frag_code)
+        const auto common_frag_code = fread("../include/use/shader/binary/common_frag.spv");
+        if (not common_frag_code)
             return akr::throw_runtime("Failed to read standard fragment shader code.");
 
         auto fish_comp = dev.create_shader(*fish_comp_code);
@@ -41,21 +37,18 @@ class shader_container final {
         auto fish_vert = dev.create_shader(*fish_vert_code);
         if (not fish_vert) return akr::throw_runtime("Failed to create fish vertex shader.");
 
-        auto fish_frag = dev.create_shader(*fish_frag_code);
-        if (not fish_frag) return akr::throw_runtime("Failed to create fish fragment shader.");
-
         auto std_vert = dev.create_shader(*std_vert_code);
         if (not std_vert) return akr::throw_runtime("Failed to create standard vertex shader.");
 
-        auto std_frag = dev.create_shader(*std_frag_code);
-        if (not std_frag) return akr::throw_runtime("Failed to create standard fragment shader.");
+        auto common_frag = dev.create_shader(*common_frag_code);
+        if (not common_frag)
+            return akr::throw_runtime("Failed to create standard fragment shader.");
 
         return shader_container{
             std::move(*fish_comp),
             std::move(*fish_vert),
-            std::move(*fish_frag),
             std::move(*std_vert),
-            std::move(*std_frag)
+            std::move(*common_frag)
         };
     }
 
@@ -63,23 +56,19 @@ class shader_container final {
 
     [[nodiscard]] auto fish_vert() noexcept -> hgn::shader_module& { return fish_vert_; }
 
-    [[nodiscard]] auto fish_frag() noexcept -> hgn::shader_module& { return fish_frag_; }
-
     [[nodiscard]] auto standard_vert() noexcept -> hgn::shader_module& { return std_vert_; }
 
-    [[nodiscard]] auto standard_frag() noexcept -> hgn::shader_module& { return std_frag_; }
+    [[nodiscard]] auto common_frag() noexcept -> hgn::shader_module& { return std_frag_; }
 
   private:
     shader_container(
         hgn::shader_module fish_comp,
         hgn::shader_module fish_vert,
-        hgn::shader_module fish_frag,
         hgn::shader_module std_vert,
         hgn::shader_module std_frag
     ) noexcept
         : fish_comp_{std::move(fish_comp)},
           fish_vert_{std::move(fish_vert)},
-          fish_frag_{std::move(fish_frag)},
           std_vert_{std::move(std_vert)},
           std_frag_{std::move(std_frag)} {}
 
@@ -101,7 +90,6 @@ class shader_container final {
 
     hgn::shader_module fish_comp_;
     hgn::shader_module fish_vert_;
-    hgn::shader_module fish_frag_;
     hgn::shader_module std_vert_;
     hgn::shader_module std_frag_;
 };
