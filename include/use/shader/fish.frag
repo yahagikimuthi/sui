@@ -9,8 +9,8 @@ layout(location = 1) in vec2 a_texCoord;
 
 layout(location = 0) out vec4 fragColor;
 
-layout(set = SET_MATERIAL, binding = BINDING_FISH_TEXTURE) uniform texture2D colorTex;
-layout(set = SET_MATERIAL, binding = BINDING_FISH_SAMPLER) uniform sampler texSampler;
+layout(set = SET_MATERIAL, binding = BINDING_FISH_GRAPHICS_TEXTURE) uniform texture2D colorTex;
+layout(set = SET_MATERIAL, binding = BINDING_FISH_GRAPHICS_SAMPLER) uniform sampler texSampler;
 
 void main() {
     fragColor = texture(sampler2D(colorTex, texSampler), a_texCoord);
