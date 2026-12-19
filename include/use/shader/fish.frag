@@ -4,8 +4,7 @@
 
 #include "macro.h"
 
-layout(location = 0) in vec3 a_normalWS;
-layout(location = 1) in vec2 a_texCoord;
+layout(location = 0) in vec2 v_texCoord;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -13,5 +12,5 @@ layout(set = SET_MATERIAL, binding = BINDING_FISH_GRAPHICS_TEXTURE) uniform text
 layout(set = SET_MATERIAL, binding = BINDING_FISH_GRAPHICS_SAMPLER) uniform sampler texSampler;
 
 void main() {
-    fragColor = texture(sampler2D(colorTex, texSampler), a_texCoord);
+    fragColor = texture(sampler2D(colorTex, texSampler), v_texCoord);
 }
