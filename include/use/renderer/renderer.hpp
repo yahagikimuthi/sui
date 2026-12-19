@@ -119,7 +119,7 @@ class renderer final {
         cmd.barrier_buffer(
             buffers_.storage(ping_pong_),
             hgn::pipeline_stage_flag_bits::compute_shader,
-            hgn::pipeline_stage_flag_bits::vertex_input
+            hgn::pipeline_stage_flag_bits::vertex_shader
         );
 
         // 描画の開始、全体バインド
