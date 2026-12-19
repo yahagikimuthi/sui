@@ -1,22 +1,22 @@
 #pragma once
 
 #include <cassert>
+#include <expected>
 #include <filesystem>
-#include <optional>
 #include <ranges>
 #include <system_error>
 
 #include <happly.h>
 
+#include "akr/akr.hpp"
 #include "use/mesh.hpp"
-#include "use/structs.hpp"
 
 namespace use {
 [[nodiscard]] inline auto load_ply(const std::filesystem::path& path
-) noexcept -> std::optional<vertex_vector> {
+) noexcept -> std::expected<uv_vertex_vector, akr::error> {
     auto ec = std::error_code{};
     if (not std::filesystem::exists(path, ec) or not std::filesystem::is_regular_file(path, ec))
-        return std::nullopt;
+        return akr::throw_logic("Failed to open file.");
 
     auto ply_in = happly::PLYData{path};
 
@@ -28,6 +28,20 @@ namespace use {
     auto nys = vertex_elem.getProperty<float>("ny");
     auto nzs = vertex_elem.getProperty<float>("nz");
 
+    auto us = std::vector<float>{};
+    us.reserve(positions.size());
+    auto vs = std::vector<float>{};
+    vs.reserve(positions.size());
+    if (vertex_elem.hasProperty("u") and vertex_elem.hasProperty("v")) {
+        us = vertex_elem.getProperty<float>("u");
+        vs = vertex_elem.getProperty<float>("v");
+    } else if (vertex_elem.hasProperty("s") and vertex_elem.hasProperty("t")) {
+        us = vertex_elem.getProperty<float>("s");
+        vs = vertex_elem.getProperty<float>("t");
+    } else {
+        return akr::throw_logic("Failed to fins uv.");
+    }
+
 #ifndef NDEBUG
     const auto n = positions.size();
     assert(nxs.size() == n);
@@ -35,21 +49,22 @@ namespace use {
     assert(nzs.size() == n);
 #endif
 
-    auto polygon = vertex_vector{};
+    auto polygon = uv_vertex_vector{};
     polygon.reserve(positions.size());
-    for (const auto& [pos, nx, ny, nz] : std::views::zip(positions, nxs, nys, nzs)) {
-        auto v        = vertex{};
-        v.position[0] = static_cast<float>(pos[0]);
-        v.position[1] = static_cast<float>(pos[1]);
-        v.position[2] = static_cast<float>(pos[2]);
+    for (const auto& [pos, nx, ny, nz, u, v] : std::views::zip(positions, nxs, nys, nzs, us, vs)) {
+        auto vertex        = uv_vertex{};
+        vertex.position[0] = static_cast<float>(pos[0]);
+        vertex.position[1] = static_cast<float>(pos[1]);
+        vertex.position[2] = static_cast<float>(pos[2]);
 
-        v.normal[0] = nx;
-        v.normal[1] = ny;
-        v.normal[2] = nz;
+        vertex.normal[0] = nx;
+        vertex.normal[1] = ny;
+        vertex.normal[2] = nz;
 
-        v.color = white;
+        vertex.uv[0] = u;
+        vertex.uv[1] = v;
 
-        polygon.emplace_back(v);
+        polygon.emplace_back(vertex);
     }
 
     auto faces   = ply_in.getFaceIndices<std::uint32_t>();
