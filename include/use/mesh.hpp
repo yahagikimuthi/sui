@@ -13,7 +13,6 @@
 #include <glm/ext.hpp>
 #include <glm/glm.hpp>
 
-#include "use/color.hpp"
 #include "use/shader/macro.h"
 #include "use/structs.hpp"
 
@@ -101,10 +100,10 @@ class vertex_vector final : public std::vector<vertex> {
 
 [[nodiscard]] inline auto create_floor() noexcept -> vertex_vector {
     auto p = vertex_vector{
-        vertex{.position = {-BOUND_XZ, 0, BOUND_XZ}, .normal = {0, 1, 0}, .uv = {0, 0}},
-        vertex{.position = {BOUND_XZ, 0, BOUND_XZ}, .normal = {0, 1, 0}, .uv = red},
-        vertex{.position = {BOUND_XZ, 0, -BOUND_XZ}, .normal = {0, 1, 0}, .uv = green},
-        vertex{.position = {-BOUND_XZ, 0, -BOUND_XZ}, .normal = {0, 1, 0}, .uv = blue}
+        vertex{.position = {-BOUND_XZ, 0, BOUND_XZ}, .normal = {0, 1, 0}},
+        vertex{.position = {BOUND_XZ, 0, BOUND_XZ}, .normal = {0, 1, 0}},
+        vertex{.position = {BOUND_XZ, 0, -BOUND_XZ}, .normal = {0, 1, 0}},
+        vertex{.position = {-BOUND_XZ, 0, -BOUND_XZ}, .normal = {0, 1, 0}}
     };
 
     return p;
