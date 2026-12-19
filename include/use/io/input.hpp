@@ -64,7 +64,7 @@ class input final {
         const auto aspect = static_cast<float>(win.width()) / static_cast<float>(win.height());
         return {
             .view = camera_.calc_view(),
-            .proj = glm::perspective(glm::radians(45.f), aspect, 0.1f, 100.f)
+            .proj = glm::perspective(glm::radians(45.f), aspect, 0.1f, 300.f)
         };
     }
 
