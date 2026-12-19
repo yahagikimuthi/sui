@@ -82,24 +82,19 @@ class descriptor_container final {
 
     [[nodiscard]] static auto create_fish_comp(vk_context& vk, buffer_container& buffers) noexcept
         -> std::expected<descriptor<2>, akr::error> {
-        auto layout =
-            vk.device()
-                .get_descriptor_set_layout_creator()
-                .get_binding_pusher()
-                .binding(BINDING_FISH_COMP_IN)
-                .shader_stage(
-                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::compute
-                )
-                .type(hgn::descriptor_type::storage_buffer)
-                .push()
-                .get_binding_pusher()
-                .binding(BINDING_FISH_COMP_OUT)
-                .shader_stage(
-                    hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::compute
-                )
-                .type(hgn::descriptor_type::storage_buffer)
-                .push()
-                .create();
+        auto layout = vk.device()
+                          .get_descriptor_set_layout_creator()
+                          .get_binding_pusher()
+                          .binding(BINDING_FISH_COMP_IN)
+                          .shader_stage(hgn::shader_stage_flag_bits::compute)
+                          .type(hgn::descriptor_type::storage_buffer)
+                          .push()
+                          .get_binding_pusher()
+                          .binding(BINDING_FISH_COMP_OUT)
+                          .shader_stage(hgn::shader_stage_flag_bits::compute)
+                          .type(hgn::descriptor_type::storage_buffer)
+                          .push()
+                          .create();
         if (not layout) return akr::throw_runtime("Failed to create descriptor set layout.");
 
         auto desc = descriptor<2>{std::move(*layout)};
