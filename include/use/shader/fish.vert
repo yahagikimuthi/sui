@@ -19,6 +19,7 @@ struct Fish {
 layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform Camera {
     mat4 view;
     mat4 proj;
+    vec3 cameraPos;
 }
 ubo;
 

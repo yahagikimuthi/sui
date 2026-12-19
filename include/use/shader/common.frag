@@ -4,12 +4,21 @@
 
 #include "macro.h"
 
-layout(location = 0) in vec3 v_normalWS;
-layout(location = 1) in vec2 v_texCoord;
+layout(location = 0) in vec3 v_posWS;
+layout(location = 1) in vec3 v_normalWS;
+layout(location = 2) in vec2 v_texCoord;
 
 layout(location = 0) out vec4 fragColor;
 
 layout(set = SET_GLOBAL, binding = BINDING_GLOBAL_SAMPLER) uniform sampler texSampler;
+
+layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform Camera {
+    mat4 view;
+    mat4 proj;
+    vec3 cameraPos;
+}
+ubo;
+
 layout(set = SET_MATERIAL, binding = BINDING_MATERIAL_TEXTURE) uniform texture2D colorTex;
 
 void main() {
@@ -21,5 +30,12 @@ void main() {
     vec4 baseColor    = texture(sampler2D(colorTex, texSampler), v_texCoord);
     vec3 lightedColor = baseColor.rgb * (ambient + diff * 0.65);
 
-    fragColor = vec4(lightedColor, baseColor.a);
+    float       dist       = length(v_posWS - ubo.cameraPos);
+    const float fogStart   = 20.f;
+    const float fogEnd     = 110.f;
+    float       fogFactor  = clamp((dist - fogStart) / (fogEnd - fogStart), 0.0, 1.0);
+    vec3        fogColor   = vec3(CLEAR_COLOR_R, CLEAR_COLOR_G, CLEAR_COLOR_B);
+    vec3        finalColor = mix(lightedColor, fogColor, fogFactor);
+
+    fragColor = vec4(finalColor, baseColor.a);
 }

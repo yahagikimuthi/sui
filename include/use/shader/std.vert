@@ -11,9 +11,10 @@ layout(location = 2) in vec2 a_texCoord;
 layout(location = 0) out vec3 v_normalWS;
 layout(location = 1) out vec2 v_texCoord;
 
-layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform UniformBufferObject {
+layout(std140, set = SET_GLOBAL, binding = BINDING_GLOBAL_CAMERA) uniform Camera {
     mat4 view;
     mat4 proj;
+    vec3 cameraPos;
 }
 ubo;
 
