@@ -91,11 +91,12 @@ class pipeline_container final {
     }
 
     [[nodiscard]] static auto create_standard_graphics(
-        vk_context& vk, descriptor_container& descriptors, shader_container& shaders
+        vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept -> graphics_pipeline<1> {
         auto layout = vk.device()
                           .get_pipeline_layout_creator()
-                          .add_layout(descriptors.global().layout())
+                          .add_layout(descs.global().layout())
+                          .add_layout(descs.floor().layout())
                           .get_push_constant_adder()
                           .size(sizeof(push_graphics))
                           .stage_flags(hgn::shader_stage_flag_bits::vertex)
