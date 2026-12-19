@@ -152,20 +152,18 @@ class renderer final {
         vertex_offset += static_cast<std::uint32_t>(meshes_.fish().size());
 
         // 床の描画
-        cmd.bind_pipeline(pipes_.standard_rendering().pipe());
+        cmd.bind_pipeline(pipes_.standard_graphics().pipe());
 
         set1 = std::array{descs_.global().set()};
         cmd.bind_descriptor_sets(
-            pipes_.standard_rendering().layout(),
-            std::span{set1},
-            hgn::pipeline_bind_point::graphics
+            pipes_.standard_graphics().layout(), std::span{set1}, hgn::pipeline_bind_point::graphics
         );
 
         auto& floor = meshes_.floor();
         buffers_.vertex().cpy(floor.as_vector());
         buffers_.index().cpy(floor.indices());
         cmd.push_constants(
-            pipes_.standard_rendering().layout(), hgn::shader_stage_flag_bits::vertex, floor.model()
+            pipes_.standard_graphics().layout(), hgn::shader_stage_flag_bits::vertex, floor.model()
         );
         cmd.draw_indexed(
             static_cast<std::uint32_t>(floor.indices().size()), 1, first_index, vertex_offset
