@@ -63,6 +63,8 @@ class shader_container final {
 
     [[nodiscard]] auto fish_vert() noexcept -> hgn::shader_module& { return fish_vert_; }
 
+    [[nodiscard]] auto fish_frag() noexcept -> hgn::shader_module& { return fish_frag_; }
+
     [[nodiscard]] auto standard_vert() noexcept -> hgn::shader_module& { return std_vert_; }
 
     [[nodiscard]] auto std_frag() noexcept -> hgn::shader_module& { return std_frag_; }
