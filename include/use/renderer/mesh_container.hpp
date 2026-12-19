@@ -42,6 +42,8 @@ class mesh_container final {
 
     [[nodiscard]] auto sampler() noexcept -> hgn::sampler& { return sampler_; }
 
+    [[nodiscard]] auto white_image() noexcept -> image<1>& { return white_; }
+
   private:
     explicit mesh_container(
         uv_vertex_vector fish, image<1> fish_img, image<1> white_img, hgn::sampler sampler
