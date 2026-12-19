@@ -14,25 +14,39 @@
 namespace use {
 class descriptor_container final {
   public:
-    [[nodiscard]] static auto create(vk_context& vk, buffer_container& buffers) noexcept
-        -> std::expected<descriptor_container, akr::error> {
+    [[nodiscard]] static auto create(
+        vk_context& vk, buffer_container& buffers, mesh_container& meshes
+    ) noexcept -> std::expected<descriptor_container, akr::error> {
         auto global = create_global(vk, buffers.uniform());
         if (not global)
             return global.error().rethrow_runtime("Failed to create global descriptors.");
 
-        auto fish = create_fish_comp(vk, buffers);
-        if (not fish) return fish.error().rethrow_runtime("Failed to create fish descriptors.");
+        auto fish_comp = create_fish_comp(vk, buffers);
+        if (not fish_comp)
+            return fish_comp.error().rethrow_runtime("Failed to create fish compute descriptors.");
 
-        return descriptor_container{std::move(*global), std::move(*fish)};
+        auto fish_graphics = create_fish_render(vk, buffers, meshes);
+        if (not fish_graphics)
+            return fish_graphics.error().rethrow_runtime(
+                "Failed to create fish graphics descriptors."
+            );
+
+        return descriptor_container{
+            std::move(*global), std::move(*fish_comp), std::move(*fish_graphics)
+        };
     }
 
     [[nodiscard]] auto global() noexcept -> descriptor<1>& { return global_; }
 
-    [[nodiscard]] auto fish() noexcept -> descriptor<2>& { return fish_; }
+    [[nodiscard]] auto fish() noexcept -> descriptor<2>& { return fish_comp_; }
 
   private:
-    descriptor_container(descriptor<1> global, descriptor<2> fish) noexcept
-        : global_{std::move(global)}, fish_{std::move(fish)} {}
+    descriptor_container(
+        descriptor<1> global, descriptor<2> fish_comp, descriptor<2> fish_graphics
+    ) noexcept
+        : global_{std::move(global)},
+          fish_comp_{std::move(fish_comp)},
+          fish_graphics_{std::move(fish_graphics)} {}
 
     [[nodiscard]] static auto create_global(vk_context& vk, hgn::buffer& uniform) noexcept
         -> std::expected<descriptor<1>, akr::error> {
@@ -195,6 +209,7 @@ class descriptor_container final {
     }
 
     descriptor<1> global_;
-    descriptor<2> fish_;
+    descriptor<2> fish_comp_;
+    descriptor<2> fish_graphics_;
 };
 }  // namespace use
