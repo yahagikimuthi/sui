@@ -37,7 +37,7 @@ class pipeline_container final {
 
     [[nodiscard]] auto fish_comp() noexcept -> compute_pipeline<1>& { return fish_comp_; }
 
-    [[nodiscard]] auto fish_rendering() noexcept -> graphics_pipeline<1>& { return fish_graphics_; }
+    [[nodiscard]] auto fish_graphics() noexcept -> graphics_pipeline<1>& { return fish_graphics_; }
 
     [[nodiscard]] auto standard_graphics() noexcept -> graphics_pipeline<1>& {
         return std_graphics_;
