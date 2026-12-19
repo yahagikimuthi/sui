@@ -6,6 +6,7 @@
 
 #include "hgn/compute.hpp"
 #include "hgn/descriptor.hpp"
+#include "hgn/image.hpp"
 #include "hgn/rendering.hpp"
 
 namespace use {
@@ -13,7 +14,7 @@ template <std::size_t N>
     requires(N > 0)
 class descriptor final {
   public:
-    descriptor(hgn::descriptor_set_layout layout) noexcept : layout_{std::move(layout)} {}
+    explicit descriptor(hgn::descriptor_set_layout layout) noexcept : layout_{std::move(layout)} {}
 
     void push(hgn::descriptor_set set) noexcept { sets_.emplace_back(set); }
 
@@ -37,7 +38,7 @@ class descriptor final {
 template <typename PipelineType, std::size_t N>
 class pipeline final {
   public:
-    pipeline(hgn::pipeline_layout layout) noexcept : layout_{std::move(layout)} {}
+    explicit pipeline(hgn::pipeline_layout layout) noexcept : layout_{std::move(layout)} {}
 
     void push(PipelineType pipe) noexcept { pipes_.emplace_back(std::move(pipe)); }
 
@@ -54,6 +55,28 @@ class pipeline final {
   private:
     hgn::pipeline_layout                 layout_;
     std::inplace_vector<PipelineType, N> pipes_;
+};
+
+template <std::size_t N>
+class image final {
+  public:
+    image(hgn::image img) noexcept : img_{std::move(img)} {}
+
+    void push(hgn::image_view view) noexcept { views_.emplace_back(std::move(view)); }
+
+    [[nodiscard]] auto img() noexcept -> hgn::image& { return img_; }
+
+    [[nodiscard]] auto view() noexcept -> hgn::image_view&
+        requires(N == 1)
+    {
+        return views_.front();
+    }
+
+    [[nodiscard]] auto view(const std::size_t i) noexcept -> hgn::image_view& { return views_[i]; }
+
+  private:
+    hgn::image                              img_;
+    std::inplace_vector<hgn::image_view, N> views_;
 };
 
 template <std::size_t N>
