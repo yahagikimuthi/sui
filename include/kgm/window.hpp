@@ -55,7 +55,7 @@ class window final {
         glfwGetCursorPos(&get(), &cursor_x, &cursor_y);
         input_.cursor = {cursor_x, cursor_y};
 
-        static constinit auto flag = true;
+        [[maybe_unused]] static constinit auto flag = true;
         assert(flag);
         flag = false;
     }
