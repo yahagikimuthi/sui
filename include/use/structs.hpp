@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include <glm/glm.hpp>
 
 namespace use {
@@ -22,6 +24,11 @@ struct push_graphics final {
 struct fish final {
     alignas(16) glm::vec3 pos;
     alignas(16) glm::vec3 vel;
+};
+
+struct fish_cell final {
+    std::uint32_t cell_id;
+    std::uint32_t fish_id;
 };
 
 struct parameter final {
