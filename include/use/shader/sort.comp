@@ -1,0 +1,40 @@
+#version 450
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+struct FishCell {
+    uint cellID;
+    uint fishID;
+};
+
+layout(std430, set = 0, binding = 0) buffer CellIndices {
+    FishCell cellIndices[];
+};
+
+layout(push_constant) uniform SortParams {
+    uint k;
+    uint j;
+    uint paddedCount;
+}
+params;
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= params.paddedCount) return;
+
+    uint ixj = i ^ params.j;
+
+    if (ixj > i) {
+        bool ascending = ((i & params.k) == 0u);
+
+        FishCell a = cellIndices[i];
+        FishCell b = cellIndices[ixj];
+
+        // 条件に合わなければ入れ替え
+        bool swapNeeded = ascending ? (a.cellID > b.cellID) : (a.cellID < b.cellID);
+        if (swapNeeded) {
+            cellIndices[i]   = b;
+            cellIndices[ixj] = a;
+        }
+    }
+}
