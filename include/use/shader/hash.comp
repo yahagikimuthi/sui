@@ -1,0 +1,55 @@
+#version 450
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+struct Fish {
+    vec3 pos;
+    vec3 vel;
+};
+
+struct FishCell {
+    uint cellID;
+    uint fishID;
+};
+
+layout(std430, set = 0, binding = 0) readonly buffer FishIn {
+    Fish inFishes[];
+};
+
+layout(std430, set = 0, binding = 1) writeonly buffer CellIndices {
+    FishCell cellIndices[];
+};
+
+layout(push_constant) uniform HashParams {
+    uint  fishCount;
+    uint  paddedCount;
+    float cellSize;
+    uint  tableSize;
+}
+params;
+
+ivec3 getCellCoord(const in vec3 pos, const in float cellSize) {
+    return ivec3(floor(pos / cellSize));
+}
+
+uint hashCell(const in ivec3 c, const in uint tableSize) {
+    uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
+    return h % tableSize;
+}
+
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= params.paddedCount) return;
+
+    if (idx >= params.fishCount) {
+        cellIndices[idx].cellID = 0xFFFFFFFFu;
+        cellIndices[idx].fishID = idx;
+    }
+
+    vec3  pos       = inFishes[idx].pos.xyz;
+    ivec3 cellCoord = getCellCoord(pos, params.cellSize);
+    uint  cellID    = hashCell(cellCoord, params.tableSize);
+
+    cellIndices[idx].cellID = cellID;
+    cellIndices[idx].fishID = idx;
+}
