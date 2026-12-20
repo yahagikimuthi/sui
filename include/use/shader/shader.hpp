@@ -16,21 +16,24 @@
 namespace use {
 class shader_container final {
   public:
-    [[nodiscard]] static auto create(hgn::device& dev
-    ) noexcept -> std::expected<shader_container, akr::error> {
+    [[nodiscard]] static auto create(hgn::device& dev) noexcept -> shader_container {
+        const auto sort_comp_code = fread("../include/use/shader/binary/sort_comp.spv");
+        assert(sort_comp_code);
+
         const auto fish_comp_code = fread("../include/use/shader/binary/fish_comp.spv");
-        if (not fish_comp_code) return akr::throw_logic("Failed to read compute shader code.");
+        assert(fish_comp_code);
 
         const auto fish_vert_code = fread("../include/use/shader/binary/fish_vert.spv");
-        if (not fish_vert_code) return akr::throw_logic("Failed to read fish vertex shader code.");
+        assert(fish_vert_code);
 
         const auto std_vert_code = fread("../include/use/shader/binary/std_vert.spv");
-        if (not std_vert_code)
-            return akr::throw_logic("Failed to read standard vertex shader code.");
+        assert(std_vert_code);
 
         const auto common_frag_code = fread("../include/use/shader/binary/common_frag.spv");
-        if (not common_frag_code)
-            return akr::throw_runtime("Failed to read standard fragment shader code.");
+        assert(common_frag_code);
+
+        auto sort_comp = dev.create_shader(*sort_comp_code);
+        assert(sort_comp);
 
         auto fish_comp = dev.create_shader(*fish_comp_code);
         assert(fish_comp and "Failed to create fish compute shader.");
@@ -45,12 +48,15 @@ class shader_container final {
         assert(common_frag and "Failed to create common fragment shader.");
 
         return shader_container{
+            std::move(*sort_comp),
             std::move(*fish_comp),
             std::move(*fish_vert),
             std::move(*std_vert),
             std::move(*common_frag)
         };
     }
+
+    [[nodiscard]] auto sort_compute() noexcept -> hgn::shader_module& { return sort_comp_; }
 
     [[nodiscard]] auto fish_compute() noexcept -> hgn::shader_module& { return fish_comp_; }
 
@@ -62,12 +68,14 @@ class shader_container final {
 
   private:
     shader_container(
+        hgn::shader_module sort_comp,
         hgn::shader_module fish_comp,
         hgn::shader_module fish_vert,
         hgn::shader_module std_vert,
         hgn::shader_module std_frag
     ) noexcept
-        : fish_comp_{std::move(fish_comp)},
+        : sort_comp_{std::move(sort_comp)},
+          fish_comp_{std::move(fish_comp)},
           fish_vert_{std::move(fish_vert)},
           std_vert_{std::move(std_vert)},
           std_frag_{std::move(std_frag)} {}
@@ -88,6 +96,7 @@ class shader_container final {
         return buffer;
     }
 
+    hgn::shader_module sort_comp_;
     hgn::shader_module fish_comp_;
     hgn::shader_module fish_vert_;
     hgn::shader_module std_vert_;
