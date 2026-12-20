@@ -2,25 +2,52 @@
 
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
+struct Fish {
+    vec3 pos;
+    vec3 vel;
+};
+
 struct FishCell {
     uint cellID;
     uint fishID;
 };
 
-layout(std430, set = 0, binding = 0) buffer CellIndices {
+layout(std430, set = 0, binding = 0) readonly buffer FishIn {
+    Fish inFishes[];
+};
+
+layout(std430, set = 0, binding = 1) buffer CellIndices {
     FishCell cellIndices[];
 };
 
-layout(push_constant) uniform SortParams {
-    uint k;
-    uint j;
-    uint paddedCount;
+layout(push_constant) uniform HashParams {
+    uint  fishCount;  // 2の累乗を制約とします
+    float cellSize;
+    uint  tableSize;
+    uint  k;
+    uint  j;
 }
 params;
 
+ivec3 getCellCoord(const in vec3 pos, const in float cellSize) {
+    return ivec3(floor(pos / cellSize));
+}
+
+uint hashCell(const in ivec3 c, const in uint tableSize) {
+    uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
+    return h % tableSize;
+}
+
 void main() {
     uint i = gl_GlobalInvocationID.x;
-    if (i >= params.paddedCount) return;
+    if (i >= params.fishCount) return;
+
+    vec3  pos       = inFishes[i].pos.xyz;
+    ivec3 cellCoord = getCellCoord(pos, params.cellSize);
+    uint  cellID    = hashCell(cellCoord, params.tableSize);
+
+    cellIndices[i].cellID = cellID;
+    cellIndices[i].fishID = i;
 
     uint ixj = i ^ params.j;
 
@@ -30,7 +57,6 @@ void main() {
         FishCell a = cellIndices[i];
         FishCell b = cellIndices[ixj];
 
-        // 条件に合わなければ入れ替え
         bool swapNeeded = ascending ? (a.cellID > b.cellID) : (a.cellID < b.cellID);
         if (swapNeeded) {
             cellIndices[i]   = b;
