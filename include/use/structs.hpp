@@ -36,6 +36,14 @@ struct parameter final {
     float radius;
 };
 
+struct sort_params final {
+    std::uint32_t fish_count;
+    float         cell_size;
+    std::uint32_t table_size;
+    std::uint32_t k;
+    std::uint32_t j;
+};
+
 struct push_comp final {
     parameter separate{.weight = 2.f, .radius = 3.f};
     parameter alignment{.weight = 1.2f, .radius = 8.f};
