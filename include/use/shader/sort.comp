@@ -20,7 +20,7 @@ layout(std430, set = 0, binding = 1) buffer CellIndices {
     FishCell cellIndices[];
 };
 
-layout(push_constant) uniform HashParams {
+layout(push_constant) uniform SortParams {
     uint  fishCount;  // 2の累乗を制約とします
     float cellSize;   // 12とかが良い
     uint  tableSize;  // ハッシュテーブルサイズ、魚の数の2,3倍以上が良い
