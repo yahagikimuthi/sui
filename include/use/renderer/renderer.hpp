@@ -24,7 +24,6 @@ class renderer final {
     [[nodiscard]] static auto create(vk_context& vk
     ) noexcept -> std::expected<renderer, akr::error> {
         auto shaders = shader_container::create(vk.device());
-        if (not shaders) return shaders.error().rethrow_runtime("Failed to create shaders.");
 
         auto buffers = buffer_container{vk.allocator()};
 
@@ -90,10 +89,10 @@ class renderer final {
 
         auto descs = descriptor_container{vk, buffers, *meshes};
 
-        auto pipes = pipeline_container{vk, descs, *shaders};
+        auto pipes = pipeline_container{vk, descs, shaders};
 
         return renderer{
-            std::move(*shaders),
+            std::move(shaders),
             std::move(buffers),
             std::move(descs),
             std::move(pipes),
