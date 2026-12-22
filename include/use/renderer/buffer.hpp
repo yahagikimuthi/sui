@@ -53,6 +53,8 @@ class buffer_container final {
         return storages_[i];
     }
 
+    [[nodiscard]] auto hash() noexcept -> hgn::buffer& { return hash_; }
+
     void reset() noexcept {
         vertex_.reset();
         index_.reset();
