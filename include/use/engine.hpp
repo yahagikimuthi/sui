@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <cassert>
 #include <expected>
 #include <utility>
 
@@ -28,17 +29,7 @@
 namespace use {
 class engine final {
   public:
-    [[nodiscard]] static auto create() noexcept -> std::expected<engine, akr::error> {
-        auto win = kgm::window_creator{}.extent(800, 600).title("No Title.").create();
-        if (not win) return win.error().rethrow_runtime("Failed to create window.");
-
-        auto vk = vk_context{*win};
-
-        auto render = renderer::create(vk);
-        if (not render) return render.error().rethrow_runtime("Failed to create renderer.");
-
-        return engine{std::move(*win), std::move(vk), std::move(*render)};
-    }
+    engine() noexcept : engine(create()) {}
 
     void run() noexcept {
         while (win_.is_open()) {
@@ -55,6 +46,17 @@ class engine final {
   private:
     engine(kgm::window win, vk_context vk, renderer render) noexcept
         : win_{std::move(win)}, vk_{std::move(vk)}, renderer_{std::move(render)} {}
+
+    [[nodiscard]] static auto create() noexcept -> engine {
+        auto win = kgm::window_creator{}.extent(800, 600).title("No Title.").create();
+        assert(win);
+
+        auto vk = vk_context{*win};
+
+        auto render = renderer{vk};
+
+        return engine{std::move(*win), std::move(vk), std::move(render)};
+    }
 
     void main_loop() noexcept {
         vk_.begin(win_.width(), win_.height());
