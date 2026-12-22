@@ -27,7 +27,7 @@
 #include "use/renderer/descriptor/descriptor.hpp"
 #include "use/renderer/mesh_container.hpp"
 #include "use/renderer/pipeline/pipeline.hpp"
-#include "use/shader/macro.h"
+#include "use/setting.hpp"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
 #include "use/vk.hpp"
@@ -54,7 +54,7 @@ class renderer final {
             hgn::shader_stage_flag_bits::compute,
             push_comp{.delta_time = delta}
         );
-        cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
+        cmd.dispatch((fish_count + 255) / 256, 1, 1);
 
         cmd.get_buffer_barrier_executor()
             .buffer(buffers_.fish(1 - ping_pong_))
@@ -84,7 +84,7 @@ class renderer final {
         buffers_.index().ranged_cpy(meshes_.fish().indices());
         cmd.draw_indexed(
             static_cast<std::uint32_t>(meshes_.fish().indices().size()),
-            FISH_COUNT,
+            fish_count,
             first_index,
             vertex_offset,
             0
@@ -143,7 +143,7 @@ class renderer final {
         auto vxz_dist = std::uniform_real_distribution<float>{-10, 10};
         auto vy_dist  = std::uniform_real_distribution<float>{-5, 5};
 
-        auto fishes = std::vector<fish>(FISH_COUNT);
+        auto fishes = std::vector<fish>(fish_count);
         for (auto& fish : fishes) {
             const auto x = x_dist(rng);
             const auto y = y_dist(rng);
@@ -158,7 +158,7 @@ class renderer final {
 
         auto staging = vk.allocator()
                            .get_buffer_creator()
-                           .size(sizeof(fish) * FISH_COUNT)
+                           .size(sizeof(fish) * fish_count)
                            .flags(
                                hgn::allocation_create_flag_bits::host_access_sequential_write |
                                hgn::allocation_create_flag_bits::mapped
