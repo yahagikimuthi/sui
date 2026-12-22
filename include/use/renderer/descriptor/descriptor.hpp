@@ -22,6 +22,7 @@
 #include "use/renderer/descriptor/floor.hpp"
 #include "use/renderer/descriptor/global.hpp"
 #include "use/renderer/descriptor/hash.hpp"
+#include "use/renderer/descriptor/sort.hpp"
 #include "use/renderer/mesh_container.hpp"
 #include "use/vk.hpp"
 
@@ -32,6 +33,7 @@ class descriptor_container final {
         : global_{create_global_descriptor(vk, buffers.uniform(), meshes.sampler())},
           floor_{create_floor_descriptor(vk, meshes.white_image().view())},
           hash_{create_hash_descriptor(vk, buffers)},
+          sort_{create_sort_descriptor(vk, buffers)},
           fish_comp_{create_fish_compute_descriptor(vk, buffers)},
           fish_graphics_{create_fish_graphics_descriptor(vk, buffers, meshes.fish_image().view())} {
     }
@@ -42,6 +44,8 @@ class descriptor_container final {
 
     [[nodiscard]] auto hash() noexcept -> descriptor<2>& { return hash_; }
 
+    [[nodiscard]] auto sort() noexcept -> descriptor<1>& { return sort_; }
+
     [[nodiscard]] auto fish_comp() noexcept -> descriptor<2>& { return fish_comp_; }
 
     [[nodiscard]] auto fish_graphics() noexcept -> descriptor<2>& { return fish_graphics_; }
@@ -50,6 +54,7 @@ class descriptor_container final {
     descriptor<1> global_;
     descriptor<1> floor_;
     descriptor<2> hash_;
+    descriptor<1> sort_;
     descriptor<2> fish_comp_;
     descriptor<2> fish_graphics_;
 };
