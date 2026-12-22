@@ -18,7 +18,7 @@
 #include "hgn/device.hpp"
 #include "hgn/enums.hpp"
 #include "use/renderer/container.hpp"
-#include "use/renderer/descriptor.hpp"
+#include "use/renderer/descriptor/descriptor.hpp"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
 #include "use/vk.hpp"
