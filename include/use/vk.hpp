@@ -297,7 +297,7 @@ class vk_context final {
         auto dev = physical.create_device(families.graphics_compute, true);
         assert(dev and "Failed to create device.");
 
-        auto allocator = hgn::allocator_creator{}.instance(*instance).device(*dev).create();
+        auto allocator = instance->create_allocator(*dev);
         assert(allocator and "Failed to create allocator");
 
         auto graphics_compute = dev->get_queue(families.graphics_compute);
