@@ -144,7 +144,7 @@ class renderer final {
         auto vy_dist  = std::uniform_real_distribution<float>{-5, 5};
 
         auto fishes = std::vector<fish>(FISH_COUNT);
-        for (auto [i, fish] : std::views::enumerate(fishes)) {
+        for (auto& fish : fishes) {
             const auto x = x_dist(rng);
             const auto y = y_dist(rng);
             const auto z = z_dist(rng);
