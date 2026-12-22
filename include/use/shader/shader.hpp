@@ -30,13 +30,16 @@ namespace use {
 class shader_container final {
   public:
     shader_container(hgn::device& dev) noexcept
-        : sort_comp_(create_shader(dev, "../include/use/shader/binary/sort_comp.spv")),
+        : hash_{create_shader(dev, "../include/use/shader/binary/hash_comp.spv")},
+          sort_(create_shader(dev, "../include/use/shader/binary/sort_comp.spv")),
           fish_comp_{create_shader(dev, "../include/use/shader/binary/fish_comp.spv")},
           fish_vert_{create_shader(dev, "../include/use/shader/binary/fish_vert.spv")},
           std_vert_{create_shader(dev, "../include/use/shader/binary/std_vert.spv")},
           std_frag_{create_shader(dev, "../include/use/shader/binary/common_frag.spv")} {}
 
-    [[nodiscard]] auto sort_compute() noexcept -> hgn::shader_module& { return sort_comp_; }
+    [[nodiscard]] auto hash() noexcept -> hgn::shader_module& { return hash_; }
+
+    [[nodiscard]] auto sort() noexcept -> hgn::shader_module& { return sort_; }
 
     [[nodiscard]] auto fish_compute() noexcept -> hgn::shader_module& { return fish_comp_; }
 
@@ -65,7 +68,8 @@ class shader_container final {
         return *std::move(shader);
     }
 
-    hgn::shader_module sort_comp_;
+    hgn::shader_module hash_;
+    hgn::shader_module sort_;
     hgn::shader_module fish_comp_;
     hgn::shader_module fish_vert_;
     hgn::shader_module std_vert_;
