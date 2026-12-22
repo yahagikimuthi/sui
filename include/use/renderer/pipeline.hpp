@@ -45,15 +45,13 @@ class pipeline_container final {
     [[nodiscard]] static auto create_fish_comp(
         vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept -> compute_pipeline<1> {
-        auto layout = vk.device()
-                          .get_pipeline_layout_creator()
-                          .add_layout(vk.empty_descriptor_set_layout())
-                          .add_layout(descs.fish_comp().layout())
-                          .get_push_constant_adder()
-                          .size(sizeof(push_comp))
-                          .stage_flags(hgn::shader_stage_flag_bits::compute)
-                          .push()
-                          .create();
+        auto layout =
+            vk.device()
+                .get_pipeline_layout_creator()
+                .add_layout(vk.empty_descriptor_set_layout())
+                .add_layout(descs.fish_comp().layout())
+                .push_constant_range(sizeof(push_comp), hgn::shader_stage_flag_bits::compute)
+                .create();
         assert(layout);
 
         auto pipe = vk.device().create_compute_pipeline(*layout, shaders.fish_compute());
@@ -76,19 +74,16 @@ class pipeline_container final {
 
         auto pipe = vk.device()
                         .get_graphics_pipeline_creator()
-                        .struct_size(sizeof(vertex))
-                        .get_attribute_pusher()
-                        .location(0)
+                        .size(sizeof(vertex))
+                        .push_attribute(0)
                         .offset(offsetof(vertex, position))
                         .format(hgn::format::r32g32b32_sfloat)
                         .push()
-                        .get_attribute_pusher()
-                        .location(1)
+                        .push_attribute(1)
                         .offset(offsetof(vertex, normal))
                         .format(hgn::format::r32g32b32_sfloat)
                         .push()
-                        .get_attribute_pusher()
-                        .location(2)
+                        .push_attribute(2)
                         .offset(offsetof(vertex, uv))
                         .format(hgn::format::r32g32_sfloat)
                         .push()
@@ -108,32 +103,27 @@ class pipeline_container final {
     [[nodiscard]] static auto create_standard_graphics(
         vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept -> graphics_pipeline<1> {
-        auto layout = vk.device()
-                          .get_pipeline_layout_creator()
-                          .add_layout(descs.global().layout())
-                          .add_layout(descs.floor().layout())
-                          .get_push_constant_adder()
-                          .size(sizeof(push_graphics))
-                          .stage_flags(hgn::shader_stage_flag_bits::vertex)
-                          .push()
-                          .create();
+        auto layout =
+            vk.device()
+                .get_pipeline_layout_creator()
+                .add_layout(descs.global().layout())
+                .add_layout(descs.floor().layout())
+                .push_constant_range(sizeof(push_graphics), hgn::shader_stage_flag_bits::vertex)
+                .create();
         assert(layout);
 
         auto pipe = vk.device()
                         .get_graphics_pipeline_creator()
-                        .struct_size(sizeof(vertex))
-                        .get_attribute_pusher()
-                        .location(0)
+                        .size(sizeof(vertex))
+                        .push_attribute(0)
                         .offset(offsetof(vertex, position))
                         .format(hgn::format::r32g32b32_sfloat)
                         .push()
-                        .get_attribute_pusher()
-                        .location(1)
+                        .push_attribute(1)
                         .offset(offsetof(vertex, normal))
                         .format(hgn::format::r32g32b32_sfloat)
                         .push()
-                        .get_attribute_pusher()
-                        .location(2)
+                        .push_attribute(2)
                         .offset(offsetof(vertex, uv))
                         .format(hgn::format::r32g32_sfloat)
                         .push()

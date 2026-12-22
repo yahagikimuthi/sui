@@ -50,15 +50,13 @@ class descriptor_container final {
         auto layout =
             vk.device()
                 .get_descriptor_set_layout_creator()
-                .get_binding_pusher()
-                .binding(BINDING_GLOBAL_CAMERA)
+                .push_binding(BINDING_GLOBAL_CAMERA)
                 .shader_stage(
                     hgn::shader_stage_flag_bits::vertex | hgn::shader_stage_flag_bits::fragment
                 )
                 .type(hgn::descriptor_type::uniform_buffer)
                 .push()
-                .get_binding_pusher()
-                .binding(BINDING_GLOBAL_SAMPLER)
+                .push_binding(BINDING_GLOBAL_SAMPLER)
                 .shader_stage(hgn::shader_stage_flag_bits::fragment)
                 .type(hgn::descriptor_type::sampler)
                 .push()
@@ -70,18 +68,16 @@ class descriptor_container final {
         auto set = vk.descriptor_pool().get_descriptor_set(desc.layout());
         assert(set);
 
-        set->get_writer()
-            .get_pusher()
-            .binding(BINDING_GLOBAL_CAMERA)
+        set->get_updator()
+            .push_binding(BINDING_GLOBAL_CAMERA)
             .type(hgn::descriptor_type::uniform_buffer)
             .buffer(uniform)
             .push()
-            .get_pusher()
-            .binding(BINDING_GLOBAL_SAMPLER)
+            .push_binding(BINDING_GLOBAL_SAMPLER)
             .type(hgn::descriptor_type::sampler)
             .sampler(sampler)
             .push()
-            .write();
+            .update();
 
         desc.push(*set);
 
@@ -92,13 +88,11 @@ class descriptor_container final {
         -> descriptor<2> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
-                          .get_binding_pusher()
-                          .binding(BINDING_MATERIAL_COMP_IN)
+                          .push_binding(BINDING_MATERIAL_COMP_IN)
                           .shader_stage(hgn::shader_stage_flag_bits::compute)
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
-                          .get_binding_pusher()
-                          .binding(BINDING_MATERIAL_COMP_OUT)
+                          .push_binding(BINDING_MATERIAL_COMP_OUT)
                           .shader_stage(hgn::shader_stage_flag_bits::compute)
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
@@ -111,31 +105,27 @@ class descriptor_container final {
         auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
         assert(set1 and set2);
 
-        set1->get_writer()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_COMP_IN)
+        set1->get_updator()
+            .push_binding(BINDING_MATERIAL_COMP_IN)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(0))
             .push()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_COMP_OUT)
+            .push_binding(BINDING_MATERIAL_COMP_OUT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(1))
             .push()
-            .write();
+            .update();
 
-        set2->get_writer()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_COMP_IN)
+        set2->get_updator()
+            .push_binding(BINDING_MATERIAL_COMP_IN)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(1))
             .push()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_COMP_OUT)
+            .push_binding(BINDING_MATERIAL_COMP_OUT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(0))
             .push()
-            .write();
+            .update();
 
         desc.push(*set1);
         desc.push(*set2);
@@ -148,13 +138,11 @@ class descriptor_container final {
     ) noexcept -> descriptor<2> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
-                          .get_binding_pusher()
-                          .binding(BINDING_MATERIAL_COMP_RESULT)
+                          .push_binding(BINDING_MATERIAL_COMP_RESULT)
                           .shader_stage(hgn::shader_stage_flag_bits::vertex)
                           .type(hgn::descriptor_type::storage_buffer)
                           .push()
-                          .get_binding_pusher()
-                          .binding(BINDING_MATERIAL_TEXTURE)
+                          .push_binding(BINDING_MATERIAL_TEXTURE)
                           .type(hgn::descriptor_type::sampled_image)
                           .shader_stage(hgn::shader_stage_flag_bits::fragment)
                           .push()
@@ -167,32 +155,28 @@ class descriptor_container final {
         auto set2 = vk.descriptor_pool().get_descriptor_set(desc.layout());
         assert(set1 and set2);
 
-        set1->get_writer()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_COMP_RESULT)
+        set1->get_updator()
+            .push_binding(BINDING_MATERIAL_COMP_RESULT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(1))
             .push()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_TEXTURE)
+            .push_binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
             .image(fish_view)
             .push()
-            .write();
+            .update();
         desc.push(*set1);
 
-        set2->get_writer()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_COMP_RESULT)
+        set2->get_updator()
+            .push_binding(BINDING_MATERIAL_COMP_RESULT)
             .type(hgn::descriptor_type::storage_buffer)
             .buffer(buffers.storage(0))
             .push()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_TEXTURE)
+            .push_binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
             .image(fish_view)
             .push()
-            .write();
+            .update();
         desc.push(*set2);
 
         return desc;
@@ -202,8 +186,7 @@ class descriptor_container final {
         -> descriptor<1> {
         auto layout = vk.device()
                           .get_descriptor_set_layout_creator()
-                          .get_binding_pusher()
-                          .binding(BINDING_MATERIAL_TEXTURE)
+                          .push_binding(BINDING_MATERIAL_TEXTURE)
                           .type(hgn::descriptor_type::sampled_image)
                           .shader_stage(hgn::shader_stage_flag_bits::fragment)
                           .push()
@@ -215,13 +198,12 @@ class descriptor_container final {
         auto set = vk.descriptor_pool().get_descriptor_set(desc.layout());
         assert(set);
 
-        set->get_writer()
-            .get_pusher()
-            .binding(BINDING_MATERIAL_TEXTURE)
+        set->get_updator()
+            .push_binding(BINDING_MATERIAL_TEXTURE)
             .type(hgn::descriptor_type::sampled_image)
             .image(white_img)
             .push()
-            .write();
+            .update();
 
         desc.push(*set);
 
