@@ -1,0 +1,64 @@
+// This file is part of sui.
+
+// Copyright © 2026 yahagikimuthi
+
+// sui is free software: you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// sui is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+
+// You should have received a copy of the GNU General Public License along with sui; see the file
+// COPYING. If not, see <https://www.gnu.org/licenses/>.
+
+#version 450
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+struct Fish {
+    vec3 pos;
+    vec3 vel;
+};
+
+struct FishCell {
+    uint cellID;
+    uint fishID;
+};
+
+layout(std430, set = 0, binding = 0) readonly buffer FishIn {
+    Fish inFishes[];
+};
+
+layout(std430, set = 0, binding = 1) writeonly buffer CellIndices {
+    FishCell cellIndices[];
+};
+
+layout(std430, push_constant) uniform HashParams {
+    uint  fishCount;
+    float cellSize;
+    uint  tableSize;
+}
+params;
+
+ivec3 getCellCoord(const in vec3 pos, const in float cellSize) {
+    return ivec3(floor(pos / cellSize));
+}
+
+uint hash(const in ivec3 c, const in uint tableSize) {
+    uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
+    return h % tableSize;
+}
+
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= params.fishCount) return;
+
+    vec3  pos       = inFishes[idx].pos;
+    ivec3 cellCoord = getCellCoord(pos, params.cellSize);
+    uint  cellID    = hash(cellCoord, params.tableSize);
+
+    cellIndices[idx].cellID = cellID;
+    cellIndices[idx].fishID = idx;
+}
