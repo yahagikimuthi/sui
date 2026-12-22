@@ -30,11 +30,11 @@ namespace use {
 class shader_container final {
   public:
     shader_container(hgn::device& dev) noexcept
-        : sort_comp_(create_shader(dev, "../include/use/shader/sort_comp.spv")),
-          fish_comp_{create_shader(dev, "../include/use/shader/fish_comp.spv")},
-          fish_vert_{create_shader(dev, "../include/use/shader/fish_vert.spv")},
-          std_vert_{create_shader(dev, "../include/use/shader/std_vert.spv")},
-          std_frag_{create_shader(dev, "../include/use/shader/common_frag.spv")} {}
+        : sort_comp_(create_shader(dev, "../include/use/shader/binary/sort_comp.spv")),
+          fish_comp_{create_shader(dev, "../include/use/shader/binary/fish_comp.spv")},
+          fish_vert_{create_shader(dev, "../include/use/shader/binary/fish_vert.spv")},
+          std_vert_{create_shader(dev, "../include/use/shader/binary/std_vert.spv")},
+          std_frag_{create_shader(dev, "../include/use/shader/binary/common_frag.spv")} {}
 
     [[nodiscard]] auto sort_compute() noexcept -> hgn::shader_module& { return sort_comp_; }
 
