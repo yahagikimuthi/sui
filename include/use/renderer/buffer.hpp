@@ -51,7 +51,7 @@ class buffer_container final {
 
     [[nodiscard]] auto fish(const std::size_t i) noexcept -> hgn::buffer& { return fishes_[i]; }
 
-    [[nodiscard]] auto cell_indices() noexcept -> hgn::buffer& { return hash_; }
+    [[nodiscard]] auto cell_indices() noexcept -> hgn::buffer& { return cell_indices_; }
 
     void reset() noexcept {
         vertex_.reset();
@@ -100,15 +100,21 @@ class buffer_container final {
                                 hgn::buffer_usage_flag_bits::storage_buffer |
                                 hgn::buffer_usage_flag_bits::transfer_dst
                             )
-                            .flags(hgn::allocation_create_flag_bits::none)
-                            .memory_usage(hgn::memory_usage::device)
+                            .flags(
+                                hgn::allocation_create_flag_bits::host_access_sequential_write |
+                                hgn::allocation_create_flag_bits::mapped
+                            )
+                            .memory_usage(hgn::memory_usage::none)
                             .create();
 
         auto storage2 = allocator.get_buffer_creator()
                             .size(sizeof(struct fish) * FISH_COUNT)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
-                            .flags(hgn::allocation_create_flag_bits::none)
-                            .memory_usage(hgn::memory_usage::device)
+                            .flags(
+                                hgn::allocation_create_flag_bits::host_access_sequential_write |
+                                hgn::allocation_create_flag_bits::mapped
+                            )
+                            .memory_usage(hgn::memory_usage::none)
                             .create();
         assert(storage1 and storage2 and "Failed to create storage buffers.");
 
@@ -143,12 +149,12 @@ class buffer_container final {
           index_{std::move(index)},
           uniform_{std::move(uniform)},
           fishes_{std::move(storages)},
-          hash_{std::move(hash)} {}
+          cell_indices_{std::move(hash)} {}
 
     hgn::buffer                vertex_;
     hgn::buffer                index_;
     hgn::buffer                uniform_;
     std::array<hgn::buffer, 2> fishes_;
-    hgn::buffer                hash_;
+    hgn::buffer                cell_indices_;
 };
 }  // namespace use
