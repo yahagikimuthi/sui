@@ -49,9 +49,7 @@ class buffer_container final {
 
     [[nodiscard]] auto uniform() noexcept -> hgn::buffer& { return uniform_; }
 
-    [[nodiscard]] auto storage(const std::size_t i) noexcept -> hgn::buffer& {
-        return storages_[i];
-    }
+    [[nodiscard]] auto fish(const std::size_t i) noexcept -> hgn::buffer& { return fishes_[i]; }
 
     [[nodiscard]] auto hash() noexcept -> hgn::buffer& { return hash_; }
 
@@ -97,7 +95,7 @@ class buffer_container final {
         assert(uniform and "Failed to create uniform buffer.");
 
         auto storage1 = allocator.get_buffer_creator()
-                            .size(sizeof(fish) * FISH_COUNT)
+                            .size(sizeof(struct fish) * FISH_COUNT)
                             .usage(
                                 hgn::buffer_usage_flag_bits::storage_buffer |
                                 hgn::buffer_usage_flag_bits::transfer_dst
@@ -107,7 +105,7 @@ class buffer_container final {
                             .create();
 
         auto storage2 = allocator.get_buffer_creator()
-                            .size(sizeof(fish) * FISH_COUNT)
+                            .size(sizeof(struct fish) * FISH_COUNT)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(hgn::allocation_create_flag_bits::none)
                             .memory_usage(hgn::memory_usage::device)
@@ -144,13 +142,13 @@ class buffer_container final {
         : vertex_{std::move(vertex)},
           index_{std::move(index)},
           uniform_{std::move(uniform)},
-          storages_{std::move(storages)},
+          fishes_{std::move(storages)},
           hash_{std::move(hash)} {}
 
     hgn::buffer                vertex_;
     hgn::buffer                index_;
     hgn::buffer                uniform_;
-    std::array<hgn::buffer, 2> storages_;
+    std::array<hgn::buffer, 2> fishes_;
     hgn::buffer                hash_;
 };
 }  // namespace use

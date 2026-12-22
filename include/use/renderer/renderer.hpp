@@ -58,7 +58,7 @@ class renderer final {
         cmd.dispatch((FISH_COUNT + 255) / 256, 1, 1);
 
         cmd.get_buffer_barrier_executor()
-            .buffer(buffers_.storage(1 - ping_pong_))
+            .buffer(buffers_.fish(1 - ping_pong_))
             .access_mask(hgn::access_flag_bits::shader_write, hgn::access_flag_bits::shader_read)
             .barrier(
                 hgn::pipeline_stage_flag_bits::compute_shader,
@@ -175,9 +175,9 @@ class renderer final {
         [[maybe_unused]] auto result = cmd.begin();
         assert(result and "Failed to begin command buffer.");
 
-        cmd.cpy_buffer(*staging, buffers.storage(0));
+        cmd.cpy_buffer(*staging, buffers.fish(0));
         cmd.get_buffer_barrier_executor()
-            .buffer(buffers.storage(0))
+            .buffer(buffers.fish(0))
             .access_mask(hgn::access_flag_bits::transfer_write, hgn::access_flag_bits::shader_read)
             .barrier(
                 hgn::pipeline_stage_flag_bits::transfer,

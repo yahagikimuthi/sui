@@ -45,22 +45,22 @@ namespace use {
     set1->get_updator()
         .push_binding(BINDING_MATERIAL_COMP_IN)
         .type(hgn::descriptor_type::storage_buffer)
-        .buffer(buffers.storage(0))
+        .buffer(buffers.fish(0))
         .push()
         .push_binding(BINDING_MATERIAL_COMP_OUT)
         .type(hgn::descriptor_type::storage_buffer)
-        .buffer(buffers.storage(1))
+        .buffer(buffers.fish(1))
         .push()
         .update();
 
     set2->get_updator()
         .push_binding(BINDING_MATERIAL_COMP_IN)
         .type(hgn::descriptor_type::storage_buffer)
-        .buffer(buffers.storage(1))
+        .buffer(buffers.fish(1))
         .push()
         .push_binding(BINDING_MATERIAL_COMP_OUT)
         .type(hgn::descriptor_type::storage_buffer)
-        .buffer(buffers.storage(0))
+        .buffer(buffers.fish(0))
         .push()
         .update();
 
