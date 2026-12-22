@@ -19,6 +19,8 @@
 #include "use/renderer/descriptor/descriptor.hpp"
 #include "use/renderer/pipeline/fish_comp.hpp"
 #include "use/renderer/pipeline/fish_graphics.hpp"
+#include "use/renderer/pipeline/hash.hpp"
+#include "use/renderer/pipeline/sort.hpp"
 #include "use/renderer/pipeline/standard_graphics.hpp"
 #include "use/shader/shader.hpp"
 #include "use/vk.hpp"
@@ -29,9 +31,15 @@ class pipeline_container final {
     pipeline_container(
         vk_context& vk, descriptor_container& descs, shader_container& shaders
     ) noexcept
-        : fish_comp_{create_fish_compute_pipeline(vk, descs, shaders)},
+        : hash_{create_hash_pipeline(vk, descs, shaders)},
+          sort_{create_sort_pipeline(vk.device(), descs, shaders)},
+          fish_comp_{create_fish_compute_pipeline(vk, descs, shaders)},
           fish_graphics_{create_fish_graphics_pipeline(vk, descs, shaders)},
           std_graphics_{create_standard_graphics_pipeline(vk, descs, shaders)} {}
+
+    [[nodiscard]] auto hash() noexcept -> compute_pipeline<1>& { return hash_; }
+
+    [[nodiscard]] auto sort() noexcept -> compute_pipeline<1>& { return sort_; }
 
     [[nodiscard]] auto fish_comp() noexcept -> compute_pipeline<1>& { return fish_comp_; }
 
@@ -42,6 +50,8 @@ class pipeline_container final {
     }
 
   private:
+    compute_pipeline<1>  hash_;
+    compute_pipeline<1>  sort_;
     compute_pipeline<1>  fish_comp_;
     graphics_pipeline<1> fish_graphics_;
     graphics_pipeline<1> std_graphics_;
