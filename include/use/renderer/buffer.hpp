@@ -112,11 +112,23 @@ class buffer_container final {
                             .create();
         assert(storage1 and storage2 and "Failed to create storage buffers.");
 
+        auto hash = allocator.get_buffer_creator()
+                        .size(sizeof(hash_params) * FISH_COUNT)
+                        .usage(hgn::buffer_usage_flag_bits::storage_buffer)
+                        .flags(
+                            hgn::allocation_create_flag_bits::host_access_sequential_write |
+                            hgn::allocation_create_flag_bits::mapped
+                        )
+                        .memory_usage(hgn::memory_usage::none)
+                        .create();
+        assert(hash);
+
         return buffer_container{
             std::move(*vert),
             std::move(*index),
             std::move(*uniform),
-            {std::move(*storage1), std::move(*storage2)}
+            {std::move(*storage1), std::move(*storage2)},
+            std::move(*hash)
         };
     }
 
@@ -124,16 +136,19 @@ class buffer_container final {
         hgn::buffer                vertex,
         hgn::buffer                index,
         hgn::buffer                uniform,
-        std::array<hgn::buffer, 2> storages
+        std::array<hgn::buffer, 2> storages,
+        hgn::buffer                hash
     ) noexcept
         : vertex_{std::move(vertex)},
           index_{std::move(index)},
           uniform_{std::move(uniform)},
-          storages_{std::move(storages)} {}
+          storages_{std::move(storages)},
+          hash_{std::move(hash)} {}
 
     hgn::buffer                vertex_;
     hgn::buffer                index_;
     hgn::buffer                uniform_;
     std::array<hgn::buffer, 2> storages_;
+    hgn::buffer                hash_;
 };
 }  // namespace use
