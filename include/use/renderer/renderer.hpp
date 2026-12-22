@@ -77,7 +77,7 @@ class renderer final {
 
         auto set2 = std::array{descs_.global().set(), descs_.fish_graphics().set(ping_pong_)};
         cmd.bind_descriptor_sets(
-            pipes_.fish_graphics().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics, 1
+            pipes_.fish_graphics().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics, 0
         );
         buffers_.uniform().cpy(global_ubo);
 
