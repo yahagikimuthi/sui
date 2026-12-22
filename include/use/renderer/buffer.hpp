@@ -51,7 +51,7 @@ class buffer_container final {
 
     [[nodiscard]] auto fish(const std::size_t i) noexcept -> hgn::buffer& { return fishes_[i]; }
 
-    [[nodiscard]] auto hash() noexcept -> hgn::buffer& { return hash_; }
+    [[nodiscard]] auto cell_indices() noexcept -> hgn::buffer& { return hash_; }
 
     void reset() noexcept {
         vertex_.reset();

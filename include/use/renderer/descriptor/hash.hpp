@@ -53,7 +53,7 @@ namespace use {
         .push()
         .push_binding(1)
         .type(hgn::descriptor_type::storage_buffer)
-        .buffer(buffers.hash())
+        .buffer(buffers.cell_indices())
         .push()
         .update();
 
@@ -64,7 +64,7 @@ namespace use {
         .push()
         .push_binding(1)
         .type(hgn::descriptor_type::storage_buffer)
-        .buffer(buffers.hash())
+        .buffer(buffers.cell_indices())
         .push()
         .update();
 
