@@ -83,7 +83,7 @@ class mesh_container final {
                            .create();
         assert(staging);
 
-        staging->cpy(std::span<std::byte>{
+        staging->ranged_cpy(std::span<std::byte>{
             pixel->data(),
             static_cast<std::uint64_t>(pixel->width()) * pixel->height() * pixel->channels()
         });

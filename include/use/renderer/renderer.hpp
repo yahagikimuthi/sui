@@ -75,7 +75,7 @@ class renderer final {
                            .create();
         assert(staging and "Failed to create staging buffer.");
 
-        staging->cpy(fishes);
+        staging->ranged_cpy(fishes);
 
         auto&                 cmd    = vk.command();
         [[maybe_unused]] auto result = cmd.begin();
@@ -158,8 +158,8 @@ class renderer final {
         );
         buffers_.uniform().cpy(global_ubo);
 
-        buffers_.vertex().cpy(meshes_.fish().as_vector());
-        buffers_.index().cpy(meshes_.fish().indices());
+        buffers_.vertex().ranged_cpy(meshes_.fish().as_vector());
+        buffers_.index().ranged_cpy(meshes_.fish().indices());
         cmd.draw_indexed(
             static_cast<std::uint32_t>(meshes_.fish().indices().size()),
             FISH_COUNT,
@@ -180,8 +180,8 @@ class renderer final {
         );
 
         auto& floor = meshes_.floor();
-        buffers_.vertex().cpy(floor.as_vector());
-        buffers_.index().cpy(floor.indices());
+        buffers_.vertex().ranged_cpy(floor.as_vector());
+        buffers_.index().ranged_cpy(floor.indices());
         cmd.push_constants(
             pipes_.standard_graphics().layout(), hgn::shader_stage_flag_bits::vertex, floor.model()
         );
