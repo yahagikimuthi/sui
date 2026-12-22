@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include <glm/glm.hpp>
+#include "use/setting.hpp"
 
 namespace use {
 struct vertex final {
@@ -64,13 +65,14 @@ struct sort_params final {
 };
 
 struct push_comp final {
-    parameter separate{.weight = 2.f, .radius = 3.f};
-    parameter alignment{.weight = 1.2f, .radius = 8.f};
-    parameter cohesion{.weight = 1.f, .radius = 12.f};
-    float     max_speed{15.f};
-    float     min_speed{5.f};
-    float     max_force{20.f};
-    float     delta_time{};
+    parameter     separate{.weight = 2.f, .radius = 3.f};
+    parameter     alignment{.weight = 1.2f, .radius = 8.f};
+    parameter     cohesion{.weight = 1.f, .radius = 12.f};
+    float         max_speed{15.f};
+    float         min_speed{5.f};
+    float         max_force{20.f};
+    float         delta_time{};
+    std::uint32_t fish_count{::use::fish_count};
 };
 
 static_assert(sizeof(push_graphics) < 128);

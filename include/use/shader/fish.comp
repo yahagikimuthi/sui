@@ -47,6 +47,7 @@ layout(std430, push_constant) uniform PushConstant {
     float     minSpeed;
     float     maxForce;
     float     deltaTime;
+    uint      fishCount;
 }
 push;
 
@@ -89,7 +90,7 @@ vec3 clampVel(const in vec3 vel) {
 
 void main() {
     uint idx = gl_GlobalInvocationID.x;
-    if (idx >= FISH_COUNT) return;
+    if (idx >= push.fishCount) return;
 
     vec3 pos = inFishes[idx].pos;
     vec3 vel = inFishes[idx].vel;
@@ -104,7 +105,7 @@ void main() {
     float alignRadiusSq = square(push.alignment.radius);
     float cohRadiusSq   = square(push.cohesion.radius);
 
-    for (uint i = 0; i < FISH_COUNT; ++i) {
+    for (uint i = 0; i < push.fishCount; ++i) {
         if (i == idx) continue;
 
         vec3  diff   = pos - inFishes[i].pos;

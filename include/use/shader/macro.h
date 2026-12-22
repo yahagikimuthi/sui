@@ -33,8 +33,6 @@
 
 #define BINDING_MATERIAL_TEXTURE 1
 
-#define FISH_COUNT 1000
-
 #define BOUND_XZ 100
 #define BOUND_Y 60
 
