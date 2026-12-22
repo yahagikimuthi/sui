@@ -51,10 +51,14 @@ struct parameter final {
     float radius;
 };
 
-struct sort_params final {
+struct hash_params final {
     std::uint32_t fish_count;
     float         cell_size;
     std::uint32_t table_size;
+};
+
+struct sort_params final {
+    std::uint32_t fish_count;
     std::uint32_t k;
     std::uint32_t j;
 };
