@@ -88,7 +88,7 @@ You may add Your own copyright statement to Your modifications and may provide a
 END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
-Vulkan Memory Allocator v3.5.0 <https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/blob/master/LICENSE.txt>
+Vulkan Memory Allocator v3.5.0 <https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/blob/v3.5.0/LICENSE.txt>
 MIT License
 ------------------------------------------------------------------------------
 
@@ -793,7 +793,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
 ------------------------------------------------------------------------------
-akari <https://github.com/yahagikimuthi/akari/blob/main/COPYING>
+akari <https://github.com/yahagikimuthi/akari/blob/v2.4.0/COPYING>
 GNU General Public License
 ------------------------------------------------------------------------------
 
@@ -1473,14 +1473,14 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
 ------------------------------------------------------------------------------
-Tracy Profiler <https://github.com/wolfpld/tracy>
+Tracy Profiler <https://github.com/wolfpld/tracy/blob/v0.11.1/LICENSE>
 BSD License
 ------------------------------------------------------------------------------
 
 Tracy Profiler (https://github.com/wolfpld/tracy) is licensed under the
 3-clause BSD license.
 
-Copyright (c) 2017-2026, Bartosz Taudul <wolf@nereid.pl>
+Copyright (c) 2017-2024, Bartosz Taudul <wolf@nereid.pl>
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -1506,7 +1506,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-happly https://github.com/nmwsharp/happly/blob/master/LICENSE
+happly <https://github.com/nmwsharp/happly/blob/v1.1.0/LICENSE>
 MIT License
 ------------------------------------------------------------------------------
 
@@ -1533,7 +1533,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-sbwi https://github.com/yahagikimuthi/sbwi/blob/main/LICENSE.txt
+sbwi <https://github.com/yahagikimuthi/sbwi/blob/main/LICENSE.txt>
 MIT License
 ------------------------------------------------------------------------------
 
