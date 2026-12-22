@@ -22,7 +22,6 @@
 #include "hgn/enums.hpp"
 #include "use/renderer/container.hpp"
 #include "use/renderer/descriptor/descriptor.hpp"
-#include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
 
@@ -30,12 +29,11 @@ namespace use {
 [[nodiscard]] inline auto create_sort_pipeline(
     hgn::device& dev, descriptor_container& descs, shader_container& shaders
 ) noexcept -> compute_pipeline<1> {
-    auto layout = dev.get_pipeline_layout_creator()
-                      .add_layout(descs.sort().layout())
-                      .push_constant_range(
-                          sizeof(sort_params) * FISH_COUNT, hgn::shader_stage_flag_bits::compute
-                      )
-                      .create();
+    auto layout =
+        dev.get_pipeline_layout_creator()
+            .add_layout(descs.sort().layout())
+            .push_constant_range(sizeof(sort_params), hgn::shader_stage_flag_bits::compute)
+            .create();
     assert(layout);
 
     auto pipe = dev.create_compute_pipeline(*layout, shaders.sort());
