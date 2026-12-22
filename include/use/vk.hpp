@@ -272,9 +272,6 @@ class vk_context final {
                             .app_version(1, 0, 0)
                             .engine_name("No Engine")
                             .engine_version(1, 0, 0)
-#ifndef NDEBUG
-                            .debug(true)
-#endif
                             .extensions(kgm::get_required_instance_extensions())
                             .create();
         assert(instance and "Failed to create instance.");
