@@ -33,7 +33,7 @@ FetchContent_MakeAvailable(hgn)
 FetchContent_Declare(
     akr
     GIT_REPOSITORY https://github.com/yahagikimuthi/akr.git
-    GIT_TAG v2.3.0
+    GIT_TAG v2.4.0
 )
 FetchContent_MakeAvailable(akr)
 
