@@ -17,20 +17,20 @@
 
 #include <cassert>
 #include <utility>
+
+#include "hgn/device.hpp"
 #include "hgn/enums.hpp"
 #include "use/renderer/container.hpp"
 #include "use/renderer/descriptor/descriptor.hpp"
 #include "use/shader/macro.h"
 #include "use/shader/shader.hpp"
 #include "use/structs.hpp"
-#include "use/vk.hpp"
 
 namespace use {
 [[nodiscard]] inline auto create_sort_pipeline(
-    vk_context& vk, descriptor_container& descs, shader_container& shaders
+    hgn::device& dev, descriptor_container& descs, shader_container& shaders
 ) noexcept -> compute_pipeline<1> {
-    auto layout = vk.device()
-                      .get_pipeline_layout_creator()
+    auto layout = dev.get_pipeline_layout_creator()
                       .add_layout(descs.sort().layout())
                       .push_constant_range(
                           sizeof(sort_params) * FISH_COUNT, hgn::shader_stage_flag_bits::compute
@@ -38,7 +38,7 @@ namespace use {
                       .create();
     assert(layout);
 
-    auto pipe = vk.device().create_compute_pipeline(*layout, shaders.sort());
+    auto pipe = dev.create_compute_pipeline(*layout, shaders.sort());
     assert(pipe);
 
     auto out = compute_pipeline<1>{std::move(*layout)};
