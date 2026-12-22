@@ -29,23 +29,7 @@
 namespace use {
 class mesh_container final {
   public:
-    [[nodiscard]] static auto create(vk_context& vk
-    ) noexcept -> std::expected<mesh_container, akr::error> {
-        auto fish = load_ply("../assets/fish.ply");
-        if (not fish) return fish.error().rethrow_runtime("Failed to load fish object from file.");
-
-        auto fish_img = create_fish_image(vk);
-        if (not fish_img) return fish_img.error().rethrow_runtime("Failed to create fish images.");
-
-        auto white_img = create_white_image(vk);
-
-        auto sampler = vk.device().create_sampler();
-        assert(sampler);
-
-        return mesh_container{
-            std::move(*fish), std::move(*fish_img), std::move(white_img), std::move(*sampler)
-        };
-    }
+    mesh_container(vk_context& vk) noexcept : mesh_container(create(vk)) {}
 
     [[nodiscard]] auto floor() noexcept -> vertex_vector& { return floor_; }
 
@@ -65,6 +49,23 @@ class mesh_container final {
           fish_img_{std::move(fish_img)},
           white_{std::move(white_img)},
           sampler_{std::move(sampler)} {}
+
+    [[nodiscard]] static auto create(vk_context& vk) noexcept -> mesh_container {
+        auto fish = load_ply("../assets/fish.ply");
+        assert(fish);
+
+        auto fish_img = create_fish_image(vk);
+        assert(fish_img);
+
+        auto white_img = create_white_image(vk);
+
+        auto sampler = vk.device().create_sampler();
+        assert(sampler);
+
+        return mesh_container{
+            std::move(*fish), std::move(*fish_img), std::move(white_img), std::move(*sampler)
+        };
+    }
 
     [[nodiscard]] static auto create_fish_image(vk_context& vk
     ) noexcept -> std::expected<image<1>, akr::error> {
