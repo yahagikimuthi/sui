@@ -38,7 +38,7 @@ class renderer final {
   public:
     [[nodiscard]] static auto create(vk_context& vk
     ) noexcept -> std::expected<renderer, akr::error> {
-        auto shaders = shader_container::create(vk.device());
+        auto shaders = shader_container{vk.device()};
 
         auto buffers = buffer_container{vk.allocator()};
 
@@ -99,10 +99,9 @@ class renderer final {
         result = vk.compute_queue().wait_idle();
         assert(result and "Failed to wait queue.");
 
-        auto meshes = mesh_container::create(vk);
-        if (not meshes) return meshes.error().rethrow_runtime("Failed to create mesh container.");
+        auto meshes = mesh_container{vk};
 
-        auto descs = descriptor_container{vk, buffers, *meshes};
+        auto descs = descriptor_container{vk, buffers, meshes};
 
         auto pipes = pipeline_container{vk, descs, shaders};
 
@@ -111,7 +110,7 @@ class renderer final {
             std::move(buffers),
             std::move(descs),
             std::move(pipes),
-            std::move(*meshes)
+            std::move(meshes)
         };
     }
 
