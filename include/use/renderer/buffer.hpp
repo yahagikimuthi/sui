@@ -26,7 +26,7 @@
 #include <hgn/buffer.hpp>
 #include <hgn/enums.hpp>
 
-#include "use/shader/macro.h"
+#include "use/setting.hpp"
 #include "use/structs.hpp"
 
 namespace use {
@@ -95,7 +95,7 @@ class buffer_container final {
         assert(uniform and "Failed to create uniform buffer.");
 
         auto storage1 = allocator.get_buffer_creator()
-                            .size(sizeof(struct fish) * FISH_COUNT)
+                            .size(sizeof(struct fish) * fish_count)
                             .usage(
                                 hgn::buffer_usage_flag_bits::storage_buffer |
                                 hgn::buffer_usage_flag_bits::transfer_dst
@@ -108,7 +108,7 @@ class buffer_container final {
                             .create();
 
         auto storage2 = allocator.get_buffer_creator()
-                            .size(sizeof(struct fish) * FISH_COUNT)
+                            .size(sizeof(struct fish) * fish_count)
                             .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                             .flags(
                                 hgn::allocation_create_flag_bits::host_access_sequential_write |
@@ -119,7 +119,7 @@ class buffer_container final {
         assert(storage1 and storage2 and "Failed to create storage buffers.");
 
         auto hash = allocator.get_buffer_creator()
-                        .size(sizeof(hash_params) * FISH_COUNT)
+                        .size(sizeof(fish_cell) * fish_count)
                         .usage(hgn::buffer_usage_flag_bits::storage_buffer)
                         .flags(
                             hgn::allocation_create_flag_bits::host_access_sequential_write |
