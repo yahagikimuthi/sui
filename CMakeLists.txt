@@ -33,7 +33,7 @@ FetchContent_MakeAvailable(hgn)
 FetchContent_Declare(
     akr
     GIT_REPOSITORY https://github.com/yahagikimuthi/akr.git
-    GIT_TAG v2.4.0
+    GIT_TAG v2.4.1
 )
 FetchContent_MakeAvailable(akr)
 
@@ -49,7 +49,7 @@ FetchContent_MakeAvailable(tracy)
 FetchContent_Declare(
     sbwi
     GIT_REPOSITORY https://github.com/yahagikimuthi/sbwi.git
-    GIT_TAG v1.1.0
+    GIT_TAG v1.1.1
 )
 FetchContent_MakeAvailable(sbwi)
 
