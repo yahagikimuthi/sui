@@ -44,9 +44,11 @@ class renderer final {
         buffers_.reset();
 
         // 魚のコンピュート
-        auto set1 = std::array<hgn::descriptor_set, 1>{descs_.fish_comp().set(ping_pong_)};
-        cmd.bind_descriptor_sets(
-            pipes_.fish_comp().layout(), std::span{set1}, hgn::pipeline_bind_point::compute, 1
+        cmd.bind_descriptor_sets<1>(
+            pipes_.fish_comp().layout(),
+            {descs_.fish_comp().set(ping_pong_)},
+            hgn::pipeline_bind_point::compute,
+            1
         );
         cmd.bind_pipeline(pipes_.fish_comp().pipe());
         cmd.push_constants(
@@ -74,9 +76,11 @@ class renderer final {
         // 魚の描画
         cmd.bind_pipeline(pipes_.fish_graphics().pipe());
 
-        auto set2 = std::array{descs_.global().set(), descs_.fish_graphics().set(ping_pong_)};
-        cmd.bind_descriptor_sets(
-            pipes_.fish_graphics().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics, 0
+        cmd.bind_descriptor_sets<2>(
+            pipes_.fish_graphics().layout(),
+            {descs_.global().set(), descs_.fish_graphics().set(ping_pong_)},
+            hgn::pipeline_bind_point::graphics,
+            0
         );
         buffers_.uniform().cpy(global_ubo);
 
@@ -96,9 +100,10 @@ class renderer final {
         // 床の描画
         cmd.bind_pipeline(pipes_.standard_graphics().pipe());
 
-        set2 = std::array{descs_.global().set(), descs_.floor().set()};
-        cmd.bind_descriptor_sets(
-            pipes_.standard_graphics().layout(), std::span{set2}, hgn::pipeline_bind_point::graphics
+        cmd.bind_descriptor_sets<2>(
+            pipes_.standard_graphics().layout(),
+            {descs_.global().set(), descs_.floor().set()},
+            hgn::pipeline_bind_point::graphics
         );
 
         auto& floor = meshes_.floor();
