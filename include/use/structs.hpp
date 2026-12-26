@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include <glm/glm.hpp>
+
 #include "use/setting.hpp"
 
 namespace use {
@@ -53,9 +54,9 @@ struct parameter final {
 };
 
 struct hash_params final {
-    std::uint32_t fish_count;
-    float         cell_size;
-    std::uint32_t table_size;
+    std::uint32_t fish_count{::use::fish_count};
+    float         cell_size{12};
+    std::uint32_t table_size{fish_count * 3};
 };
 
 struct sort_params final {
