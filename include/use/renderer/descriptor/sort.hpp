@@ -17,6 +17,7 @@
 
 #include <cassert>
 #include <utility>
+
 #include "hgn/enums.hpp"
 #include "use/renderer/buffer.hpp"
 #include "use/renderer/container.hpp"
