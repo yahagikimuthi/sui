@@ -59,9 +59,9 @@ struct hash_params final {
 };
 
 struct sort_params final {
-    std::uint32_t fish_count;
-    std::uint32_t k;
-    std::uint32_t j;
+    std::uint32_t fish_count{::use::fish_count};
+    std::uint32_t k{};
+    std::uint32_t j{};
 };
 
 struct push_comp final {
