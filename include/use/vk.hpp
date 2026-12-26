@@ -149,8 +149,7 @@ class vk_context final {
 
         if (not cmd_.begin()) akr::terminate("Failed to begin command buffer.");
 
-        cmd_.get_image_barrier_executor()
-            .image(images_[image_idx_])
+        cmd_.get_image_barrier_executor(images_[image_idx_])
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::undefined, hgn::image_layout::color_attachment_optimal)
             .access_mask(hgn::access_flag_bits::none, hgn::access_flag_bits::color_attachment_write)
@@ -159,8 +158,7 @@ class vk_context final {
                 hgn::pipeline_stage_flag_bits::color_attachment_output
             );
 
-        cmd_.get_image_barrier_executor()
-            .image(depth_img_)
+        cmd_.get_image_barrier_executor(depth_img_)
             .aspect_mask(hgn::image_aspect_flag_bits::depth)
             .layout(hgn::image_layout::undefined, hgn::image_layout::depth_attachment_optimal)
             .access_mask(
@@ -186,8 +184,7 @@ class vk_context final {
     void end() noexcept {
         cmd_.end_rendering();
 
-        cmd_.get_image_barrier_executor()
-            .image(images_[image_idx_])
+        cmd_.get_image_barrier_executor(images_[image_idx_])
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::color_attachment_optimal, hgn::image_layout::present_src_khr)
             .access_mask(hgn::access_flag_bits::color_attachment_write, hgn::access_flag_bits::none)

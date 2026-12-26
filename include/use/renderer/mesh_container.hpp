@@ -104,8 +104,7 @@ class mesh_container final {
         [[maybe_unused]] auto result = cmd.begin();
         assert(result);
 
-        cmd.get_image_barrier_executor()
-            .image(*img)
+        cmd.get_image_barrier_executor(*img)
             .layout(hgn::image_layout::undefined, hgn::image_layout::transfer_dst_optimal)
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .access_mask(hgn::access_flag_bits::none, hgn::access_flag_bits::transfer_write)
@@ -115,8 +114,7 @@ class mesh_container final {
 
         cmd.cpy_buffer_to_image(*staging, *img, pixel->width(), pixel->height());
 
-        cmd.get_image_barrier_executor()
-            .image(*img)
+        cmd.get_image_barrier_executor(*img)
             .layout(
                 hgn::image_layout::transfer_dst_optimal, hgn::image_layout::shader_read_only_optimal
             )
@@ -185,8 +183,7 @@ class mesh_container final {
         [[maybe_unused]] auto result = cmd.begin();
         assert(result);
 
-        cmd.get_image_barrier_executor()
-            .image(img.img())
+        cmd.get_image_barrier_executor(img.img())
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(hgn::image_layout::undefined, hgn::image_layout::transfer_dst_optimal)
             .access_mask(hgn::access_flag_bits::none, hgn::access_flag_bits::transfer_write)
@@ -196,8 +193,7 @@ class mesh_container final {
 
         cmd.cpy_buffer_to_image(*staging, img.img(), 1, 1);
 
-        cmd.get_image_barrier_executor()
-            .image(img.img())
+        cmd.get_image_barrier_executor(img.img())
             .aspect_mask(hgn::image_aspect_flag_bits::color)
             .layout(
                 hgn::image_layout::transfer_dst_optimal, hgn::image_layout::shader_read_only_optimal
