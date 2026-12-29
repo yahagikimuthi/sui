@@ -33,7 +33,7 @@ FetchContent_MakeAvailable(hgn)
 FetchContent_Declare(
     akr
     GIT_REPOSITORY https://github.com/yahagikimuthi/akr.git
-    GIT_TAG v2.4.3
+    GIT_TAG v2.4.4
 )
 FetchContent_MakeAvailable(akr)
 
@@ -49,12 +49,11 @@ FetchContent_MakeAvailable(tracy)
 FetchContent_Declare(
     sbwi
     GIT_REPOSITORY https://github.com/yahagikimuthi/sbwi.git
-    GIT_TAG v1.1.2
+    GIT_TAG v1.2.0
 )
 FetchContent_MakeAvailable(sbwi)
 
 target_link_libraries(sui INTERFACE
-    Vulkan::Vulkan
     glfw
     glm::glm
     hgn::hgn
