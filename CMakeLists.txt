@@ -63,8 +63,8 @@ target_link_libraries(sui INTERFACE
 )
 
 if(PROJECT_IS_TOP_LEVEL)
-    add_library(project_warnings INTERFACE)
-    target_compile_options(project_warnings INTERFACE
+    add_executable(main.exe)
+    target_compile_options(main.exe PUBLIC
         -Wall
         -Werror
         -Wextra
@@ -91,18 +91,16 @@ if(PROJECT_IS_TOP_LEVEL)
         $<$<CONFIG:Debug>:-fsanitize=address,undefined,float-divide-by-zero,float-cast-overflow>
         $<$<CONFIG:Debug>:-fno-omit-frame-pointer>
     )
-        target_link_options(project_warnings INTERFACE
+        target_link_options(main.exe PUBLIC
         -fcontracts
         $<$<CONFIG:Debug>:-fsanitize=address,undefined,float-divide-by-zero,float-cast-overflow>
     )
 
     file(GLOB_RECURSE MAIN_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
-    add_executable(main.exe)
     target_sources(main.exe PRIVATE ${MAIN_SOURCES})
     target_link_libraries(main.exe PRIVATE
         sui
-        project_warnings
     )
     target_compile_definitions(main.exe PRIVATE
         GLM_FORCE_DEPTH_ZERO_TO_ONE
