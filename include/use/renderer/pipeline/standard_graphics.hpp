@@ -50,8 +50,8 @@ namespace use {
                     .color_format(vk.image_format())
                     .depth_format(vk.depth_format())
                     .layout(*layout)
-                    .shader(shaders.standard_vert(), hgn::shader_stage_flag_bits::vertex)
-                    .shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
+                    .push_shader(shaders.standard_vert(), hgn::shader_stage_flag_bits::vertex)
+                    .push_shader(shaders.common_frag(), hgn::shader_stage_flag_bits::fragment)
                     .create();
     assert(pipe);
 
